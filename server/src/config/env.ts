@@ -1,5 +1,7 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { z } from 'zod';
+
+dotenv.config({ quiet: true });
 
 // Validates all required environment variables once at startup, so the server
 // fails fast with a clear error instead of crashing later with a confusing one.

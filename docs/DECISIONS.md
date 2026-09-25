@@ -9,3 +9,26 @@
 - Using `bcryptjs` instead of `bcrypt` for password hashing. Same algorithm and security level,
   but pure JavaScript — no native compiler (node-gyp / Visual Studio Build Tools) needed on
   Ahmed's Windows machine, so `npm install` always works without extra setup.
+- Phase 2 creates the full database schema (all 10 tables from PROJECT_SPEC.md) via numbered
+  migrations, but only seeds what login testing needs: the 5 domains, a demo institution, and
+  the 3 demo accounts. The full certification catalogue and sample blueprints are seeded in the
+  phases that build those features (4 and 6), so seed data is added alongside something that can
+  actually display and verify it.
+- The server never connects to MySQL as `root`. Instead the setup instructions have Ahmed create
+  a dedicated `pct_app` MySQL user with access only to the `pct` schema, and he enters that
+  password into `server/.env` himself — the password never passes through chat or this session.
+- Migrations are plain numbered `.sql` files applied in order by `server/scripts/migrate.ts`,
+  which tracks what has already run in a `schema_migrations` table. This avoids adding a full
+  migration framework/dependency for a project this size.
+- Added `app.set('trust proxy', 1)` in `server/src/app.ts` — Railway sits behind one reverse
+  proxy hop, and without this `express-rate-limit` throws on every request once deployed.
+- Paused further real-database work (Phase 2) to build a mock-data "demo mode" in the app first,
+  so Ahmed has something to show his supervisor before the database/API are finished. The server
+  code already built stays in the repo untouched and unfinished — see the follow-ups below —
+  and Phase 2 resumes once the demo has been shown.
+- Follow-ups to apply before the server is ever deployed for real (found by security review,
+  deferred because the demo doesn't use the server yet): pin the JWT algorithm explicitly in
+  `sign`/`verify`; add a global Express error handler that never leaks stack traces; make login
+  take the same amount of time whether the email exists or not (compare against a dummy hash on
+  the "not found" path) to fully close the timing side-channel; refuse to run `npm run seed`
+  when `NODE_ENV=production`; add `.max()` length limits to the register schema.

@@ -17,6 +17,37 @@ docs/     Specification, progress, decisions, plain-English explanations
 - Node.js 20 or newer (tested with Node 24)
 - MySQL 8 (only needed starting Phase 2 — the database)
 
+## Setting up the database (one-time, do this yourself)
+
+The server needs its own MySQL user — not `root` — so open **MySQL Workbench** (installed
+alongside MySQL Server) and do this once:
+
+1. Open MySQL Workbench and connect to your local MySQL instance (enter the root password you
+   set when you installed MySQL).
+2. In the **SCHEMAS** panel on the left, right-click the empty area → **Create Schema...** →
+   name it `pct` → **Apply** → **Apply** → **Finish**.
+3. In the top menu: **Server → Users and Privileges**.
+4. Click **Add Account** at the bottom.
+5. **Login Name:** `pct_app`. **Limit to Hosts Matching:** `localhost`.
+6. Type a password for this new user (twice) — pick something you'll remember, or save it in a
+   password manager. This is not your MySQL root password.
+7. Click the **Schema Privileges** tab → **Add Entry...** → select the `pct` schema → check
+   **Select ALL** → **Apply**.
+8. Click **Apply** again at the bottom to save the new user.
+9. Open `server/.env` in Notepad (create it from `.env.example` first if it doesn't exist yet)
+   and set `DB_PASSWORD` to the password you just chose. Leave everything else as it is.
+
+Then load the database structure and demo data:
+
+```powershell
+cd server
+npm run migrate
+npm run seed
+```
+
+`npm run seed` prints 3 demo accounts you can log in with (`admin@pct.test`, `student@pct.test`,
+`client@pct.test`) and their shared password.
+
 ## Running the API server
 
 ```powershell
@@ -29,7 +60,14 @@ npm run dev
 The API starts at `http://localhost:4000`. Check it works by opening
 `http://localhost:4000/api/health` in a browser — it should show `{"status":"ok"}`.
 
-Run the server's automated tests:
+Try logging in as a demo user:
+
+```powershell
+curl -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"student@pct.test\",\"password\":\"Passw0rd!\"}"
+```
+
+Run the server's automated tests (these do not need MySQL running — they use fakes for the
+database):
 
 ```powershell
 cd server
