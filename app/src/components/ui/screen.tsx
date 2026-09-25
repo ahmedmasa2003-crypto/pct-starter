@@ -8,7 +8,7 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 
 interface ScreenProps {
   title?: string;
-  children: ReactNode;
+  children?: ReactNode;
   scroll?: boolean;
 }
 

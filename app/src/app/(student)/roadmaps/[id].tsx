@@ -1,0 +1,97 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { ThemedText } from '@/components/themed-text';
+import { Badge, Card } from '@/components/ui/primitives';
+import { Screen } from '@/components/ui/screen';
+import { Spacing } from '@/constants/theme';
+import { useAuth } from '@/context/auth-context';
+import { useTheme } from '@/hooks/use-theme';
+import {
+  getCertifications,
+  getMyCerts,
+  getRoadmapDetail,
+  getSavedRoadmaps,
+  saveRoadmap,
+} from '@/mock/api';
+import type { Certification, Roadmap, RoadmapStep, TrackerStatus, UserCert } from '@/mock/types';
+
+export default function RoadmapDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const { user } = useAuth();
+  const isAr = i18n.language === 'ar';
+
+  const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
+  const [steps, setSteps] = useState<RoadmapStep[]>([]);
+  const [certifications, setCertifications] = useState<Certification[]>([]);
+  const [myCerts, setMyCerts] = useState<UserCert[]>([]);
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    getRoadmapDetail(Number(id)).then((detail) => {
+      setRoadmap(detail?.roadmap ?? null);
+      setSteps(detail?.steps ?? []);
+    });
+    getCertifications().then(setCertifications);
+  }, [id]);
+
+  useEffect(() => {
+    if (!user) return;
+    getMyCerts(user.id).then(setMyCerts);
+    getSavedRoadmaps(user.id).then((ids) => setIsSaved(ids.includes(Number(id))));
+  }, [user, id]);
+
+  if (!roadmap) {
+    return <Screen />;
+  }
+
+  async function handleSave() {
+    if (!user) return;
+    await saveRoadmap(user.id, Number(id));
+    setIsSaved(true);
+  }
+
+  function statusFor(certificationId: number): TrackerStatus | null {
+    return myCerts.find((row) => row.certificationId === certificationId)?.status ?? null;
+  }
+
+  return (
+    <Screen title={isAr ? roadmap.titleAr : roadmap.titleEn}>
+      <ThemedText themeColor="textSecondary">{isAr ? roadmap.descriptionAr : roadmap.descriptionEn}</ThemedText>
+
+      <Pressable
+        disabled={isSaved}
+        onPress={handleSave}
+        style={[styles.saveButton, { backgroundColor: isSaved ? theme.backgroundSelected : theme.primary }]}>
+        <ThemedText style={{ color: isSaved ? theme.textSecondary : theme.onPrimary }} type="smallBold">
+          {isSaved ? t('roadmaps.savedRoadmap') : t('roadmaps.saveRoadmap')}
+        </ThemedText>
+      </Pressable>
+
+      {steps.map((step) => {
+        const certification = certifications.find((cert) => cert.id === step.certificationId);
+        const status = statusFor(step.certificationId);
+        return (
+          <Card key={step.id}>
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('roadmaps.step', { number: step.stepOrder })}
+            </ThemedText>
+            <ThemedText type="smallBold">{certification?.name}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {isAr ? step.noteAr : step.noteEn}
+            </ThemedText>
+            <Badge label={t(status ? `status.${status}` : 'catalogue.addToTracker')} tone={status ? 'primary' : 'neutral'} />
+          </Card>
+        );
+      })}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  saveButton: { borderRadius: Spacing.two, paddingVertical: Spacing.two, alignItems: 'center' },
+});
