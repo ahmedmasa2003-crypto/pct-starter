@@ -1,18 +1,39 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
+import '@/i18n';
+
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AuthProvider, useAuth } from '@/context/auth-context';
 
-SplashScreen.preventAutoHideAsync();
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
+  );
+}
 
-export default function TabLayout() {
+function RootNavigator() {
+  const { user, isLoading } = useAuth();
   const colorScheme = useColorScheme();
+
+  if (isLoading) {
+    return null;
+  }
+
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false }}>
+        {!user ? (
+          <Stack.Screen name="(auth)" />
+        ) : user.role === 'admin' ? (
+          <Stack.Screen name="(admin)" />
+        ) : user.role === 'client' ? (
+          <Stack.Screen name="(client)" />
+        ) : (
+          <Stack.Screen name="(student)" />
+        )}
+      </Stack>
     </ThemeProvider>
   );
 }

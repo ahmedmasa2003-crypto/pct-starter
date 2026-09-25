@@ -1,0 +1,119 @@
+{
+  "common": {
+    "appName": "PCT",
+    "appTagline": "متتبع الشهادات المهنية",
+    "loading": "جارٍ التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "search": "بحث",
+    "seeAll": "عرض الكل",
+    "back": "رجوع",
+    "comingSoon": "قريبًا",
+    "sampleProfile": "ملف تجريبي",
+    "language": "اللغة",
+    "logOut": "تسجيل الخروج"
+  },
+  "auth": {
+    "welcomeTitle": "خطط لشهاداتك المهنية.\nطوّر مسارك الوظيفي.",
+    "welcomeSubtitle": "تابع شهادات AWS وCisco وCompTIA وMicrosoft وGoogle في مكان واحد.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "logIn": "تسجيل الدخول",
+    "createAccount": "إنشاء حساب",
+    "fullName": "الاسم الكامل",
+    "institutionJoinCode": "رمز الانضمام للمؤسسة (اختياري)",
+    "haveAccount": "لديك حساب بالفعل؟ سجّل الدخول",
+    "needAccount": "مستخدم جديد؟ أنشئ حسابًا",
+    "demoHint": "وضع تجريبي: أي بريد إلكتروني وكلمة مرور تعملان.",
+    "demoAsStudent": "المتابعة كطالب",
+    "demoAsAdmin": "المتابعة كمشرف",
+    "demoAsClient": "المتابعة كمؤسسة"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "roadmaps": "خرائط الطريق",
+    "catalogue": "الدليل",
+    "blueprints": "قصص النجاح",
+    "profile": "الملف الشخصي",
+    "certifications": "الشهادات",
+    "users": "المستخدمون",
+    "students": "الطلاب",
+    "reports": "التقارير",
+    "settings": "الإعدادات"
+  },
+  "dashboard": {
+    "greeting": "مرحبًا، {{name}}",
+    "tracked": "متابَعة",
+    "completed": "مكتملة",
+    "inProgress": "قيد التنفيذ",
+    "recommended": "الشهادة التالية الموصى بها",
+    "noRecommendation": "احفظ خريطة طريق للحصول على توصية."
+  },
+  "catalogue": {
+    "title": "دليل الشهادات",
+    "searchPlaceholder": "ابحث عن شهادة",
+    "filterDomain": "المجال",
+    "filterProvider": "المزوّد",
+    "filterDifficulty": "المستوى",
+    "all": "الكل",
+    "studyWeeks": "{{count}} أسابيع دراسة",
+    "goToExam": "الذهاب لصفحة الاختبار الرسمية",
+    "addToTracker": "أضف إلى متابعتي",
+    "feeNote": "تحقق من الرسوم وتفاصيل الاختبار في الموقع الرسمي."
+  },
+  "difficulty": {
+    "beginner": "مبتدئ",
+    "intermediate": "متوسط",
+    "advanced": "متقدم"
+  },
+  "status": {
+    "planned": "مخطَّط",
+    "in_progress": "قيد التنفيذ",
+    "completed": "مكتمل"
+  },
+  "roadmaps": {
+    "title": "خرائط الطريق",
+    "saveRoadmap": "احفظ خريطة الطريق",
+    "savedRoadmap": "محفوظة",
+    "step": "الخطوة {{number}}"
+  },
+  "blueprints": {
+    "title": "قصص النجاح",
+    "timeline": "الجدول الزمني للشهادات"
+  },
+  "profile": {
+    "title": "الملف الشخصي",
+    "bio": "نبذة",
+    "changePassword": "تغيير كلمة المرور",
+    "institution": "المؤسسة"
+  },
+  "admin": {
+    "dashboardTitle": "لوحة تحكم المشرف",
+    "totalUsers": "إجمالي المستخدمين",
+    "totalCertifications": "الشهادات",
+    "totalTracked": "الشهادات المتابَعة",
+    "publishedBlueprints": "قصص النجاح المنشورة",
+    "manageCertifications": "إدارة الشهادات",
+    "manageRoadmaps": "إدارة خرائط الطريق",
+    "manageUsers": "إدارة المستخدمين",
+    "manageBlueprints": "إدارة قصص النجاح",
+    "addCertification": "إضافة شهادة",
+    "suspend": "تعليق",
+    "activate": "تفعيل",
+    "resetPassword": "إعادة تعيين كلمة المرور"
+  },
+  "client": {
+    "dashboardTitle": "لوحة تحكم المؤسسة",
+    "enrolledUsers": "المستخدمون المسجَّلون",
+    "completedThisMonth": "المكتملة هذا الشهر",
+    "topDomain": "الأكثر إقبالًا",
+    "completionRate": "معدل إنجاز المجموعة",
+    "studentProgress": "تقدّم الطلاب",
+    "exportCsv": "تصدير CSV",
+    "exportPdf": "تصدير PDF",
+    "joinCode": "رمز انضمام المؤسسة",
+    "regenerateCode": "إعادة توليد الرمز"
+  }
+}

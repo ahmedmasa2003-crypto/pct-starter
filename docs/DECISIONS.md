@@ -32,3 +32,18 @@
   take the same amount of time whether the email exists or not (compare against a dummy hash on
   the "not found" path) to fully close the timing side-channel; refuse to run `npm run seed`
   when `NODE_ENV=production`; add `.max()` length limits to the register schema.
+- Mock data in `app/src/mock/types.ts` uses camelCase field names (`fullName`, `domainId`,
+  `examUrl`...) that mirror what the real API already returns in JSON, not the raw snake_case
+  MySQL column names from `PROJECT_SPEC.md` section 5. This is deliberate: a screen calling
+  `getCertifications()` today can call a real `fetch('/api/certifications')` tomorrow with the
+  same shape and zero changes to the screen — which is the actual point of "swap mock functions
+  for real API calls without touching screens." Matching the literal DB columns instead would
+  have meant renaming every field a second time when Phase 2 finally gets wired up.
+- Demo mode has no real backend, so `app/src/mock/state.ts` and `app/src/mock/api/admin.ts`
+  keep their mutable data (the student's tracker, admin's edits) in plain in-memory
+  arrays/Maps. This resets on a full page reload. Accepted for a demo; real persistence is what
+  Phase 2's database is for.
+- Changing language to Arabic calls `I18nManager.forceRTL()`. On web this re-renders
+  immediately (no native module involved). On a real Android/iOS build, a full right-to-left
+  layout mirror only takes effect after the app restarts — a well-known Yoga/React Native
+  limitation, not something a JS fix can work around within a single running session.

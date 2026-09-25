@@ -1,0 +1,119 @@
+{
+  "common": {
+    "appName": "PCT",
+    "appTagline": "Certification Tracker",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "seeAll": "See all",
+    "back": "Back",
+    "comingSoon": "Coming soon",
+    "sampleProfile": "Sample profile",
+    "language": "Language",
+    "logOut": "Log out"
+  },
+  "auth": {
+    "welcomeTitle": "Plan your certifications.\nGrow your career.",
+    "welcomeSubtitle": "Track AWS, Cisco, CompTIA, Microsoft and Google certifications in one place.",
+    "email": "Email",
+    "password": "Password",
+    "logIn": "Log in",
+    "createAccount": "Create account",
+    "fullName": "Full name",
+    "institutionJoinCode": "Institution join code (optional)",
+    "haveAccount": "Already have an account? Log in",
+    "needAccount": "New here? Create an account",
+    "demoHint": "Demo mode: any email and password works.",
+    "demoAsStudent": "Continue as Student",
+    "demoAsAdmin": "Continue as Admin",
+    "demoAsClient": "Continue as Client"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "roadmaps": "Roadmaps",
+    "catalogue": "Catalogue",
+    "blueprints": "Blueprints",
+    "profile": "Profile",
+    "certifications": "Certifications",
+    "users": "Users",
+    "students": "Students",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "greeting": "Hello, {{name}}",
+    "tracked": "Tracked",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "recommended": "Recommended next certification",
+    "noRecommendation": "Save a roadmap to get a recommendation."
+  },
+  "catalogue": {
+    "title": "Certification catalogue",
+    "searchPlaceholder": "Search certifications",
+    "filterDomain": "Domain",
+    "filterProvider": "Provider",
+    "filterDifficulty": "Difficulty",
+    "all": "All",
+    "studyWeeks": "{{count}} weeks of study",
+    "goToExam": "Go to official exam page",
+    "addToTracker": "Add to my tracker",
+    "feeNote": "Check fees and exam details on the official site."
+  },
+  "difficulty": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "status": {
+    "planned": "Planned",
+    "in_progress": "In progress",
+    "completed": "Completed"
+  },
+  "roadmaps": {
+    "title": "Roadmaps",
+    "saveRoadmap": "Save roadmap",
+    "savedRoadmap": "Saved",
+    "step": "Step {{number}}"
+  },
+  "blueprints": {
+    "title": "Success Blueprints",
+    "timeline": "Certification timeline"
+  },
+  "profile": {
+    "title": "Profile",
+    "bio": "Bio",
+    "changePassword": "Change password",
+    "institution": "Institution"
+  },
+  "admin": {
+    "dashboardTitle": "Admin dashboard",
+    "totalUsers": "Total users",
+    "totalCertifications": "Certifications",
+    "totalTracked": "Tracked certifications",
+    "publishedBlueprints": "Published blueprints",
+    "manageCertifications": "Manage certifications",
+    "manageRoadmaps": "Manage roadmaps",
+    "manageUsers": "Manage users",
+    "manageBlueprints": "Manage blueprints",
+    "addCertification": "Add certification",
+    "suspend": "Suspend",
+    "activate": "Activate",
+    "resetPassword": "Reset password"
+  },
+  "client": {
+    "dashboardTitle": "Institution dashboard",
+    "enrolledUsers": "Enrolled users",
+    "completedThisMonth": "Completed this month",
+    "topDomain": "Most pursued domain",
+    "completionRate": "Cohort completion rate",
+    "studentProgress": "Student progress",
+    "exportCsv": "Export CSV",
+    "exportPdf": "Export PDF",
+    "joinCode": "Institution join code",
+    "regenerateCode": "Regenerate code"
+  }
+}
