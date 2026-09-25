@@ -102,7 +102,9 @@
     "addCertification": "إضافة شهادة",
     "suspend": "تعليق",
     "activate": "تفعيل",
-    "resetPassword": "إعادة تعيين كلمة المرور"
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "publish": "نشر",
+    "unpublish": "إلغاء النشر"
   },
   "client": {
     "dashboardTitle": "لوحة تحكم المؤسسة",

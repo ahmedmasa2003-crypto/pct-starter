@@ -102,7 +102,9 @@
     "addCertification": "Add certification",
     "suspend": "Suspend",
     "activate": "Activate",
-    "resetPassword": "Reset password"
+    "resetPassword": "Reset password",
+    "publish": "Publish",
+    "unpublish": "Unpublish"
   },
   "client": {
     "dashboardTitle": "Institution dashboard",
