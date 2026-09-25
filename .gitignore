@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Expo
+app/.expo/
+app/dist/
+app/web-build/
+app/*.orig.*
+
+# Server build output
+server/dist/
+
+# Environment secrets
+.env
+*.env.local
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Test coverage
+coverage/
+
+# Claude Code local runtime state (not project config)
+.claude/scheduled_tasks.lock
