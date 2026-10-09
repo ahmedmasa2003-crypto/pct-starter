@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { ApiError } from '@/api/client';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Screen } from '@/components/ui/screen';
@@ -20,11 +21,15 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function handleRegister() {
+    setErrorMessage(null);
     setIsSubmitting(true);
     try {
       await register(fullName, email, password, joinCode || undefined);
+    } catch (error) {
+      setErrorMessage(error instanceof ApiError ? error.message : t('auth.genericError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -65,6 +70,11 @@ export default function RegisterScreen() {
           autoCapitalize="characters"
           style={[styles.input, { color: theme.text }]}
         />
+        {errorMessage ? (
+          <ThemedText type="small" style={styles.errorText}>
+            {errorMessage}
+          </ThemedText>
+        ) : null}
         <Pressable
           disabled={isSubmitting}
           onPress={handleRegister}
@@ -73,9 +83,6 @@ export default function RegisterScreen() {
             {t('auth.createAccount')}
           </ThemedText>
         </Pressable>
-        <ThemedText type="small" themeColor="textSecondary" style={styles.demoHint}>
-          {t('auth.demoHint')}
-        </ThemedText>
       </ThemedView>
 
       <Link href="/(auth)" asChild>
@@ -91,5 +98,5 @@ const styles = StyleSheet.create({
   form: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.two, width: '100%', maxWidth: 360, alignSelf: 'center' },
   input: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
   primaryButton: { borderRadius: Spacing.two, paddingVertical: Spacing.two, alignItems: 'center' },
-  demoHint: { textAlign: 'center' },
+  errorText: { textAlign: 'center', color: '#B91C1C' },
 });

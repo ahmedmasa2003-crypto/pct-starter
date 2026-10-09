@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { ApiError } from '@/api/client';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Screen } from '@/components/ui/screen';
@@ -22,20 +23,27 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function handleLogIn() {
+    setErrorMessage(null);
     setIsSubmitting(true);
     try {
       await logIn(email, password);
+    } catch (error) {
+      setErrorMessage(error instanceof ApiError ? error.message : t('auth.genericError'));
     } finally {
       setIsSubmitting(false);
     }
   }
 
   async function handleDemo(role: UserRole) {
+    setErrorMessage(null);
     setIsSubmitting(true);
     try {
       await logInAsDemo(role);
+    } catch (error) {
+      setErrorMessage(error instanceof ApiError ? error.message : t('auth.genericError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -80,6 +88,11 @@ export default function LoginScreen() {
           secureTextEntry
           style={[styles.input, { color: theme.text }]}
         />
+        {errorMessage ? (
+          <ThemedText type="small" style={styles.errorText}>
+            {errorMessage}
+          </ThemedText>
+        ) : null}
         <Pressable
           disabled={isSubmitting}
           onPress={handleLogIn}
@@ -88,9 +101,6 @@ export default function LoginScreen() {
             {t('auth.logIn')}
           </ThemedText>
         </Pressable>
-        <ThemedText type="small" themeColor="textSecondary" style={styles.demoHint}>
-          {t('auth.demoHint')}
-        </ThemedText>
       </ThemedView>
 
       <Link href="/(auth)/register" asChild>
@@ -127,7 +137,7 @@ const styles = StyleSheet.create({
   form: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.two, width: '100%', maxWidth: 360, alignSelf: 'center' },
   input: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
   primaryButton: { borderRadius: Spacing.two, paddingVertical: Spacing.two, alignItems: 'center' },
-  demoHint: { textAlign: 'center' },
+  errorText: { textAlign: 'center', color: '#B91C1C' },
   demoRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.two },
   demoButton: { borderWidth: 1, borderRadius: Spacing.five, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
 });

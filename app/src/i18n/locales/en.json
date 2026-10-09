@@ -26,10 +26,10 @@
     "institutionJoinCode": "Institution join code (optional)",
     "haveAccount": "Already have an account? Log in",
     "needAccount": "New here? Create an account",
-    "demoHint": "Demo mode: any email and password works.",
     "demoAsStudent": "Continue as Student",
     "demoAsAdmin": "Continue as Admin",
-    "demoAsClient": "Continue as Client"
+    "demoAsClient": "Continue as Client",
+    "genericError": "Something went wrong. Please try again."
   },
   "nav": {
     "dashboard": "Dashboard",

@@ -100,3 +100,12 @@
   the root, and a `window.unhandledrejection` listener silences the resulting promise rejection
   so it can never surface as a raw crash overlay — this meant no individual screen needed its
   own try/catch added.
+- Removed the "Demo mode: any email and password works" hint from the login and register
+  screens — it stopped being true once the real backend was connected. Fixed a related bug in
+  `apiRequest`'s 401 handling: it treated *every* 401 as "your session expired" and logged the
+  user out, including a 401 from `/auth/login` itself on a wrong password, which should instead
+  show "Email or password is incorrect" and do nothing to any session. The fix only treats a
+  401 as session-expiry when the failing call was authenticated (`auth: true`, i.e. had a token
+  attached) — a 401 from a public call like login/register now always surfaces the server's
+  real message. Login and register screens also now catch their own errors and show the
+  message inline, in addition to the global banner.

@@ -71,16 +71,25 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
     return payload as T;
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) {
-      unauthorizedHandler?.();
-      notifyError('Your session has expired. Please log in again.');
-    } else {
-      notifyError('Something went wrong. Please try again.');
+    if (error instanceof ApiError) {
+      // A 401 only means "your session is invalid" when this was an
+      // authenticated call (auth: true) that had a token attached — e.g. an
+      // expired JWT on GET /me/dashboard. A 401 from a public call like
+      // /auth/login (auth: false) means "wrong email or password", and must
+      // show the server's real message, not log anyone out.
+      if (error.status === 401 && auth) {
+        unauthorizedHandler?.();
+        notifyError('Your session has expired. Please log in again.');
+      } else {
+        notifyError(error.message);
+      }
+      throw error;
     }
     // Re-thrown so callers that do want to react (e.g. a form showing a
     // field error) still can — the global unhandledrejection listener below
     // is what stops this from ever reaching the user as a raw overlay.
-    throw error instanceof ApiError ? error : new ApiError(0, 'Network request failed');
+    notifyError('Something went wrong. Please try again.');
+    throw new ApiError(0, 'Network request failed');
   }
 }
 
