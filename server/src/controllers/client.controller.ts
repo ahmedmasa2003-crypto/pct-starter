@@ -1,8 +1,10 @@
 import type { Response } from 'express';
 
 import type { AuthenticatedRequest } from '../middleware/auth';
+import * as certificationRepository from '../repositories/certification.repository';
 import * as institutionRepository from '../repositories/institution.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
+import type { UserCertRecord } from '../repositories/user-cert.repository';
 import * as userRepository from '../repositories/user.repository';
 
 async function requireInstitutionId(req: AuthenticatedRequest, res: Response): Promise<number | null> {
@@ -18,21 +20,30 @@ async function requireInstitutionId(req: AuthenticatedRequest, res: Response): P
   return user.institution_id;
 }
 
-function toStudentSummary(
-  user: userRepository.UserRecord,
-  certsTracked: number,
-  completedCount: number,
-  inProgressCount: number,
-) {
+async function primaryDomainId(certs: UserCertRecord[]): Promise<number> {
+  const domainCounts = new Map<number, number>();
+  for (const cert of certs) {
+    const certification = await certificationRepository.findById(cert.certification_id);
+    if (!certification) continue;
+    domainCounts.set(certification.domain_id, (domainCounts.get(certification.domain_id) ?? 0) + 1);
+  }
+  const top = [...domainCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  return top ? top[0] : 0;
+}
+
+async function toStudentSummary(user: userRepository.UserRecord, certs: UserCertRecord[]) {
+  const completedCount = certs.filter((row) => row.status === 'completed').length;
+  const inProgressCount = certs.filter((row) => row.status === 'in_progress').length;
   return {
     id: user.id,
     fullName: user.full_name,
     email: user.email,
     registeredAt: user.created_at,
-    certsTracked,
+    primaryDomainId: await primaryDomainId(certs),
+    certsTracked: certs.length,
     completedCount,
     inProgressCount,
-    completionPercent: certsTracked === 0 ? 0 : Math.round((completedCount / certsTracked) * 100),
+    completionPercent: certs.length === 0 ? 0 : Math.round((completedCount / certs.length) * 100),
     status: user.status,
   };
 }
@@ -60,14 +71,22 @@ export async function getStudents(req: AuthenticatedRequest, res: Response): Pro
   if (institutionId === null) return;
 
   const students = await userRepository.findAll({ institutionId, role: 'student' });
-  const summaries = await Promise.all(
+  let summaries = await Promise.all(
     students.map(async (student) => {
       const certs = await userCertRepository.findByUser(student.id);
-      const completedCount = certs.filter((row) => row.status === 'completed').length;
-      const inProgressCount = certs.filter((row) => row.status === 'in_progress').length;
-      return toStudentSummary(student, certs.length, completedCount, inProgressCount);
+      return toStudentSummary(student, certs);
     }),
   );
+
+  const domainId = req.query.domainId ? Number(req.query.domainId) : undefined;
+  if (domainId) {
+    summaries = summaries.filter((summary) => summary.primaryDomainId === domainId);
+  }
+  const status = req.query.status === 'suspended' || req.query.status === 'active' ? req.query.status : undefined;
+  if (status) {
+    summaries = summaries.filter((summary) => summary.status === status);
+  }
+
   res.status(200).json({ students: summaries });
 }
 
@@ -82,12 +101,7 @@ export async function getStudentDetail(req: AuthenticatedRequest, res: Response)
   }
   const certs = await userCertRepository.findByUser(student.id);
   res.status(200).json({
-    student: toStudentSummary(
-      student,
-      certs.length,
-      certs.filter((row) => row.status === 'completed').length,
-      certs.filter((row) => row.status === 'in_progress').length,
-    ),
+    student: await toStudentSummary(student, certs),
     tracked: certs,
   });
 }

@@ -1,15 +1,18 @@
 import request from 'supertest';
 
 import { createApp } from '../app';
+import * as certificationRepository from '../repositories/certification.repository';
 import * as institutionRepository from '../repositories/institution.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import * as userRepository from '../repositories/user.repository';
 import { signToken } from '../utils/jwt';
 
+jest.mock('../repositories/certification.repository');
 jest.mock('../repositories/institution.repository');
 jest.mock('../repositories/user-cert.repository');
 jest.mock('../repositories/user.repository');
 
+const mockedCertRepo = jest.mocked(certificationRepository);
 const mockedInstitutionRepo = jest.mocked(institutionRepository);
 const mockedUserCertRepo = jest.mocked(userCertRepository);
 const mockedUserRepo = jest.mocked(userRepository);
@@ -72,6 +75,40 @@ describe('GET /api/client/dashboard', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.enrolledUsers).toBe(2);
+  });
+});
+
+describe('GET /api/client/students domain filter', () => {
+  it("computes each student's primary domain from their tracked certifications", async () => {
+    mockedUserRepo.findById.mockResolvedValue({ id: 1, institution_id: 7 } as never);
+    mockedUserRepo.findAll.mockResolvedValue([{ id: 10, full_name: 'S', email: 's@x.com', status: 'active' }] as never);
+    mockedUserCertRepo.findByUser.mockResolvedValue([
+      { certification_id: 1, status: 'completed' },
+      { certification_id: 2, status: 'completed' },
+    ] as never);
+    mockedCertRepo.findById.mockResolvedValue({ domain_id: 3 } as never);
+
+    const response = await request(createApp())
+      .get('/api/client/students?domainId=3')
+      .set('Authorization', clientAuthHeader);
+
+    expect(response.status).toBe(200);
+    expect(response.body.students).toHaveLength(1);
+    expect(response.body.students[0].primaryDomainId).toBe(3);
+  });
+
+  it('excludes students whose primary domain does not match the filter', async () => {
+    mockedUserRepo.findById.mockResolvedValue({ id: 1, institution_id: 7 } as never);
+    mockedUserRepo.findAll.mockResolvedValue([{ id: 10, full_name: 'S', email: 's@x.com', status: 'active' }] as never);
+    mockedUserCertRepo.findByUser.mockResolvedValue([{ certification_id: 1, status: 'completed' }] as never);
+    mockedCertRepo.findById.mockResolvedValue({ domain_id: 3 } as never);
+
+    const response = await request(createApp())
+      .get('/api/client/students?domainId=9')
+      .set('Authorization', clientAuthHeader);
+
+    expect(response.status).toBe(200);
+    expect(response.body.students).toHaveLength(0);
   });
 });
 
