@@ -47,3 +47,16 @@
   immediately (no native module involved). On a real Android/iOS build, a full right-to-left
   layout mirror only takes effect after the app restarts — a well-known Yoga/React Native
   limitation, not something a JS fix can work around within a single running session.
+- Resumed Phase 2 and finished the full real backend: created a dedicated `pct_app` MySQL user
+  (root password was used once, live, to create it, then discarded — never written anywhere).
+  Built every endpoint from `PROJECT_SPEC.md` section 7 (catalogue, `/me/*`, roadmaps,
+  blueprints, admin, client), each gated by `authenticate` and, for admin/client, `requireRole`.
+  `seed.ts` now seeds all of section 6 (25 certifications, 5 roadmaps with steps, 5 sample
+  blueprints, 15 demo accounts including 12 students with varied tracked progress) and is
+  idempotent — safe to re-run without duplicating rows.
+- Client endpoints scope every query by the caller's own `institution_id` (read from their user
+  row, not from a client-supplied parameter) — a client can never see another institution's
+  students, matching spec section 3.3's "a client only ever sees users of their own institution."
+- CSV/PDF report export (`GET /client/reports/:type`) currently returns a simulated success
+  result (`{ success, fileName }`) rather than generating a real file — real generation is a
+  follow-up, tracked separately from this round of backend work.

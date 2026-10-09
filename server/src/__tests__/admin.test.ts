@@ -1,0 +1,177 @@
+import request from 'supertest';
+
+import { createApp } from '../app';
+import * as blueprintRepository from '../repositories/blueprint.repository';
+import * as certificationRepository from '../repositories/certification.repository';
+import * as roadmapRepository from '../repositories/roadmap.repository';
+import * as userCertRepository from '../repositories/user-cert.repository';
+import * as userRepository from '../repositories/user.repository';
+import { signToken } from '../utils/jwt';
+
+jest.mock('../repositories/blueprint.repository');
+jest.mock('../repositories/certification.repository');
+jest.mock('../repositories/roadmap.repository');
+jest.mock('../repositories/user-cert.repository');
+jest.mock('../repositories/user.repository');
+
+const mockedBlueprintRepo = jest.mocked(blueprintRepository);
+const mockedCertRepo = jest.mocked(certificationRepository);
+const mockedRoadmapRepo = jest.mocked(roadmapRepository);
+const mockedUserCertRepo = jest.mocked(userCertRepository);
+const mockedUserRepo = jest.mocked(userRepository);
+
+const adminAuthHeader = `Bearer ${signToken({ sub: 1, role: 'admin' })}`;
+const studentAuthHeader = `Bearer ${signToken({ sub: 2, role: 'student' })}`;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+describe('role gating', () => {
+  it('blocks a student from any /api/admin route', async () => {
+    const response = await request(createApp())
+      .get('/api/admin/stats')
+      .set('Authorization', studentAuthHeader);
+    expect(response.status).toBe(403);
+  });
+
+  it('rejects an unauthenticated request', async () => {
+    const response = await request(createApp()).get('/api/admin/stats');
+    expect(response.status).toBe(401);
+  });
+});
+
+describe('GET /api/admin/stats', () => {
+  it('aggregates counts for an admin', async () => {
+    mockedUserRepo.findAll.mockResolvedValue([{ id: 1 }, { id: 2 }] as never);
+    mockedCertRepo.findAll.mockResolvedValue([{ id: 1 }] as never);
+    mockedBlueprintRepo.findAll.mockResolvedValue([{ status: 'published' }, { status: 'draft' }] as never);
+    mockedUserCertRepo.findByUser.mockResolvedValue([{ id: 1 }] as never);
+
+    const response = await request(createApp())
+      .get('/api/admin/stats')
+      .set('Authorization', adminAuthHeader);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      totalUsers: 2,
+      totalCertifications: 1,
+      totalTracked: 2,
+      publishedBlueprints: 1,
+    });
+  });
+});
+
+describe('certification management', () => {
+  it('creates a certification with valid input', async () => {
+    mockedCertRepo.create.mockResolvedValue({ id: 1 } as never);
+    const response = await request(createApp())
+      .post('/api/admin/certifications')
+      .set('Authorization', adminAuthHeader)
+      .send({
+        name: 'New Cert',
+        provider: 'AWS',
+        domainId: 1,
+        difficulty: 'beginner',
+        studyWeeks: 4,
+        examUrl: 'https://example.com/cert',
+      });
+    expect(response.status).toBe(201);
+  });
+
+  it('rejects an invalid exam URL', async () => {
+    const response = await request(createApp())
+      .post('/api/admin/certifications')
+      .set('Authorization', adminAuthHeader)
+      .send({ name: 'Bad Cert', provider: 'AWS', domainId: 1, difficulty: 'beginner', studyWeeks: 4, examUrl: 'not-a-url' });
+    expect(response.status).toBe(400);
+  });
+
+  it('deletes a certification', async () => {
+    const response = await request(createApp())
+      .delete('/api/admin/certifications/5')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(204);
+    expect(mockedCertRepo.remove).toHaveBeenCalledWith(5);
+  });
+});
+
+describe('roadmap step management', () => {
+  it('adds a step', async () => {
+    mockedRoadmapRepo.addStep.mockResolvedValue({ id: 1 } as never);
+    const response = await request(createApp())
+      .post('/api/admin/roadmaps/1/steps')
+      .set('Authorization', adminAuthHeader)
+      .send({ certificationId: 3, noteEn: 'note', noteAr: 'ملاحظة' });
+    expect(response.status).toBe(201);
+  });
+
+  it('rejects reordering past the first step', async () => {
+    mockedRoadmapRepo.findStepById.mockResolvedValue({ id: 1, roadmap_id: 1, step_order: 1 } as never);
+    mockedRoadmapRepo.findSteps.mockResolvedValue([{ id: 1, roadmap_id: 1, step_order: 1 } as never]);
+    const response = await request(createApp())
+      .patch('/api/admin/roadmaps/steps/1')
+      .set('Authorization', adminAuthHeader)
+      .send({ direction: 'up' });
+    expect(response.status).toBe(400);
+  });
+});
+
+describe('user management', () => {
+  it('rejects creating a user with an email already in use', async () => {
+    mockedUserRepo.findByEmail.mockResolvedValue({ id: 9 } as never);
+    const response = await request(createApp())
+      .post('/api/admin/users')
+      .set('Authorization', adminAuthHeader)
+      .send({ fullName: 'A User', email: 'taken@pct.test', password: 'password123', role: 'student' });
+    expect(response.status).toBe(409);
+  });
+
+  it('can create a user with any of the three roles', async () => {
+    mockedUserRepo.findByEmail.mockResolvedValue(null);
+    mockedUserRepo.create.mockResolvedValue({ id: 10, role: 'client' } as never);
+    const response = await request(createApp())
+      .post('/api/admin/users')
+      .set('Authorization', adminAuthHeader)
+      .send({ fullName: 'A Client', email: 'client2@pct.test', password: 'password123', role: 'client' });
+    expect(response.status).toBe(201);
+    expect(mockedUserRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({ role: 'client' }),
+    );
+  });
+
+  it('suspends a user', async () => {
+    const response = await request(createApp())
+      .post('/api/admin/users/3/suspend')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(204);
+    expect(mockedUserRepo.updateStatus).toHaveBeenCalledWith(3, 'suspended');
+  });
+
+  it('deletes a user', async () => {
+    const response = await request(createApp())
+      .delete('/api/admin/users/3')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(204);
+    expect(mockedUserRepo.remove).toHaveBeenCalledWith(3);
+  });
+});
+
+describe('blueprint management', () => {
+  it('creates a blueprint', async () => {
+    mockedBlueprintRepo.create.mockResolvedValue({ id: 1 } as never);
+    const response = await request(createApp())
+      .post('/api/admin/blueprints')
+      .set('Authorization', adminAuthHeader)
+      .send({ fullName: 'New Profile', currentRole: 'Engineer', employer: 'Acme' });
+    expect(response.status).toBe(201);
+  });
+
+  it('toggles publish status', async () => {
+    mockedBlueprintRepo.togglePublish.mockResolvedValue({ id: 1, status: 'published' } as never);
+    const response = await request(createApp())
+      .post('/api/admin/blueprints/1/publish')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(200);
+  });
+});

@@ -11,21 +11,72 @@ const DEMO_JOIN_CODE = 'DEMO-UNI-01';
 const DOMAINS = [
   { slug: 'cloud-computing', nameEn: 'Cloud Computing', nameAr: 'الحوسبة السحابية', icon: 'cloud' },
   { slug: 'cybersecurity', nameEn: 'Cybersecurity', nameAr: 'الأمن السيبراني', icon: 'shield' },
-  {
-    slug: 'software-engineering',
-    nameEn: 'Software Engineering',
-    nameAr: 'هندسة البرمجيات',
-    icon: 'code',
-  },
+  { slug: 'software-engineering', nameEn: 'Software Engineering', nameAr: 'هندسة البرمجيات', icon: 'code' },
   { slug: 'data-science', nameEn: 'Data Science', nameAr: 'علم البيانات', icon: 'chart-bar' },
   { slug: 'networking', nameEn: 'Networking', nameAr: 'الشبكات', icon: 'network' },
-];
+] as const;
 
-interface InstitutionIdRow extends RowDataPacket {
+// Providers/URLs point at each provider's real official certification page
+// (PROJECT_SPEC.md section 6). Prices are deliberately not stored.
+const CERTIFICATIONS = [
+  { slug: 'cloud-computing', name: 'AWS Certified Cloud Practitioner', provider: 'AWS', difficulty: 'beginner', studyWeeks: 4, examUrl: 'https://aws.amazon.com/certification/certified-cloud-practitioner/', descriptionEn: 'An entry-level overview of AWS cloud concepts, services, security and pricing.', descriptionAr: 'نظرة عامة تمهيدية على مفاهيم وخدمات وأمن وتسعير الحوسبة السحابية في AWS.' },
+  { slug: 'cloud-computing', name: 'Microsoft Certified: Azure Fundamentals', provider: 'Microsoft', difficulty: 'beginner', studyWeeks: 3, examUrl: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/', descriptionEn: 'Foundational knowledge of cloud concepts and how they are implemented in Azure.', descriptionAr: 'معرفة أساسية بمفاهيم الحوسبة السحابية وكيفية تطبيقها في منصة Azure.' },
+  { slug: 'cloud-computing', name: 'Google Associate Cloud Engineer', provider: 'Google', difficulty: 'intermediate', studyWeeks: 8, examUrl: 'https://cloud.google.com/certification/cloud-engineer', descriptionEn: 'Deploying applications, monitoring operations and managing enterprise solutions on Google Cloud.', descriptionAr: 'نشر التطبيقات ومراقبة العمليات وإدارة الحلول المؤسسية على منصة Google Cloud.' },
+  { slug: 'cloud-computing', name: 'CompTIA Cloud+', provider: 'CompTIA', difficulty: 'intermediate', studyWeeks: 8, examUrl: 'https://www.comptia.org/certifications/cloud', descriptionEn: 'Vendor-neutral skills for deploying and automating secure cloud environments.', descriptionAr: 'مهارات محايدة تجاه المزوّدين لنشر وأتمتة بيئات سحابية آمنة.' },
+  { slug: 'cloud-computing', name: 'AWS Certified Solutions Architect – Associate', provider: 'AWS', difficulty: 'intermediate', studyWeeks: 10, examUrl: 'https://aws.amazon.com/certification/certified-solutions-architect-associate/', descriptionEn: 'Designing available, cost-efficient, fault-tolerant systems on AWS.', descriptionAr: 'تصميم أنظمة متاحة وفعّالة من حيث التكلفة ومقاومة للأعطال على AWS.' },
+
+  { slug: 'cybersecurity', name: 'ISC2 Certified in Cybersecurity (CC)', provider: 'ISC2', difficulty: 'beginner', studyWeeks: 4, examUrl: 'https://www.isc2.org/certifications/cc', descriptionEn: 'An entry-level certification covering core security principles and best practices.', descriptionAr: 'شهادة تمهيدية تغطي المبادئ الأساسية وأفضل ممارسات الأمن السيبراني.' },
+  { slug: 'cybersecurity', name: 'CompTIA Security+', provider: 'CompTIA', difficulty: 'beginner', studyWeeks: 6, examUrl: 'https://www.comptia.org/certifications/security', descriptionEn: 'Baseline skills for network security, threats, risk management and cryptography.', descriptionAr: 'مهارات أساسية في أمن الشبكات والتهديدات وإدارة المخاطر والتشفير.' },
+  { slug: 'cybersecurity', name: 'Google Cybersecurity Certificate', provider: 'Google', difficulty: 'beginner', studyWeeks: 6, examUrl: 'https://grow.google/certificates/cybersecurity/', descriptionEn: 'Practical, job-ready skills for entry-level cybersecurity analyst roles.', descriptionAr: 'مهارات عملية جاهزة لسوق العمل لوظائف محلل أمن سيبراني مبتدئ.' },
+  { slug: 'cybersecurity', name: 'Certified Ethical Hacker (CEH)', provider: 'EC-Council', difficulty: 'advanced', studyWeeks: 12, examUrl: 'https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/', descriptionEn: 'Offensive-security techniques used to find and fix vulnerabilities before attackers do.', descriptionAr: 'تقنيات الاختبار الهجومي لاكتشاف ومعالجة الثغرات قبل استغلالها من المهاجمين.' },
+  { slug: 'cybersecurity', name: 'ISC2 CISSP', provider: 'ISC2', difficulty: 'advanced', studyWeeks: 16, examUrl: 'https://www.isc2.org/certifications/cissp', descriptionEn: 'A senior-level certification covering the full breadth of security program design and management.', descriptionAr: 'شهادة متقدمة تغطي كامل نطاق تصميم وإدارة برامج الأمن المؤسسي.' },
+
+  { slug: 'software-engineering', name: 'Meta Front-End Developer Professional Certificate', provider: 'Meta', difficulty: 'beginner', studyWeeks: 20, examUrl: 'https://www.coursera.org/professional-certificates/meta-front-end-developer', descriptionEn: 'HTML, CSS, JavaScript and React fundamentals for building user interfaces.', descriptionAr: 'أساسيات HTML وCSS وJavaScript وReact لبناء واجهات المستخدم.' },
+  { slug: 'software-engineering', name: 'GitHub Foundations', provider: 'GitHub', difficulty: 'beginner', studyWeeks: 3, examUrl: 'https://resources.github.com/learn/certifications/', descriptionEn: 'Core Git and GitHub workflow skills every developer needs day to day.', descriptionAr: 'مهارات Git وGitHub الأساسية التي يحتاجها كل مطوّر يوميًا.' },
+  { slug: 'software-engineering', name: 'Meta Back-End Developer Professional Certificate', provider: 'Meta', difficulty: 'beginner', studyWeeks: 20, examUrl: 'https://www.coursera.org/professional-certificates/meta-back-end-developer', descriptionEn: 'Python, databases and APIs for building server-side applications.', descriptionAr: 'بايثون وقواعد البيانات وواجهات البرمجة لبناء تطبيقات من جانب الخادم.' },
+  { slug: 'software-engineering', name: 'AWS Certified Developer – Associate', provider: 'AWS', difficulty: 'intermediate', studyWeeks: 10, examUrl: 'https://aws.amazon.com/certification/certified-developer-associate/', descriptionEn: 'Developing and maintaining applications on the AWS platform.', descriptionAr: 'تطوير وصيانة التطبيقات على منصة AWS.' },
+  { slug: 'software-engineering', name: 'Microsoft Certified: Azure Developer Associate', provider: 'Microsoft', difficulty: 'intermediate', studyWeeks: 10, examUrl: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/', descriptionEn: 'Designing, building, testing and maintaining cloud applications on Azure.', descriptionAr: 'تصميم وبناء واختبار وصيانة التطبيقات السحابية على منصة Azure.' },
+
+  { slug: 'data-science', name: 'Google Data Analytics Certificate', provider: 'Google', difficulty: 'beginner', studyWeeks: 6, examUrl: 'https://grow.google/certificates/data-analytics/', descriptionEn: 'Cleaning, analyzing and visualizing data using spreadsheets, SQL and Tableau.', descriptionAr: 'تنظيف وتحليل وتصوير البيانات باستخدام جداول البيانات وSQL وTableau.' },
+  { slug: 'data-science', name: 'Microsoft Certified: Azure Data Fundamentals', provider: 'Microsoft', difficulty: 'beginner', studyWeeks: 3, examUrl: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/', descriptionEn: 'Core data concepts and how they map to Azure data services.', descriptionAr: 'المفاهيم الأساسية للبيانات وكيفية تطبيقها في خدمات بيانات Azure.' },
+  { slug: 'data-science', name: 'IBM Data Science Professional Certificate', provider: 'IBM', difficulty: 'intermediate', studyWeeks: 12, examUrl: 'https://www.coursera.org/professional-certificates/ibm-data-science', descriptionEn: 'Python, SQL and machine learning fundamentals for real-world data science projects.', descriptionAr: 'أساسيات بايثون وSQL وتعلّم الآلة لمشاريع علم بيانات واقعية.' },
+  { slug: 'data-science', name: 'AWS Certified Data Engineer – Associate', provider: 'AWS', difficulty: 'intermediate', studyWeeks: 10, examUrl: 'https://aws.amazon.com/certification/certified-data-engineer-associate/', descriptionEn: 'Building and maintaining data pipelines and data stores on AWS.', descriptionAr: 'بناء وصيانة خطوط ومستودعات البيانات على منصة AWS.' },
+  { slug: 'data-science', name: 'Google Advanced Data Analytics Certificate', provider: 'Google', difficulty: 'advanced', studyWeeks: 8, examUrl: 'https://grow.google/certificates/advanced-data-analytics/', descriptionEn: 'Python, statistics and machine learning for advanced analytics work.', descriptionAr: 'بايثون والإحصاء وتعلّم الآلة لأعمال التحليل المتقدمة.' },
+
+  { slug: 'networking', name: 'Cisco Certified Support Technician (CCST) Networking', provider: 'Cisco', difficulty: 'beginner', studyWeeks: 4, examUrl: 'https://www.cisco.com/site/us/en/learn/training-certifications/certifications/entry/ccst-networking/index.html', descriptionEn: 'An entry-level certification covering basic networking concepts and terminology.', descriptionAr: 'شهادة تمهيدية تغطي المفاهيم والمصطلحات الأساسية للشبكات.' },
+  { slug: 'networking', name: 'CompTIA Network+', provider: 'CompTIA', difficulty: 'beginner', studyWeeks: 6, examUrl: 'https://www.comptia.org/certifications/network', descriptionEn: 'Vendor-neutral skills for designing, configuring and troubleshooting networks.', descriptionAr: 'مهارات محايدة تجاه المزوّدين لتصميم وإعداد وحل مشكلات الشبكات.' },
+  { slug: 'networking', name: 'Cisco Certified Network Associate (CCNA)', provider: 'Cisco', difficulty: 'intermediate', studyWeeks: 12, examUrl: 'https://www.cisco.com/site/us/en/learn/training-certifications/certifications/ccna/index.html', descriptionEn: 'Core networking, security and automation skills on Cisco infrastructure.', descriptionAr: 'مهارات أساسية في الشبكات والأمن والأتمتة على بنية Cisco التحتية.' },
+  { slug: 'networking', name: 'Cisco Certified Network Professional (CCNP) Enterprise', provider: 'Cisco', difficulty: 'advanced', studyWeeks: 16, examUrl: 'https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html', descriptionEn: 'Advanced enterprise networking, security and automation at scale.', descriptionAr: 'شبكات وأمن وأتمتة مؤسسية متقدمة على نطاق واسع.' },
+  { slug: 'networking', name: 'AWS Certified Advanced Networking – Specialty', provider: 'AWS', difficulty: 'advanced', studyWeeks: 12, examUrl: 'https://aws.amazon.com/certification/certification-advanced-networking-specialty/', descriptionEn: 'Designing and implementing complex networking tasks on and hybrid with AWS.', descriptionAr: 'تصميم وتنفيذ مهام شبكات معقّدة على AWS وبيئات هجينة معها.' },
+] as const;
+
+const ROADMAP_TITLES: Record<string, { titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string }> = {
+  'cloud-computing': { titleEn: 'Cloud Computing Roadmap', titleAr: 'خريطة طريق الحوسبة السحابية', descriptionEn: 'Start with the fundamentals, then specialize in architecting cloud solutions.', descriptionAr: 'ابدأ بالأساسيات ثم تخصّص في تصميم الحلول السحابية.' },
+  cybersecurity: { titleEn: 'Cybersecurity Roadmap', titleAr: 'خريطة طريق الأمن السيبراني', descriptionEn: 'Build core security knowledge before moving into offensive and senior-level certifications.', descriptionAr: 'ابنِ معرفة أمنية أساسية قبل الانتقال إلى الشهادات الهجومية والمتقدمة.' },
+  'software-engineering': { titleEn: 'Software Engineering Roadmap', titleAr: 'خريطة طريق هندسة البرمجيات', descriptionEn: 'Learn front-end and back-end fundamentals, then certify on a major cloud platform.', descriptionAr: 'تعلّم أساسيات الواجهة الأمامية والخلفية ثم احصل على شهادة في إحدى منصات السحابة الكبرى.' },
+  'data-science': { titleEn: 'Data Science Roadmap', titleAr: 'خريطة طريق علم البيانات', descriptionEn: 'Go from data analytics fundamentals to advanced data science and engineering.', descriptionAr: 'انتقل من أساسيات تحليل البيانات إلى علم البيانات وهندستها المتقدمة.' },
+  networking: { titleEn: 'Networking Roadmap', titleAr: 'خريطة طريق الشبكات', descriptionEn: "Master networking fundamentals, then progress through Cisco's associate and professional tracks.", descriptionAr: 'أتقن أساسيات الشبكات ثم تدرّج عبر مساري Cisco للمستوى المتوسط والمتقدم.' },
+};
+
+const BLUEPRINTS = [
+  { fullName: 'Layla Al-Fahad', currentRole: 'Cloud Security Engineer', employer: 'TechNova Systems', bio: 'Layla started in general IT support and moved into cloud security by stacking certifications one domain at a time.', certNames: ['AWS Certified Cloud Practitioner', 'CompTIA Security+', 'AWS Certified Solutions Architect – Associate'], dates: ['2022-03-01', '2022-11-15', '2023-08-01'] },
+  { fullName: 'Omar Al-Rashid', currentRole: 'Backend Software Engineer', employer: 'BrightPath Software', bio: 'Omar taught himself to code, then used professional certificates to prove his skills to employers.', certNames: ['GitHub Foundations', 'Meta Back-End Developer Professional Certificate', 'AWS Certified Developer – Associate'], dates: ['2021-05-01', '2022-01-10', '2023-02-20'] },
+  { fullName: 'Sara Al-Mutairi', currentRole: 'Data Analyst', employer: 'Insight Analytics Co.', bio: 'Sara moved from a business degree into data analytics through a structured certification path.', certNames: ['Google Data Analytics Certificate', 'Microsoft Certified: Azure Data Fundamentals', 'IBM Data Science Professional Certificate'], dates: ['2021-09-01', '2022-02-15', '2023-06-01'] },
+  { fullName: 'Yousef Al-Harbi', currentRole: 'Network Engineer', employer: 'GulfLink Networks', bio: 'Yousef built his networking career step by step, from entry-level support to enterprise design.', certNames: ['Cisco Certified Support Technician (CCST) Networking', 'CompTIA Network+', 'Cisco Certified Network Associate (CCNA)', 'Cisco Certified Network Professional (CCNP) Enterprise'], dates: ['2020-04-01', '2020-10-01', '2021-09-01', '2023-03-01'] },
+  { fullName: 'Noura Al-Dosari', currentRole: 'SOC Analyst', employer: 'SecureGrid Solutions', bio: 'Noura pursued cybersecurity certifications during university and landed a SOC analyst role before graduating.', certNames: ['ISC2 Certified in Cybersecurity (CC)', 'Google Cybersecurity Certificate', 'Certified Ethical Hacker (CEH)'], dates: ['2022-05-01', '2022-09-01', '2023-12-01'] },
+] as const;
+
+const DEMO_STUDENT_NAMES = [
+  'Ahmed Al-Qahtani', 'Fatimah Al-Zahrani', 'Khalid Al-Otaibi', 'Reem Al-Shehri', 'Turki Al-Ghamdi',
+  'Hessa Al-Dosari', 'Faisal Al-Harbi', 'Amal Al-Malki', 'Saad Al-Subaie', 'Nawal Al-Rashidi',
+  'Bandar Al-Mutairi', 'Lama Al-Anazi',
+] as const;
+
+interface IdRow extends RowDataPacket {
   id: number;
 }
 
-async function seedDomains(): Promise<void> {
+async function seedDomains(): Promise<Map<string, number>> {
   for (const domain of DOMAINS) {
     await pool.query(
       `INSERT INTO domains (slug, name_en, name_ar, icon) VALUES (?, ?, ?, ?)
@@ -33,7 +84,121 @@ async function seedDomains(): Promise<void> {
       [domain.slug, domain.nameEn, domain.nameAr, domain.icon],
     );
   }
+  const [rows] = await pool.query<(IdRow & { slug: string })[]>('SELECT id, slug FROM domains');
+  const bySlug = new Map<string, number>();
+  for (const row of rows) {
+    bySlug.set(row.slug, row.id);
+  }
   console.log(`Seeded ${DOMAINS.length} domains.`);
+  return bySlug;
+}
+
+async function seedCertifications(domainIdBySlug: Map<string, number>): Promise<Map<string, number>> {
+  const idByName = new Map<string, number>();
+  for (const cert of CERTIFICATIONS) {
+    const domainId = domainIdBySlug.get(cert.slug);
+    if (!domainId) continue;
+    // certifications.name has no UNIQUE constraint, so this checks for an
+    // existing row by name first — ON DUPLICATE KEY UPDATE would silently do
+    // nothing here and insert a fresh duplicate every time the seed re-runs.
+    await pool.query(
+      `INSERT INTO certifications (name, provider, domain_id, difficulty, study_weeks, exam_url, description_en, description_ar)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM (SELECT 1 AS dummy) AS d
+       WHERE NOT EXISTS (SELECT 1 FROM certifications WHERE name = ?)`,
+      [
+        cert.name,
+        cert.provider,
+        domainId,
+        cert.difficulty,
+        cert.studyWeeks,
+        cert.examUrl,
+        cert.descriptionEn,
+        cert.descriptionAr,
+        cert.name,
+      ],
+    );
+  }
+  const [rows] = await pool.query<(IdRow & { name: string })[]>('SELECT id, name FROM certifications');
+  for (const row of rows) {
+    idByName.set(row.name, row.id);
+  }
+  console.log(`Seeded ${CERTIFICATIONS.length} certifications.`);
+  return idByName;
+}
+
+async function seedRoadmaps(
+  domainIdBySlug: Map<string, number>,
+  certIdByName: Map<string, number>,
+): Promise<void> {
+  let stepCount = 0;
+  for (const [slug, domainId] of domainIdBySlug) {
+    const titles = ROADMAP_TITLES[slug];
+    if (!titles) continue;
+
+    await pool.query(
+      `INSERT INTO roadmaps (domain_id, title_en, title_ar, description_en, description_ar)
+       SELECT ?, ?, ?, ?, ? FROM (SELECT 1 AS dummy) AS d
+       WHERE NOT EXISTS (SELECT 1 FROM roadmaps WHERE domain_id = ?)`,
+      [domainId, titles.titleEn, titles.titleAr, titles.descriptionEn, titles.descriptionAr, domainId],
+    );
+    const [roadmapRows] = await pool.query<IdRow[]>('SELECT id FROM roadmaps WHERE domain_id = ? LIMIT 1', [
+      domainId,
+    ]);
+    const roadmapId = roadmapRows[0]?.id;
+    if (!roadmapId) continue;
+
+    const [existingSteps] = await pool.query<IdRow[]>(
+      'SELECT id FROM roadmap_steps WHERE roadmap_id = ?',
+      [roadmapId],
+    );
+    if (existingSteps.length > 0) continue;
+
+    const domainCerts = CERTIFICATIONS.filter((cert) => cert.slug === slug);
+    let stepOrder = 1;
+    for (const cert of domainCerts) {
+      const certificationId = certIdByName.get(cert.name);
+      if (!certificationId) continue;
+      await pool.query(
+        'INSERT INTO roadmap_steps (roadmap_id, certification_id, step_order, note_en, note_ar) VALUES (?, ?, ?, ?, ?)',
+        [roadmapId, certificationId, stepOrder, `Step ${stepOrder}: ${cert.name}`, `الخطوة ${stepOrder}: ${cert.name}`],
+      );
+      stepOrder += 1;
+      stepCount += 1;
+    }
+  }
+  console.log(`Seeded ${domainIdBySlug.size} roadmaps with ${stepCount} steps.`);
+}
+
+async function seedBlueprints(certIdByName: Map<string, number>): Promise<void> {
+  for (const blueprint of BLUEPRINTS) {
+    await pool.query(
+      `INSERT INTO blueprints (full_name, current_role, employer, bio, status, is_sample)
+       SELECT ?, ?, ?, ?, 'published', TRUE FROM (SELECT 1 AS dummy) AS d
+       WHERE NOT EXISTS (SELECT 1 FROM blueprints WHERE full_name = ?)`,
+      [blueprint.fullName, blueprint.currentRole, blueprint.employer, blueprint.bio, blueprint.fullName],
+    );
+    const [rows] = await pool.query<IdRow[]>('SELECT id FROM blueprints WHERE full_name = ? LIMIT 1', [
+      blueprint.fullName,
+    ]);
+    const blueprintId = rows[0]?.id;
+    if (!blueprintId) continue;
+
+    const [existingCerts] = await pool.query<IdRow[]>(
+      'SELECT id FROM blueprint_certs WHERE blueprint_id = ?',
+      [blueprintId],
+    );
+    if (existingCerts.length > 0) continue;
+
+    for (let i = 0; i < blueprint.certNames.length; i += 1) {
+      const certificationId = certIdByName.get(blueprint.certNames[i]);
+      if (!certificationId) continue;
+      await pool.query(
+        'INSERT INTO blueprint_certs (blueprint_id, certification_id, achieved_date) VALUES (?, ?, ?)',
+        [blueprintId, certificationId, blueprint.dates[i]],
+      );
+    }
+  }
+  console.log(`Seeded ${BLUEPRINTS.length} sample Success Blueprints.`);
 }
 
 async function seedDemoInstitution(): Promise<number> {
@@ -42,35 +207,87 @@ async function seedDemoInstitution(): Promise<number> {
      ON DUPLICATE KEY UPDATE name = VALUES(name)`,
     ['Demo University', DEMO_JOIN_CODE],
   );
-  const [rows] = await pool.query<InstitutionIdRow[]>(
-    'SELECT id FROM institutions WHERE join_code = ?',
-    [DEMO_JOIN_CODE],
-  );
+  const [rows] = await pool.query<IdRow[]>('SELECT id FROM institutions WHERE join_code = ?', [
+    DEMO_JOIN_CODE,
+  ]);
   return rows[0].id;
 }
 
-async function seedDemoUsers(institutionId: number): Promise<void> {
+async function seedDemoAccounts(institutionId: number): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
-  const users = [
+  const accounts = [
     { fullName: 'Demo Admin', email: 'admin@pct.test', role: 'admin', institutionId: null },
     { fullName: 'Demo Student', email: 'student@pct.test', role: 'student', institutionId },
     { fullName: 'Demo Client', email: 'client@pct.test', role: 'client', institutionId },
   ] as const;
 
-  for (const user of users) {
+  for (const account of accounts) {
     await pool.query(
       `INSERT INTO users (full_name, email, password_hash, role, institution_id) VALUES (?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)`,
-      [user.fullName, user.email, passwordHash, user.role, user.institutionId],
+      [account.fullName, account.email, passwordHash, account.role, account.institutionId],
     );
   }
-  console.log(`Seeded ${users.length} demo accounts. Password for all of them: "${DEMO_PASSWORD}"`);
+  console.log(`Seeded ${accounts.length} demo accounts. Password for all of them: "${DEMO_PASSWORD}"`);
+}
+
+async function seedDemoStudents(
+  institutionId: number,
+  certIdByName: Map<string, number>,
+): Promise<void> {
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
+  const certNames = [...certIdByName.keys()];
+
+  for (let i = 0; i < DEMO_STUDENT_NAMES.length; i += 1) {
+    const fullName = DEMO_STUDENT_NAMES[i];
+    const email = `demo.student${i + 1}@demo-uni.test`;
+
+    await pool.query(
+      `INSERT INTO users (full_name, email, password_hash, role, institution_id) VALUES (?, ?, ?, 'student', ?)
+       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)`,
+      [fullName, email, passwordHash, institutionId],
+    );
+    const [rows] = await pool.query<IdRow[]>('SELECT id FROM users WHERE email = ? LIMIT 1', [email]);
+    const userId = rows[0]?.id;
+    if (!userId) continue;
+
+    const [existingCerts] = await pool.query<IdRow[]>('SELECT id FROM user_certs WHERE user_id = ?', [
+      userId,
+    ]);
+    if (existingCerts.length > 0) continue;
+
+    // Give each demo student a handful of tracked certs with varied progress,
+    // so the client dashboard/reports have something real to show.
+    const trackedCount = 2 + (i % 4);
+    for (let c = 0; c < trackedCount; c += 1) {
+      const certName = certNames[(i * 3 + c) % certNames.length];
+      const certificationId = certIdByName.get(certName);
+      if (!certificationId) continue;
+      const status = c < trackedCount - 2 ? 'completed' : c === trackedCount - 2 ? 'in_progress' : 'planned';
+      await pool.query(
+        `INSERT INTO user_certs (user_id, certification_id, status, started_at, completed_at)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          userId,
+          certificationId,
+          status,
+          status === 'planned' ? null : '2025-09-01',
+          status === 'completed' ? '2025-10-01' : null,
+        ],
+      );
+    }
+  }
+  console.log(`Seeded ${DEMO_STUDENT_NAMES.length} demo students with tracked certifications.`);
 }
 
 async function run(): Promise<void> {
-  await seedDomains();
+  const domainIdBySlug = await seedDomains();
+  const certIdByName = await seedCertifications(domainIdBySlug);
+  await seedRoadmaps(domainIdBySlug, certIdByName);
+  await seedBlueprints(certIdByName);
   const institutionId = await seedDemoInstitution();
-  await seedDemoUsers(institutionId);
+  await seedDemoAccounts(institutionId);
+  await seedDemoStudents(institutionId, certIdByName);
   await pool.end();
 }
 

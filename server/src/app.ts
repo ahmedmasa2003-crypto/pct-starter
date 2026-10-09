@@ -3,8 +3,14 @@ import express from 'express';
 import helmet from 'helmet';
 
 import { env } from './config/env';
+import { adminRouter } from './routes/admin';
 import { authRouter } from './routes/auth';
+import { blueprintRouter } from './routes/blueprint';
+import { catalogueRouter } from './routes/catalogue';
+import { clientRouter } from './routes/client';
 import { healthRouter } from './routes/health';
+import { meRouter } from './routes/me';
+import { roadmapRouter } from './routes/roadmap';
 
 // Exported separately from index.ts so tests can import the app and send
 // requests to it with Supertest, without opening a real network port.
@@ -23,6 +29,12 @@ export function createApp() {
 
   app.use('/api', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api', catalogueRouter);
+  app.use('/api/me', meRouter);
+  app.use('/api/roadmaps', roadmapRouter);
+  app.use('/api/blueprints', blueprintRouter);
+  app.use('/api/admin', adminRouter);
+  app.use('/api/client', clientRouter);
 
   return app;
 }

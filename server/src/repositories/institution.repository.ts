@@ -17,3 +17,15 @@ export async function findByJoinCode(joinCode: string): Promise<InstitutionRecor
   );
   return rows[0] ?? null;
 }
+
+export async function findById(id: number): Promise<InstitutionRecord | null> {
+  const [rows] = await pool.query<InstitutionRecord[]>(
+    'SELECT * FROM institutions WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function updateJoinCode(id: number, joinCode: string): Promise<void> {
+  await pool.query('UPDATE institutions SET join_code = ? WHERE id = ?', [joinCode, id]);
+}
