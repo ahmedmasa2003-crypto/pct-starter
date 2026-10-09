@@ -51,3 +51,29 @@ What's real:
   Phase 2.
 
 To see it: run the app, and on the login screen tap any of the 3 "Continue as..." buttons.
+
+## From pretend to real — connecting the actual database
+
+After the demo looked good, we finished the real version underneath it. Think back to the
+"movie set" idea from the last section — this is when we actually built the rooms behind the
+walls.
+
+What changed:
+- The app now talks to a real MySQL database through the server, for everything: logging in,
+  tracking certifications, admin changes, client reports. Nothing is pretend anymore except one
+  small piece noted below.
+- The 3 quick login buttons now sign in with real test accounts that live in the database
+  (`admin@pct.test`, `student@pct.test`, `client@pct.test`), instead of faking it.
+- Anything a student does — add a certification, mark it complete, save a roadmap — is saved
+  for real. Close the app and reopen it, and it's still there.
+- We did not have to touch a single screen to make this switch. All the pretend data lived
+  behind a small set of "data functions" (in `app/src/mock/`); we only changed what's inside
+  those functions — from "look in a list" to "ask the real server" — and every screen kept
+  working exactly the same, because they never talked to the data directly in the first place.
+
+One thing still isn't real: when a client exports a report (CSV or PDF), the app currently says
+"done" without producing an actual file yet. That's a small follow-up, not a redo.
+
+To see it: the server now needs a real MySQL database connected (see README.md "Setting up the
+database"), then everything else works the same as before — log in with any of the 3 buttons,
+or with `student@pct.test` / `Passw0rd!`.
