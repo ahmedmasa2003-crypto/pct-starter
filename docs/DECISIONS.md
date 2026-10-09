@@ -141,3 +141,11 @@
   `demoAsAdmin`/`demoAsClient` i18n keys from `en.json` and `ar.json` — all were otherwise dead
   code with the buttons gone. `docs/DEMO_ACCOUNTS.md` is kept as-is; the seeded test accounts
   still work, they just have to be typed in by hand like any other login now.
+- Changed the shared demo-account password from `Passw0rd!` to `Pct12345` (still 8+ characters,
+  so the existing `z.string().min(8)` rule in `auth.schema.ts`/`admin.schema.ts`/`me.schema.ts`
+  needed no change). Fixed a real bug while doing this: `seed.ts`'s `ON DUPLICATE KEY UPDATE`
+  clause for seeded users only refreshed `full_name`, never `password_hash` — so re-running
+  `npm run seed` after changing `DEMO_PASSWORD` would silently leave existing accounts on their
+  old password. Now both `seedDemoAccounts` and `seedDemoStudents` also update `password_hash`
+  on conflict. Re-ran the seed against the real database and confirmed all three role accounts
+  log in with the new password and are rejected with the old one.

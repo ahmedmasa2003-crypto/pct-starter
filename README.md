@@ -63,7 +63,7 @@ The API starts at `http://localhost:4000`. Check it works by opening
 Try logging in as a demo user:
 
 ```powershell
-curl -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"student@pct.test\",\"password\":\"Passw0rd!\"}"
+curl -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"student@pct.test\",\"password\":\"Pct12345\"}"
 ```
 
 Run the server's automated tests (these do not need MySQL running — they use fakes for the
@@ -84,9 +84,9 @@ npm install
 npm run web
 ```
 
-This opens the app in your browser. Log in with any of the 3 demo buttons (Student/Admin/
-Client), or type `student@pct.test` / `Passw0rd!` (swap in `admin@pct.test` or
-`client@pct.test` for the other roles — same password).
+This opens the app in your browser. Log in with `student@pct.test` / `Pct12345` (swap in
+`admin@pct.test` or `client@pct.test` for the other roles — same password). See
+`docs/DEMO_ACCOUNTS.md` for the full list of seeded test accounts.
 
 ### Running on a real phone (Expo Go)
 

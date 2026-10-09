@@ -5,7 +5,7 @@ import { hashPassword } from '../src/utils/password';
 
 // Demo accounts only. Change this password (or delete the demo accounts)
 // before any real deployment — see README.md.
-const DEMO_PASSWORD = 'Passw0rd!';
+const DEMO_PASSWORD = 'Pct12345';
 const DEMO_JOIN_CODE = 'DEMO-UNI-01';
 
 const DOMAINS = [
@@ -232,7 +232,7 @@ async function seedDemoAccounts(institutionId: number): Promise<void> {
   for (const account of accounts) {
     await pool.query(
       `INSERT INTO users (full_name, email, password_hash, role, institution_id) VALUES (?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)`,
+       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), password_hash = VALUES(password_hash)`,
       [account.fullName, account.email, passwordHash, account.role, account.institutionId],
     );
   }
@@ -252,7 +252,7 @@ async function seedDemoStudents(
 
     await pool.query(
       `INSERT INTO users (full_name, email, password_hash, role, institution_id) VALUES (?, ?, ?, 'student', ?)
-       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)`,
+       ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), password_hash = VALUES(password_hash)`,
       [fullName, email, passwordHash, institutionId],
     );
     const [rows] = await pool.query<IdRow[]>('SELECT id FROM users WHERE email = ? LIMIT 1', [email]);

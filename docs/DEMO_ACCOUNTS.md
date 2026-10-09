@@ -3,7 +3,7 @@
 Created by `server/scripts/seed.ts` (run `npm run seed` from `server/`). All demo accounts —
 the 3 role accounts and the 12 demo students — share the same password and are `active`.
 
-**Password for every account below:** `Passw0rd!`
+**Password for every account below:** `Pct12345`
 
 > Demo data only. Change these passwords (or delete the accounts) before any real deployment —
 > see `server/.env.example` and `README.md`.
@@ -39,10 +39,8 @@ real-looking data to show.
 
 ## Quick use
 
-- **In the app:** on the login screen, tap "Continue as Student / Admin / Client" to sign in
-  as one of the 3 role accounts directly — no typing needed.
-- **Manually:** type any email above and `Passw0rd!` into the login form.
+- **In the app:** type any email above and `Pct12345` into the login form.
 - **Via curl:**
   ```powershell
-  curl -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"student@pct.test\",\"password\":\"Passw0rd!\"}"
+  curl -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"student@pct.test\",\"password\":\"Pct12345\"}"
   ```

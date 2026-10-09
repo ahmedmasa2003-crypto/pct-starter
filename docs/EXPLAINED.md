@@ -75,5 +75,5 @@ One thing still isn't real: when a client exports a report (CSV or PDF), the app
 "done" without producing an actual file yet. That's a small follow-up, not a redo.
 
 To see it: the server now needs a real MySQL database connected (see README.md "Setting up the
-database"), then everything else works the same as before — log in with any of the 3 buttons,
-or with `student@pct.test` / `Passw0rd!`.
+database"), then log in with `student@pct.test` / `Pct12345` (see `docs/DEMO_ACCOUNTS.md` for
+every seeded test account).

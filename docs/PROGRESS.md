@@ -18,9 +18,10 @@
 Every screen built earlier against fake data (see "How the demo was built" below) now calls the
 real API in `server/`, which reads and writes a real MySQL database:
 
-- Login is real: the 3 demo buttons (Student/Admin/Client) log in with the actual seeded demo
-  accounts (`admin@pct.test`, `student@pct.test`, `client@pct.test`, password `Passw0rd!`), and
-  typing any other email/password is checked against the real database.
+- Login is real: typing the actual seeded demo accounts (`admin@pct.test`, `student@pct.test`,
+  `client@pct.test`, password `Pct12345`) or any other real email/password is checked against
+  the real database. The old one-tap demo buttons were removed once the real backend was
+  connected — see `docs/DECISIONS.md`.
 - Every action a student takes (add a certification, change its status, save a roadmap, edit
   their profile) is saved for real and is still there after closing and reopening the app.
 - Admin changes (add/edit/delete certifications, roadmap steps, users, Success Blueprints) and
@@ -60,9 +61,9 @@ Open `http://localhost:4000/api/health` in a browser — it should show `{"statu
 npm install
 npm run web
 ```
-Opens the app in a browser. Log in with any of the 3 demo buttons, or type
-`student@pct.test` / `Passw0rd!` (or `admin@pct.test` / `client@pct.test`, same password).
-For a phone, run `npm run start` and scan the QR code with the **Expo Go** app.
+Opens the app in a browser. Log in by typing `student@pct.test` / `Pct12345` (or
+`admin@pct.test` / `client@pct.test`, same password). For a phone, run `npm run start` and
+scan the QR code with the **Expo Go** app.
 
 ## Phase 1 notes
 
