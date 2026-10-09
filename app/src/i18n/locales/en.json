@@ -26,9 +26,6 @@
     "institutionJoinCode": "Institution join code (optional)",
     "haveAccount": "Already have an account? Log in",
     "needAccount": "New here? Create an account",
-    "demoAsStudent": "Continue as Student",
-    "demoAsAdmin": "Continue as Admin",
-    "demoAsClient": "Continue as Client",
     "genericError": "Something went wrong. Please try again."
   },
   "nav": {

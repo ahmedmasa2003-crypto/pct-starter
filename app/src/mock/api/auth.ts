@@ -1,19 +1,11 @@
 import { apiRequest } from '@/api/client';
 
-import type { User, UserRole } from '../types';
+import type { User } from '../types';
 
 export interface AuthResult {
   user: User;
   token: string;
 }
-
-// Demo accounts seeded by server/scripts/seed.ts — see README.md.
-const DEMO_PASSWORD = 'Passw0rd!';
-const DEMO_EMAIL_BY_ROLE: Record<UserRole, string> = {
-  student: 'student@pct.test',
-  admin: 'admin@pct.test',
-  client: 'client@pct.test',
-};
 
 export async function fakeLogin(email: string, password: string): Promise<AuthResult> {
   return apiRequest<AuthResult>('/auth/login', {
@@ -21,10 +13,6 @@ export async function fakeLogin(email: string, password: string): Promise<AuthRe
     body: { email, password },
     auth: false,
   });
-}
-
-export async function fakeLoginAsDemo(role: UserRole): Promise<AuthResult> {
-  return fakeLogin(DEMO_EMAIL_BY_ROLE[role], DEMO_PASSWORD);
 }
 
 export async function fakeRegister(

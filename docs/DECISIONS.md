@@ -133,3 +133,11 @@
   typed into `.env`. Production keeps the strict fixed-list behavior; this LAN allowance is
   development-only. This fix requires running `expo start` in plain LAN mode, not `--tunnel`
   (tunnel mode would only forward the Metro bundler, not port 4000) — documented in README.md.
+- Removed the three "Continue as Student/Admin/Client" demo login buttons from the login screen,
+  in both languages, now that the real backend is connected — the project is past the demo-only
+  phase, so login must only succeed with a real email and password from the database. Removed
+  the whole code path, not just the buttons: `logInAsDemo` from `AuthContextValue`/
+  `auth-context.tsx`, `fakeLoginAsDemo` from `mock/api/auth.ts`, and the `demoAsStudent`/
+  `demoAsAdmin`/`demoAsClient` i18n keys from `en.json` and `ar.json` — all were otherwise dead
+  code with the buttons gone. `docs/DEMO_ACCOUNTS.md` is kept as-is; the seeded test accounts
+  still work, they just have to be typed in by hand like any other login now.

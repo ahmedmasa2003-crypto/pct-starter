@@ -26,9 +26,6 @@
     "institutionJoinCode": "رمز الانضمام للمؤسسة (اختياري)",
     "haveAccount": "لديك حساب بالفعل؟ سجّل الدخول",
     "needAccount": "مستخدم جديد؟ أنشئ حسابًا",
-    "demoAsStudent": "المتابعة كطالب",
-    "demoAsAdmin": "المتابعة كمشرف",
-    "demoAsClient": "المتابعة كمؤسسة",
     "genericError": "حدث خطأ ما. حاول مرة أخرى."
   },
   "nav": {

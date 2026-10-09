@@ -12,13 +12,12 @@ import { useAuth } from '@/context/auth-context';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
-import type { UserRole } from '@/mock/types';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { language, setLanguage } = useLanguage();
-  const { logIn, logInAsDemo } = useAuth();
+  const { logIn } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,18 +29,6 @@ export default function LoginScreen() {
     setIsSubmitting(true);
     try {
       await logIn(email, password);
-    } catch (error) {
-      setErrorMessage(error instanceof ApiError ? error.message : t('auth.genericError'));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleDemo(role: UserRole) {
-    setErrorMessage(null);
-    setIsSubmitting(true);
-    try {
-      await logInAsDemo(role);
     } catch (error) {
       setErrorMessage(error instanceof ApiError ? error.message : t('auth.genericError'));
     } finally {
@@ -108,24 +95,7 @@ export default function LoginScreen() {
           <ThemedText type="linkPrimary">{t('auth.needAccount')}</ThemedText>
         </Pressable>
       </Link>
-
-      <ThemedView style={styles.demoRow}>
-        <DemoButton label={t('auth.demoAsStudent')} onPress={() => handleDemo('student')} />
-        <DemoButton label={t('auth.demoAsAdmin')} onPress={() => handleDemo('admin')} />
-        <DemoButton label={t('auth.demoAsClient')} onPress={() => handleDemo('client')} />
-      </ThemedView>
     </Screen>
-  );
-}
-
-function DemoButton({ label, onPress }: { label: string; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable onPress={onPress} style={[styles.demoButton, { borderColor: theme.primary }]}>
-      <ThemedText type="small" style={{ color: theme.primary }}>
-        {label}
-      </ThemedText>
-    </Pressable>
   );
 }
 
@@ -138,6 +108,4 @@ const styles = StyleSheet.create({
   input: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
   primaryButton: { borderRadius: Spacing.two, paddingVertical: Spacing.two, alignItems: 'center' },
   errorText: { textAlign: 'center', color: '#B91C1C' },
-  demoRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.two },
-  demoButton: { borderWidth: 1, borderRadius: Spacing.five, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
 });

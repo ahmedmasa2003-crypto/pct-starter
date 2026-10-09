@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { isTokenValid, setAuthToken, setUnauthorizedHandler } from '@/api/client';
-import { fakeLogin, fakeLoginAsDemo, fakeRegister } from '@/mock/api';
-import type { User, UserRole } from '@/mock/types';
+import { fakeLogin, fakeRegister } from '@/mock/api';
+import type { User } from '@/mock/types';
 
 const SESSION_STORAGE_KEY = 'pct_demo_session';
 const TOKEN_STORAGE_KEY = 'pct_demo_token';
@@ -12,7 +12,6 @@ interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   logIn: (email: string, password: string) => Promise<void>;
-  logInAsDemo: (role: UserRole) => Promise<void>;
   register: (
     fullName: string,
     email: string,
@@ -75,10 +74,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading,
     async logIn(email, password) {
       const { user: loggedIn, token } = await fakeLogin(email, password);
-      await persistAndSet(loggedIn, token);
-    },
-    async logInAsDemo(role) {
-      const { user: loggedIn, token } = await fakeLoginAsDemo(role);
       await persistAndSet(loggedIn, token);
     },
     async register(fullName, email, password, institutionJoinCode) {
