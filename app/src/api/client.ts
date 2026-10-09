@@ -17,6 +17,27 @@ export class ApiError extends Error {
   }
 }
 
+// Called once from AuthProvider so a 401 from anywhere clears the session
+// and (via the auth-gated navigator) sends the user back to the login
+// screen, instead of leaving a dead session that keeps failing.
+let unauthorizedHandler: (() => void) | null = null;
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
+// A tiny pub-sub so screens never need their own try/catch just to avoid a
+// raw error overlay — apiRequest reports every failure here, and a single
+// <GlobalErrorBanner/> near the root shows it as a friendly message.
+type ErrorListener = (message: string) => void;
+const errorListeners = new Set<ErrorListener>();
+export function onApiError(listener: ErrorListener): () => void {
+  errorListeners.add(listener);
+  return () => errorListeners.delete(listener);
+}
+function notifyError(message: string): void {
+  errorListeners.forEach((listener) => listener(message));
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -26,25 +47,84 @@ interface RequestOptions {
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, auth = true } = options;
 
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (auth && authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (auth && authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const message =
+        payload && typeof payload.error === 'string' ? payload.error : `Request failed (${response.status})`;
+      throw new ApiError(response.status, message);
+    }
+    return payload as T;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      unauthorizedHandler?.();
+      notifyError('Your session has expired. Please log in again.');
+    } else {
+      notifyError('Something went wrong. Please try again.');
+    }
+    // Re-thrown so callers that do want to react (e.g. a form showing a
+    // field error) still can — the global unhandledrejection listener below
+    // is what stops this from ever reaching the user as a raw overlay.
+    throw error instanceof ApiError ? error : new ApiError(0, 'Network request failed');
+  }
+}
+
+// Last-resort safety net: every apiRequest failure is already reported via
+// notifyError() above, so if a screen's own promise chain has no .catch,
+// silence the rejection here instead of letting it surface as a crash
+// overlay — the friendly banner (and, for 401s, the redirect to login) is
+// the thing the user actually sees.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('unhandledrejection', (event) => {
+    if (event.reason instanceof ApiError) {
+      event.preventDefault();
+    }
   });
+}
 
-  if (response.status === 204) {
-    return undefined as T;
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    return null;
   }
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    if (typeof atob !== 'function') {
+      return null;
+    }
+    return JSON.parse(atob(padded)) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
 
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const message = payload && typeof payload.error === 'string' ? payload.error : `Request failed (${response.status})`;
-    throw new ApiError(response.status, message);
+// Structural + expiry check only — the real signature check happens
+// server-side on every request. This just stops the app from confidently
+// treating a stale/malformed/expired token (e.g. left over from an old
+// session) as a valid login before the first API call has a chance to run.
+export function isTokenValid(token: string | null | undefined): boolean {
+  if (!token) {
+    return false;
   }
-  return payload as T;
+  const payload = decodeJwtPayload(token);
+  if (!payload || typeof payload.exp !== 'number') {
+    return false;
+  }
+  return payload.exp * 1000 > Date.now();
 }

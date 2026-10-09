@@ -80,3 +80,23 @@
   the app (from the real `/client/students` list) rather than added as new server aggregates —
   there's no historical completions log yet, so the chart stays the same illustrative
   approximation the mock layer used, just fed with real current data.
+- Fixed a bug where opening the app could call an authenticated endpoint before login and show
+  a raw "Missing or invalid Authorization header" error. Root cause: the root layout only
+  *conditionally included* the logged-in route group as a child of the Stack based on React
+  state, which does not stop Expo Router (especially on web) from resolving a deep-linked or
+  left-over browser URL straight into that group before the state settles. Switched to
+  `Stack.Protected` — the officially documented pattern for exactly this — whose `guard` prop
+  prevents a protected group from rendering at all (so its screens' data-fetching effects never
+  run) and automatically redirects a blocked deep link to the login screen instead of erroring.
+- Added a client-side JWT structural+expiry check (`isTokenValid` in `api/client.ts`) run once
+  on app start. It does not verify the signature (that's the server's job on every request) —
+  it only rejects anything that isn't a well-formed, unexpired token, which is what clears a
+  stale session left over from the old demo mode (no real token) or a genuinely expired one,
+  before the app ever tries to use it.
+- Centralized error handling in `apiRequest`: any 401 now clears the session through the same
+  path as a manual log out (via `setUnauthorizedHandler`), which the `Stack.Protected` guards
+  then redirect away from automatically. Every `apiRequest` failure also reports a friendly
+  message through a small pub-sub (`onApiError`) shown by one `<GlobalErrorBanner/>` mounted at
+  the root, and a `window.unhandledrejection` listener silences the resulting promise rejection
+  so it can never surface as a raw crash overlay — this meant no individual screen needed its
+  own try/catch added.

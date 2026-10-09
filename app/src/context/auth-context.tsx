@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { setAuthToken } from '@/api/client';
+import { isTokenValid, setAuthToken, setUnauthorizedHandler } from '@/api/client';
 import { fakeLogin, fakeLoginAsDemo, fakeRegister } from '@/mock/api';
 import type { User, UserRole } from '@/mock/types';
 
@@ -29,12 +29,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const logOut = useCallback(async () => {
+    setAuthToken(null);
+    setUser(null);
+    await AsyncStorage.multiRemove([SESSION_STORAGE_KEY, TOKEN_STORAGE_KEY]);
+  }, []);
+
+  // A 401 from any API call (expired token, token from a different/old
+  // session, etc.) clears the session the same way logOut() does, which
+  // sends the user back to the login screen via the auth-gated navigator.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      void logOut();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [logOut]);
+
   useEffect(() => {
     Promise.all([AsyncStorage.getItem(SESSION_STORAGE_KEY), AsyncStorage.getItem(TOKEN_STORAGE_KEY)])
       .then(([rawUser, token]) => {
-        if (rawUser && token) {
+        // Rejects anything that isn't a well-formed, unexpired JWT — this is
+        // what clears a stale token left over from the old demo mode (which
+        // stored a session with no real token at all) and any genuinely
+        // expired token, before the app ever tries to use it.
+        if (rawUser && isTokenValid(token)) {
           setAuthToken(token);
           setUser(JSON.parse(rawUser) as User);
+        } else {
+          void AsyncStorage.multiRemove([SESSION_STORAGE_KEY, TOKEN_STORAGE_KEY]);
         }
       })
       .catch(() => undefined)
@@ -63,11 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { user: created, token } = await fakeRegister(fullName, email, password, institutionJoinCode);
       await persistAndSet(created, token);
     },
-    async logOut() {
-      setAuthToken(null);
-      setUser(null);
-      await AsyncStorage.multiRemove([SESSION_STORAGE_KEY, TOKEN_STORAGE_KEY]);
-    },
+    logOut,
     updateUser(next) {
       setUser(next);
       void AsyncStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
