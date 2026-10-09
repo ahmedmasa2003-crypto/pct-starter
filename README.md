@@ -86,9 +86,22 @@ npm run web
 
 This opens the app in your browser. Log in with any of the 3 demo buttons (Student/Admin/
 Client), or type `student@pct.test` / `Passw0rd!` (swap in `admin@pct.test` or
-`client@pct.test` for the other roles — same password). To run on a phone, install the
-**Expo Go** app from the Play Store / App Store, run `npm run start` instead, and scan the QR
-code that appears.
+`client@pct.test` for the other roles — same password).
+
+### Running on a real phone (Expo Go)
+
+1. Make sure your phone and your computer are on the **same Wi-Fi network**.
+2. Run `npm run start` (plain, **not** `--tunnel` — tunnel mode would not reach the API server
+   on your computer).
+3. Open the **Expo Go** app on your phone (install it from the Play Store / App Store first)
+   and scan the QR code that appears in the terminal.
+4. The app finds the API automatically — no setup needed. If it still shows "Network request
+   failed", check:
+   - Your phone and computer are really on the same Wi-Fi (not phone on mobile data).
+   - Windows Firewall is not blocking Node — the first time the server runs, Windows may show
+     a popup asking to allow network access; choose **Allow**. If you missed it, open
+     **Windows Defender Firewall → Allow an app through firewall** and make sure "Node.js" is
+     checked for **Private** networks.
 
 ## Documentation
 

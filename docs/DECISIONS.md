@@ -121,3 +121,15 @@
   Fundamentals' own exam code changed from AI-900 to AI-901 while verifying it, which is exactly why
   certification `name` fields in this project never embed a specific exam code — only the cert name
   and official URL, matching the pattern already used for the other 25 seeded certifications.
+- Fixed "Network request failed" on a real phone in Expo Go: the API client was hardcoded to
+  `http://localhost:4000`, which on a phone means the phone itself, not the computer running the
+  server. `app/src/api/client.ts` now only uses `localhost` on web; on a device it reads
+  `Constants.expoConfig.hostUri` (the address Expo Go is already using to reach the dev server,
+  e.g. `192.168.1.42:8081` over Wi-Fi) and reuses that host with the API's own port 4000. The
+  server now binds `0.0.0.0` instead of the default `localhost`-only binding, and in development
+  the CORS check additionally accepts any origin on a private LAN address (10.x/172.16-31.x/
+  192.168.x), not just the fixed `CORS_ORIGIN` value — a phone's own browser hitting Expo web
+  over Wi-Fi sends an Origin header with the computer's LAN IP, which would never match a value
+  typed into `.env`. Production keeps the strict fixed-list behavior; this LAN allowance is
+  development-only. This fix requires running `expo start` in plain LAN mode, not `--tunnel`
+  (tunnel mode would only forward the Metro bundler, not port 4000) — documented in README.md.

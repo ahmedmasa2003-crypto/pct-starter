@@ -1,7 +1,35 @@
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+
 // The real HTTP client the mock/api/* functions now call instead of
 // reading local arrays. EXPO_PUBLIC_* is safe to inline — it is a base URL,
 // not a secret — see https://docs.expo.dev/guides/environment-variables/.
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000/api';
+const API_PORT = 4000;
+
+// On web, "localhost" in the browser is the same machine as the dev server,
+// so it reaches the API directly. On a phone (Expo Go) or in a simulator,
+// "localhost" means the phone itself, which has no API server running — the
+// request must go to the computer's LAN IP instead. Constants.expoConfig
+// .hostUri is the address the Expo dev server is already using to talk to
+// this device (e.g. "192.168.1.42:8081" when running `expo start` on the
+// same Wi-Fi network), so its host works for the API too, just on port 4000.
+function resolveApiBaseUrl(): string {
+  const explicitUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (explicitUrl) {
+    return explicitUrl;
+  }
+  if (Platform.OS === 'web') {
+    return `http://localhost:${API_PORT}/api`;
+  }
+  const hostUri = Constants.expoConfig?.hostUri;
+  const host = hostUri?.split(':')[0];
+  if (host) {
+    return `http://${host}:${API_PORT}/api`;
+  }
+  return `http://localhost:${API_PORT}/api`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 let authToken: string | null = null;
 
