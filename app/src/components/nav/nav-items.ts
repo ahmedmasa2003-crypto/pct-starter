@@ -1,8 +1,9 @@
+import type { Href } from 'expo-router';
 import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 
 export interface NavItem {
   key: string;
-  href: string;
+  href: Href;
   labelKey: string;
   icon: { ios: SFSymbol; android: AndroidSymbol; web: AndroidSymbol };
 }

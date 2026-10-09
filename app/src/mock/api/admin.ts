@@ -1,64 +1,55 @@
-import { blueprints as initialBlueprints } from '../data/blueprints';
-import { certifications as initialCertifications } from '../data/certifications';
-import { roadmapSteps as initialRoadmapSteps, roadmaps } from '../data/roadmaps';
-import { students as initialStudents } from '../data/students';
-import type { Blueprint, Certification, RoadmapStep, StudentSummary } from '../types';
-import { delay } from './delay';
+import { apiRequest } from '@/api/client';
+import { mapBlueprint, mapCertification, mapRoadmap, mapRoadmapStep } from '@/api/mappers';
 
-// Admin edits mutate these in-memory copies, not the shared read-only mock
-// data files — resets on reload, same trade-off as ../state.ts.
-let certificationsStore: Certification[] = [...initialCertifications];
-let roadmapStepsStore: RoadmapStep[] = [...initialRoadmapSteps];
-let blueprintsStore: Blueprint[] = [...initialBlueprints];
-let studentsStore: StudentSummary[] = [...initialStudents];
-let nextId = 9000;
+import type { Blueprint, Certification, RoadmapStep, StudentSummary } from '../types';
 
 export async function getAdminStats() {
-  await delay();
-  return {
-    totalUsers: studentsStore.length,
-    totalCertifications: certificationsStore.length,
-    totalTracked: studentsStore.reduce((sum, student) => sum + student.certsTracked, 0),
-    publishedBlueprints: blueprintsStore.filter((bp) => bp.status === 'published').length,
-  };
+  return apiRequest<{
+    totalUsers: number;
+    totalCertifications: number;
+    totalTracked: number;
+    publishedBlueprints: number;
+  }>('/admin/stats');
 }
 
 export async function listCertificationsAdmin(): Promise<Certification[]> {
-  await delay();
-  return certificationsStore;
+  const { certifications } = await apiRequest<{ certifications: any[] }>('/certifications');
+  return certifications.map(mapCertification);
 }
 
 export type CertificationInput = Omit<Certification, 'id'>;
 
 export async function createCertification(input: CertificationInput): Promise<Certification> {
-  await delay();
-  const created: Certification = { ...input, id: nextId++ };
-  certificationsStore = [...certificationsStore, created];
-  return created;
+  const { certification } = await apiRequest<{ certification: any }>('/admin/certifications', {
+    method: 'POST',
+    body: input,
+  });
+  return mapCertification(certification);
 }
 
 export async function updateCertification(
   id: number,
   patch: Partial<CertificationInput>,
 ): Promise<Certification | undefined> {
-  await delay();
-  certificationsStore = certificationsStore.map((cert) => (cert.id === id ? { ...cert, ...patch } : cert));
-  return certificationsStore.find((cert) => cert.id === id);
+  const { certification } = await apiRequest<{ certification: any }>(`/admin/certifications/${id}`, {
+    method: 'PATCH',
+    body: patch,
+  });
+  return mapCertification(certification);
 }
 
 export async function deleteCertification(id: number): Promise<void> {
-  await delay();
-  certificationsStore = certificationsStore.filter((cert) => cert.id !== id);
+  await apiRequest(`/admin/certifications/${id}`, { method: 'DELETE' });
 }
 
 export async function listRoadmapsAdmin() {
-  await delay();
-  return roadmaps.map((roadmap) => ({
-    ...roadmap,
-    steps: roadmapStepsStore
-      .filter((step) => step.roadmapId === roadmap.id)
-      .sort((a, b) => a.stepOrder - b.stepOrder),
-  }));
+  const { roadmaps } = await apiRequest<{ roadmaps: any[] }>('/roadmaps');
+  return Promise.all(
+    roadmaps.map(async (raw) => {
+      const { steps } = await apiRequest<{ roadmap: any; steps: any[] }>(`/roadmaps/${raw.id}`);
+      return { ...mapRoadmap(raw), steps: steps.map(mapRoadmapStep) };
+    }),
+  );
 }
 
 export async function addRoadmapStep(
@@ -67,92 +58,84 @@ export async function addRoadmapStep(
   noteEn: string,
   noteAr: string,
 ): Promise<RoadmapStep> {
-  await delay();
-  const stepOrder = roadmapStepsStore.filter((step) => step.roadmapId === roadmapId).length + 1;
-  const created: RoadmapStep = { id: nextId++, roadmapId, certificationId, stepOrder, noteEn, noteAr };
-  roadmapStepsStore = [...roadmapStepsStore, created];
-  return created;
+  const { step } = await apiRequest<{ step: any }>(`/admin/roadmaps/${roadmapId}/steps`, {
+    method: 'POST',
+    body: { certificationId, noteEn, noteAr },
+  });
+  return mapRoadmapStep(step);
 }
 
 export async function removeRoadmapStep(stepId: number): Promise<void> {
-  await delay();
-  roadmapStepsStore = roadmapStepsStore.filter((step) => step.id !== stepId);
+  await apiRequest(`/admin/roadmaps/steps/${stepId}`, { method: 'DELETE' });
 }
 
 export async function reorderRoadmapStep(stepId: number, direction: 'up' | 'down'): Promise<void> {
-  await delay();
-  const step = roadmapStepsStore.find((row) => row.id === stepId);
-  if (!step) return;
-  const siblings = roadmapStepsStore
-    .filter((row) => row.roadmapId === step.roadmapId)
-    .sort((a, b) => a.stepOrder - b.stepOrder);
-  const index = siblings.findIndex((row) => row.id === stepId);
-  const swapIndex = direction === 'up' ? index - 1 : index + 1;
-  if (swapIndex < 0 || swapIndex >= siblings.length) return;
-
-  const swapStep = siblings[swapIndex];
-  roadmapStepsStore = roadmapStepsStore.map((row) => {
-    if (row.id === step.id) return { ...row, stepOrder: swapStep.stepOrder };
-    if (row.id === swapStep.id) return { ...row, stepOrder: step.stepOrder };
-    return row;
-  });
+  await apiRequest(`/admin/roadmaps/steps/${stepId}`, { method: 'PATCH', body: { direction } });
 }
 
 export async function listUsersAdmin(): Promise<StudentSummary[]> {
-  await delay();
-  return studentsStore;
+  const { users } = await apiRequest<{ users: any[] }>('/admin/users');
+  return users.map((user) => ({
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    registeredAt: user.registeredAt,
+    primaryDomainId: 0,
+    certsTracked: user.certsTracked,
+    completedCount: user.completedCount,
+    inProgressCount: user.inProgressCount,
+    completionPercent: user.completionPercent,
+    status: user.status,
+  }));
 }
 
 export async function suspendUser(id: number): Promise<void> {
-  await delay();
-  studentsStore = studentsStore.map((s) => (s.id === id ? { ...s, status: 'suspended' } : s));
+  await apiRequest(`/admin/users/${id}/suspend`, { method: 'POST' });
 }
 
 export async function activateUser(id: number): Promise<void> {
-  await delay();
-  studentsStore = studentsStore.map((s) => (s.id === id ? { ...s, status: 'active' } : s));
+  await apiRequest(`/admin/users/${id}/activate`, { method: 'POST' });
 }
 
 export async function deleteUser(id: number): Promise<void> {
-  await delay();
-  studentsStore = studentsStore.filter((s) => s.id !== id);
+  await apiRequest(`/admin/users/${id}`, { method: 'DELETE' });
 }
 
-// Demo mode: pretends a temporary password was generated and sent, without a
-// real mailer or password store behind it.
-export async function resetUserPassword(_id: number): Promise<string> {
-  await delay();
-  return 'Temp1234!';
+export async function resetUserPassword(id: number): Promise<string> {
+  const { temporaryPassword } = await apiRequest<{ temporaryPassword: string }>(
+    `/admin/users/${id}/reset-password`,
+    { method: 'POST' },
+  );
+  return temporaryPassword;
 }
 
 export async function listBlueprintsAdmin(): Promise<Blueprint[]> {
-  await delay();
-  return blueprintsStore;
+  const { blueprints } = await apiRequest<{ blueprints: any[] }>('/admin/blueprints');
+  return blueprints.map(mapBlueprint);
 }
 
 export type BlueprintInput = Omit<Blueprint, 'id' | 'isSample'>;
 
 export async function createBlueprint(input: BlueprintInput): Promise<Blueprint> {
-  await delay();
-  const created: Blueprint = { ...input, id: nextId++, isSample: false };
-  blueprintsStore = [...blueprintsStore, created];
-  return created;
+  const { blueprint } = await apiRequest<{ blueprint: any }>('/admin/blueprints', {
+    method: 'POST',
+    body: input,
+  });
+  return mapBlueprint(blueprint);
 }
 
 export async function updateBlueprint(id: number, patch: Partial<BlueprintInput>): Promise<Blueprint | undefined> {
-  await delay();
-  blueprintsStore = blueprintsStore.map((bp) => (bp.id === id ? { ...bp, ...patch } : bp));
-  return blueprintsStore.find((bp) => bp.id === id);
+  const { blueprint } = await apiRequest<{ blueprint: any }>(`/admin/blueprints/${id}`, {
+    method: 'PATCH',
+    body: patch,
+  });
+  return mapBlueprint(blueprint);
 }
 
 export async function togglePublishBlueprint(id: number): Promise<void> {
-  await delay();
-  blueprintsStore = blueprintsStore.map((bp) =>
-    bp.id === id ? { ...bp, status: bp.status === 'published' ? 'draft' : 'published' } : bp,
-  );
+  await apiRequest(`/admin/blueprints/${id}/publish`, { method: 'POST' });
 }
 
 export async function deleteBlueprint(id: number): Promise<void> {
-  await delay();
-  blueprintsStore = blueprintsStore.filter((bp) => bp.id !== id);
+  await apiRequest(`/admin/blueprints/${id}`, { method: 'DELETE' });
 }

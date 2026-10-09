@@ -3,61 +3,66 @@
 | Phase | Name | Status |
 |---|---|---|
 | 1 | Project setup | Done |
-| 2 | Database + login API | Code written (schema, migrations, register/login/me), **paused** — no MySQL is wired up yet, see "Demo Mode" below |
-| Demo | Demo Mode — fake login + mock data for all screens | Done |
-| 3 | App shell, design, languages, login screens | Superseded by Demo Mode for now |
-| 4 | Catalogue + personal tracker | Superseded by Demo Mode for now |
-| 5 | Dashboard + roadmaps | Superseded by Demo Mode for now |
-| 6 | Success Blueprints + profile | Superseded by Demo Mode for now |
-| 7 | Admin panel | Superseded by Demo Mode for now |
-| 8 | Client portal + reports | Superseded by Demo Mode for now |
+| 2 | Database + login API | **Done** — real MySQL database, migrations, full register/login/me |
+| 3 | App shell, design, languages, login screens | Done |
+| 4 | Catalogue + personal tracker | Done |
+| 5 | Dashboard + roadmaps | Done |
+| 6 | Success Blueprints + profile | Done |
+| 7 | Admin panel | Done |
+| 8 | Client portal + reports | Done (CSV/PDF export is currently simulated — see note below) |
 | 9 | Testing, security, polish | Not started |
 | 10 | Deploy + Android APK | Not started |
 
-## Demo Mode (current focus)
+## The app now talks to a real server
 
-Ahmed needs something to show his supervisor before the real database and API are finished.
-Instead of doing Phases 3–8 against a live server, we are building every screen in the app
-against realistic **fake data** first:
+Every screen built earlier against fake data (see "How the demo was built" below) now calls the
+real API in `server/`, which reads and writes a real MySQL database:
 
-- Fake login: any email + password combination logs in, plus 3 one-tap demo buttons
-  (student / admin / client).
-- All fake data lives in `app/src/mock/`, behind functions shaped like the future real API
-  (same field names as `docs/PROJECT_SPEC.md`'s database section) — so screens can be pointed at
-  the real server later by changing only the mock layer, not the screens.
-- Arabic + English with right-to-left layout, green/white design.
-- The `server/` code from Phase 2 is untouched and will be finished later — it is simply not
-  connected to the app while in Demo Mode.
+- Login is real: the 3 demo buttons (Student/Admin/Client) log in with the actual seeded demo
+  accounts (`admin@pct.test`, `student@pct.test`, `client@pct.test`, password `Passw0rd!`), and
+  typing any other email/password is checked against the real database.
+- Every action a student takes (add a certification, change its status, save a roadmap, edit
+  their profile) is saved for real and is still there after closing and reopening the app.
+- Admin changes (add/edit/delete certifications, roadmap steps, users, Success Blueprints) and
+  client views (student progress, scoped to their own institution) all come from the real
+  database.
+- `app/src/mock/api/` still holds the functions the screens call — they now call the real server
+  instead of local arrays — see `docs/DECISIONS.md` for why the functions were designed this way
+  from the start (so this swap needed zero changes to any screen).
+- Not yet real: `GET /client/reports/:type` returns a simulated success response instead of a
+  real CSV/PDF file. Real file generation is a follow-up.
 
-**Every screen in `PROJECT_SPEC.md` is built:**
-- Login (any email/password, or one-tap Student/Admin/Client demo buttons) and Register.
-- Student: Dashboard with a personal tracker (add/change status/remove), Catalogue with
-  search/filters and a certification detail page, Roadmaps (domain tabs, steps, save), Success
-  Blueprints (list + detail), Profile (edit/language/log out).
-- Admin: Dashboard, certification management, roadmap step management, user management
-  (search/suspend/activate/reset password/delete), blueprint management (create/publish/delete).
-- Client: Dashboard with a completions chart, student progress table with a read-only detail
-  view, report exports (CSV/PDF, simulated), settings (join code).
+## How the demo was built (Phases 3–8, mock-data stage)
 
-Try it: log in with any of the 3 demo buttons on the login screen.
+Before the real database was ready, every screen in `PROJECT_SPEC.md` was built and verified
+against realistic fake data first, so Ahmed had something to show his supervisor immediately:
+
+- Fake login: any email + password combination logged in, plus 3 one-tap demo buttons.
+- All fake data lived in `app/src/mock/`, behind functions already shaped like the real API
+  (same field names the real API returns) — so screens never needed to change when the real
+  server was connected.
+- Arabic + English with right-to-left layout, green/white design — unchanged, still in place.
 
 ## How to run
 
-**API server** (from `server/`):
+**API server** (from `server/`) — needs MySQL running and `server/.env` set up once, see
+README.md "Setting up the database":
 ```powershell
 npm install
-copy .env.example .env
+npm run migrate
+npm run seed
 npm run dev
 ```
 Open `http://localhost:4000/api/health` in a browser — it should show `{"status":"ok"}`.
 
-**App** (from `app/`):
+**App** (from `app/`), with the server above already running:
 ```powershell
 npm install
 npm run web
 ```
-Opens the app in a browser. For a phone, run `npm run start` and scan the QR code with the
-**Expo Go** app.
+Opens the app in a browser. Log in with any of the 3 demo buttons, or type
+`student@pct.test` / `Passw0rd!` (or `admin@pct.test` / `client@pct.test`, same password).
+For a phone, run `npm run start` and scan the QR code with the **Expo Go** app.
 
 ## Phase 1 notes
 

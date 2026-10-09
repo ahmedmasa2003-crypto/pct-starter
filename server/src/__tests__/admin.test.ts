@@ -158,6 +158,16 @@ describe('user management', () => {
 });
 
 describe('blueprint management', () => {
+  it('lists blueprints including drafts', async () => {
+    mockedBlueprintRepo.findAll.mockResolvedValue([{ id: 1, status: 'draft' }] as never);
+    const response = await request(createApp())
+      .get('/api/admin/blueprints')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(200);
+    expect(mockedBlueprintRepo.findAll).toHaveBeenCalledWith();
+    expect(response.body.blueprints).toHaveLength(1);
+  });
+
   it('creates a blueprint', async () => {
     mockedBlueprintRepo.create.mockResolvedValue({ id: 1 } as never);
     const response = await request(createApp())

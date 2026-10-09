@@ -127,7 +127,21 @@ function toPublicUser(user: userRepository.UserRecord) {
 export async function listUsers(req: Request, res: Response): Promise<void> {
   const search = typeof req.query.search === 'string' ? req.query.search : undefined;
   const users = await userRepository.findAll({ search });
-  res.status(200).json({ users: users.map(toPublicUser) });
+  const summaries = await Promise.all(
+    users.map(async (user) => {
+      const certs = await userCertRepository.findByUser(user.id);
+      const completedCount = certs.filter((row) => row.status === 'completed').length;
+      return {
+        ...toPublicUser(user),
+        registeredAt: user.created_at,
+        certsTracked: certs.length,
+        completedCount,
+        inProgressCount: certs.filter((row) => row.status === 'in_progress').length,
+        completionPercent: certs.length === 0 ? 0 : Math.round((completedCount / certs.length) * 100),
+      };
+    }),
+  );
+  res.status(200).json({ users: summaries });
 }
 
 export async function createUser(req: Request, res: Response): Promise<void> {
@@ -196,6 +210,11 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
 }
 
 // --- Blueprints ---
+
+export async function listBlueprints(_req: Request, res: Response): Promise<void> {
+  const blueprints = await blueprintRepository.findAll();
+  res.status(200).json({ blueprints });
+}
 
 export async function createBlueprint(req: Request, res: Response): Promise<void> {
   const parsed = blueprintInputSchema.safeParse(req.body);

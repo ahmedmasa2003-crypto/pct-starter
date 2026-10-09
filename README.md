@@ -15,7 +15,7 @@ docs/     Specification, progress, decisions, plain-English explanations
 ## Requirements
 
 - Node.js 20 or newer (tested with Node 24)
-- MySQL 8 (only needed starting Phase 2 — the database)
+- MySQL 8 — the app needs the API server running against a real database (see below)
 
 ## Setting up the database (one-time, do this yourself)
 
@@ -76,14 +76,19 @@ npm test
 
 ## Running the app
 
+With the API server already running (see above):
+
 ```powershell
 cd app
 npm install
 npm run web
 ```
 
-This opens the app in your browser. To run on a phone, install the **Expo Go** app from the
-Play Store / App Store, run `npm run start` instead, and scan the QR code that appears.
+This opens the app in your browser. Log in with any of the 3 demo buttons (Student/Admin/
+Client), or type `student@pct.test` / `Passw0rd!` (swap in `admin@pct.test` or
+`client@pct.test` for the other roles — same password). To run on a phone, install the
+**Expo Go** app from the Play Store / App Store, run `npm run start` instead, and scan the QR
+code that appears.
 
 ## Documentation
 

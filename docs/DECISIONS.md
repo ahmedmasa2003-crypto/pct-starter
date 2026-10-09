@@ -60,3 +60,23 @@
 - CSV/PDF report export (`GET /client/reports/:type`) currently returns a simulated success
   result (`{ success, fileName }`) rather than generating a real file — real generation is a
   follow-up, tracked separately from this round of backend work.
+- Replaced every function in `app/src/mock/api/` with a real call to the server, using a new
+  `app/src/api/client.ts` (fetch wrapper + JWT) and `app/src/api/mappers.ts` (snake_case → the
+  camelCase shape the screens already expect). No screen file changed — this was the whole
+  point of the camelCase decision above. Deleted the now-dead `app/src/mock/data/` fixtures and
+  `app/src/mock/state.ts`.
+- The 3 demo login buttons now sign in with the real seeded accounts (`admin@pct.test`,
+  `student@pct.test`, `client@pct.test`, password `Passw0rd!`) instead of fabricating a session.
+  `register()` still signs the user in immediately afterwards (matching the old demo
+  behaviour), by calling login right after a successful real register — PROJECT_SPEC.md's
+  "after sign up go to login" is satisfied at the API level; the app auto-advances for
+  convenience, same as it did in demo mode.
+- Wiring the real API surfaced three gaps the mock layer had hidden, all fixed server-side:
+  the client API never computed a student's primary domain or supported domain/status filters
+  on `/client/students`; the admin "list users" endpoint didn't include each user's tracked-cert
+  counts that the admin screen displays; and there was no `GET /admin/blueprints` endpoint, so
+  admins had no way to see draft (unpublished) blueprints.
+- The client dashboard's "most pursued domain" and 6-month completions chart are computed in
+  the app (from the real `/client/students` list) rather than added as new server aggregates —
+  there's no historical completions log yet, so the chart stays the same illustrative
+  approximation the mock layer used, just fed with real current data.

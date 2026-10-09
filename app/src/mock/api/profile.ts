@@ -1,6 +1,6 @@
-import { institutions } from '../data/institutions';
+import { apiRequest } from '@/api/client';
+
 import type { User } from '../types';
-import { delay } from './delay';
 
 export interface ProfileUpdate {
   fullName?: string;
@@ -9,25 +9,17 @@ export interface ProfileUpdate {
   institutionJoinCode?: string;
 }
 
-// Demo mode has no server-side user table, so this just merges the patch
-// into the user object the caller already holds and hands it back — a real
-// `PATCH /me/profile` would persist this and return the updated row.
-export async function updateProfile(current: User, patch: ProfileUpdate): Promise<User> {
-  await delay();
-  const institution = patch.institutionJoinCode
-    ? institutions.find((row) => row.joinCode === patch.institutionJoinCode)
-    : undefined;
-
-  return {
-    ...current,
-    fullName: patch.fullName ?? current.fullName,
-    bio: patch.bio === undefined ? current.bio : patch.bio,
-    language: patch.language ?? current.language,
-    institutionId: institution?.id ?? current.institutionId,
-  };
+export async function updateProfile(_current: User, patch: ProfileUpdate): Promise<User> {
+  const { user } = await apiRequest<{ user: User }>('/me/profile', {
+    method: 'PATCH',
+    body: patch,
+  });
+  return user;
 }
 
-// Demo mode: always "succeeds" without checking the current password.
-export async function changePassword(_currentPassword: string, _newPassword: string): Promise<void> {
-  await delay();
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await apiRequest('/me/password', {
+    method: 'PATCH',
+    body: { currentPassword, newPassword },
+  });
 }

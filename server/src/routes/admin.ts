@@ -10,6 +10,7 @@ import {
   deleteCertification,
   deleteUser,
   getStats,
+  listBlueprints,
   listUsers,
   removeRoadmapStep,
   reorderRoadmapStep,
@@ -46,6 +47,7 @@ adminRouter.post('/users/:id/activate', activateUser);
 adminRouter.post('/users/:id/reset-password', resetUserPassword);
 adminRouter.delete('/users/:id', deleteUser);
 
+adminRouter.get('/blueprints', listBlueprints);
 adminRouter.post('/blueprints', createBlueprint);
 adminRouter.patch('/blueprints/:id', updateBlueprint);
 adminRouter.post('/blueprints/:id/publish', togglePublishBlueprint);

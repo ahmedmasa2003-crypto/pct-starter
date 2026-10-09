@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { fakeLogin, fakeRegister } from '@/mock/api';
+import { setAuthToken } from '@/api/client';
+import { fakeLogin, fakeLoginAsDemo, fakeRegister } from '@/mock/api';
 import type { User, UserRole } from '@/mock/types';
 
 const SESSION_STORAGE_KEY = 'pct_demo_session';
+const TOKEN_STORAGE_KEY = 'pct_demo_token';
 
 interface AuthContextValue {
   user: User | null;
@@ -28,39 +30,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.getItem(SESSION_STORAGE_KEY)
-      .then((raw) => {
-        if (raw) {
-          setUser(JSON.parse(raw) as User);
+    Promise.all([AsyncStorage.getItem(SESSION_STORAGE_KEY), AsyncStorage.getItem(TOKEN_STORAGE_KEY)])
+      .then(([rawUser, token]) => {
+        if (rawUser && token) {
+          setAuthToken(token);
+          setUser(JSON.parse(rawUser) as User);
         }
       })
       .catch(() => undefined)
       .finally(() => setIsLoading(false));
   }, []);
 
-  async function persistAndSet(next: User) {
-    setUser(next);
-    await AsyncStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
+  async function persistAndSet(nextUser: User, token: string) {
+    setAuthToken(token);
+    setUser(nextUser);
+    await AsyncStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextUser));
+    await AsyncStorage.setItem(TOKEN_STORAGE_KEY, token);
   }
 
   const value: AuthContextValue = {
     user,
     isLoading,
     async logIn(email, password) {
-      const loggedIn = await fakeLogin(email, password, 'student');
-      await persistAndSet(loggedIn);
+      const { user: loggedIn, token } = await fakeLogin(email, password);
+      await persistAndSet(loggedIn, token);
     },
     async logInAsDemo(role) {
-      const loggedIn = await fakeLogin(`demo-${role}@pct.test`, 'demo', role);
-      await persistAndSet(loggedIn);
+      const { user: loggedIn, token } = await fakeLoginAsDemo(role);
+      await persistAndSet(loggedIn, token);
     },
     async register(fullName, email, password, institutionJoinCode) {
-      const created = await fakeRegister(fullName, email, password, institutionJoinCode);
-      await persistAndSet(created);
+      const { user: created, token } = await fakeRegister(fullName, email, password, institutionJoinCode);
+      await persistAndSet(created, token);
     },
     async logOut() {
+      setAuthToken(null);
       setUser(null);
-      await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
+      await AsyncStorage.multiRemove([SESSION_STORAGE_KEY, TOKEN_STORAGE_KEY]);
     },
     updateUser(next) {
       setUser(next);

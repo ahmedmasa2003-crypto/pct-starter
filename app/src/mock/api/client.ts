@@ -1,11 +1,7 @@
-import { certifications } from '../data/certifications';
-import { domains } from '../data/domains';
-import { institutions as initialInstitutions } from '../data/institutions';
-import { students } from '../data/students';
-import type { Domain, StudentSummary } from '../types';
-import { delay } from './delay';
+import { apiRequest } from '@/api/client';
 
-let institutionsStore = [...initialInstitutions];
+import type { Domain, StudentSummary } from '../types';
+import { getCertificationById, getDomains } from './student';
 
 export interface ClientDashboard {
   enrolledUsers: number;
@@ -15,13 +11,31 @@ export interface ClientDashboard {
   completionsOverTime: { month: string; count: number }[];
 }
 
-export async function getClientDashboard(): Promise<ClientDashboard> {
-  await delay();
-  const enrolledUsers = students.length;
-  const totalCompleted = students.reduce((sum, s) => sum + s.completedCount, 0);
-  const avgCompletionRate = Math.round(
-    students.reduce((sum, s) => sum + s.completionPercent, 0) / (students.length || 1),
+export interface ClientStudentFilters {
+  domainId?: number;
+  status?: StudentSummary['status'];
+}
+
+export async function getClientStudents(filters: ClientStudentFilters = {}): Promise<StudentSummary[]> {
+  const params = new URLSearchParams();
+  if (filters.domainId) params.set('domainId', String(filters.domainId));
+  if (filters.status) params.set('status', filters.status);
+  const query = params.toString();
+
+  const { students } = await apiRequest<{ students: any[] }>(
+    `/client/students${query ? `?${query}` : ''}`,
   );
+  return students;
+}
+
+export async function getClientDashboard(): Promise<ClientDashboard> {
+  const [dashboard, students, domains] = await Promise.all([
+    apiRequest<{ enrolledUsers: number; completedThisMonth: number; completionRate: number }>(
+      '/client/dashboard',
+    ),
+    getClientStudents(),
+    getDomains(),
+  ]);
 
   const domainCounts = new Map<number, number>();
   for (const student of students) {
@@ -30,83 +44,49 @@ export async function getClientDashboard(): Promise<ClientDashboard> {
   const topDomainId = [...domainCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const topDomain = domains.find((domain) => domain.id === topDomainId) ?? null;
 
-  // A believable, deterministic 6-month trend built from the current total
-  // rather than a real historical log (there isn't one yet in demo mode).
+  // No historical completions log exists yet, so this is a believable,
+  // deterministic 6-month trend built from the current total — same
+  // approach the earlier mock layer used, kept here rather than in the
+  // server until a real history table is worth adding.
+  const totalCompleted = students.reduce((sum, s) => sum + s.completedCount, 0);
   const completionsOverTime = Array.from({ length: 6 }, (_, index) => {
-    const monthsAgo = 5 - index;
     const date = new Date();
-    date.setMonth(date.getMonth() - monthsAgo);
-    const share = (index + 1) / 6;
+    date.setMonth(date.getMonth() - (5 - index));
     return {
       month: date.toLocaleDateString('en-US', { month: 'short' }),
-      count: Math.round(totalCompleted * share),
+      count: Math.round((totalCompleted * (index + 1)) / 6),
     };
   });
 
-  return {
-    enrolledUsers,
-    completedThisMonth: Math.max(1, Math.round(totalCompleted / 6)),
-    topDomain,
-    completionRate: avgCompletionRate,
-    completionsOverTime,
-  };
-}
-
-export interface ClientStudentFilters {
-  domainId?: number;
-  status?: StudentSummary['status'];
-}
-
-export async function getClientStudents(filters: ClientStudentFilters = {}): Promise<StudentSummary[]> {
-  await delay();
-  return students.filter((student) => {
-    if (filters.domainId && student.primaryDomainId !== filters.domainId) return false;
-    if (filters.status && student.status !== filters.status) return false;
-    return true;
-  });
+  return { ...dashboard, topDomain, completionsOverTime };
 }
 
 export async function getClientStudentDetail(id: number) {
-  await delay();
-  const student = students.find((row) => row.id === id);
-  if (!student) return undefined;
-
-  // A read-only, illustrative tracker for this student — built from the
-  // domain's certifications rather than a real per-student join table.
-  const domainCerts = certifications.filter((cert) => cert.domainId === student.primaryDomainId);
-  const tracked = domainCerts.slice(0, student.certsTracked).map((cert, index) => ({
-    certification: cert,
-    status:
-      index < student.completedCount
-        ? ('completed' as const)
-        : index < student.completedCount + student.inProgressCount
-          ? ('in_progress' as const)
-          : ('planned' as const),
-  }));
-
-  return { student, tracked };
+  const { student, tracked } = await apiRequest<{ student: any; tracked: any[] }>(`/client/students/${id}`);
+  const trackedWithDetails = await Promise.all(
+    tracked.map(async (row) => {
+      const certification = await getCertificationById(row.certification_id);
+      return certification ? { certification, status: row.status } : null;
+    }),
+  );
+  return { student, tracked: trackedWithDetails.filter((row) => row !== null) };
 }
 
 export async function exportReport(
   type: 'domain-distribution' | 'completion-rate' | 'provider-breakdown',
   format: 'csv' | 'pdf',
 ): Promise<{ success: true; fileName: string }> {
-  await delay(400);
-  // Demo mode simulates the export instead of generating a real file — the
-  // real version runs on the server (PROJECT_SPEC.md section 3.3).
-  return { success: true, fileName: `${type}.${format}` };
+  return apiRequest(`/client/reports/${type}?format=${format}`);
 }
 
 export async function getInstitutionSettings() {
-  await delay();
-  return institutionsStore[0];
+  const { institution } = await apiRequest<{ institution: any }>('/client/settings');
+  return { id: institution.id, name: institution.name, type: institution.type, joinCode: institution.join_code };
 }
 
 export async function regenerateJoinCode(): Promise<string> {
-  await delay();
-  const newCode = `DEMO-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-  institutionsStore = institutionsStore.map((institution, index) =>
-    index === 0 ? { ...institution, joinCode: newCode } : institution,
-  );
-  return newCode;
+  const { joinCode } = await apiRequest<{ joinCode: string }>('/client/settings/regenerate-code', {
+    method: 'POST',
+  });
+  return joinCode;
 }

@@ -1,18 +1,15 @@
-import { blueprintCerts, blueprints } from '../data/blueprints';
-import { certifications } from '../data/certifications';
-import { domains } from '../data/domains';
-import { roadmapSteps, roadmaps } from '../data/roadmaps';
+import { apiRequest } from '@/api/client';
 import {
-  addUserCert,
-  getSavedRoadmapIds,
-  getUserCerts,
-  removeUserCert,
-  saveRoadmapForUser,
-  unsaveRoadmapForUser,
-  updateUserCertStatus,
-} from '../state';
+  mapBlueprint,
+  mapBlueprintCert,
+  mapCertification,
+  mapDomain,
+  mapRoadmap,
+  mapRoadmapStep,
+  mapUserCert,
+} from '@/api/mappers';
+
 import type { Blueprint, BlueprintCert, Certification, Difficulty, Roadmap, RoadmapStep, UserCert } from '../types';
-import { delay } from './delay';
 
 export interface CertificationFilters {
   search?: string;
@@ -22,85 +19,94 @@ export interface CertificationFilters {
 }
 
 export async function getDomains() {
-  await delay();
-  return domains;
+  const { domains } = await apiRequest<{ domains: any[] }>('/domains');
+  return domains.map(mapDomain);
 }
 
 export async function getCertifications(filters: CertificationFilters = {}) {
-  await delay();
-  const search = filters.search?.trim().toLowerCase();
-  return certifications.filter((cert) => {
-    if (search && !cert.name.toLowerCase().includes(search)) return false;
-    if (filters.domainId && cert.domainId !== filters.domainId) return false;
-    if (filters.provider && cert.provider !== filters.provider) return false;
-    if (filters.difficulty && cert.difficulty !== filters.difficulty) return false;
-    return true;
-  });
+  const params = new URLSearchParams();
+  if (filters.search) params.set('search', filters.search);
+  if (filters.domainId) params.set('domainId', String(filters.domainId));
+  if (filters.provider) params.set('provider', filters.provider);
+  if (filters.difficulty) params.set('difficulty', filters.difficulty);
+  const query = params.toString();
+
+  const { certifications } = await apiRequest<{ certifications: any[] }>(
+    `/certifications${query ? `?${query}` : ''}`,
+  );
+  return certifications.map(mapCertification);
 }
 
 export async function getCertificationById(id: number): Promise<Certification | undefined> {
-  await delay();
-  return certifications.find((cert) => cert.id === id);
-}
-
-export async function getMyCerts(userId: number): Promise<UserCert[]> {
-  await delay();
-  return getUserCerts(userId);
-}
-
-export async function addMyCert(userId: number, certificationId: number): Promise<UserCert> {
-  await delay();
-  const certification = certifications.find((cert) => cert.id === certificationId);
-  if (!certification) {
-    throw new Error('Certification not found');
+  try {
+    const { certification } = await apiRequest<{ certification: any }>(`/certifications/${id}`);
+    return mapCertification(certification);
+  } catch {
+    return undefined;
   }
-  return addUserCert(userId, certification);
+}
+
+// The real /me/* endpoints identify the caller from their JWT, not from this
+// userId — kept as a parameter so the screens (which already pass
+// `user.id`) do not need to change.
+export async function getMyCerts(_userId: number): Promise<UserCert[]> {
+  const { certs } = await apiRequest<{ certs: any[] }>('/me/certs');
+  return certs.map(mapUserCert);
+}
+
+export async function addMyCert(_userId: number, certificationId: number): Promise<UserCert> {
+  const { cert } = await apiRequest<{ cert: any }>('/me/certs', {
+    method: 'POST',
+    body: { certificationId },
+  });
+  return mapUserCert(cert);
 }
 
 export async function updateMyCertStatus(
-  userId: number,
+  _userId: number,
   certificationId: number,
   status: UserCert['status'],
 ): Promise<UserCert | undefined> {
-  await delay();
-  return updateUserCertStatus(userId, certificationId, status);
+  const { cert } = await apiRequest<{ cert: any }>(`/me/certs/${certificationId}`, {
+    method: 'PATCH',
+    body: { status },
+  });
+  return mapUserCert(cert);
 }
 
-export async function removeMyCert(userId: number, certificationId: number): Promise<void> {
-  await delay();
-  removeUserCert(userId, certificationId);
+export async function removeMyCert(_userId: number, certificationId: number): Promise<void> {
+  await apiRequest(`/me/certs/${certificationId}`, { method: 'DELETE' });
 }
 
 export async function getRoadmaps(domainId?: number): Promise<Roadmap[]> {
-  await delay();
-  return domainId ? roadmaps.filter((roadmap) => roadmap.domainId === domainId) : roadmaps;
+  const { roadmaps } = await apiRequest<{ roadmaps: any[] }>(
+    domainId ? `/roadmaps?domain=${domainId}` : '/roadmaps',
+  );
+  return roadmaps.map(mapRoadmap);
 }
 
 export async function getRoadmapDetail(
   roadmapId: number,
 ): Promise<{ roadmap: Roadmap; steps: RoadmapStep[] } | undefined> {
-  await delay();
-  const roadmap = roadmaps.find((item) => item.id === roadmapId);
-  if (!roadmap) return undefined;
-  const steps = roadmapSteps
-    .filter((step) => step.roadmapId === roadmapId)
-    .sort((a, b) => a.stepOrder - b.stepOrder);
-  return { roadmap, steps };
+  try {
+    const { roadmap, steps } = await apiRequest<{ roadmap: any; steps: any[] }>(`/roadmaps/${roadmapId}`);
+    return { roadmap: mapRoadmap(roadmap), steps: steps.map(mapRoadmapStep) };
+  } catch {
+    return undefined;
+  }
 }
 
-export async function getSavedRoadmaps(userId: number): Promise<number[]> {
-  await delay();
-  return getSavedRoadmapIds(userId);
+export async function getSavedRoadmaps(_userId: number): Promise<number[]> {
+  const { roadmapIds } = await apiRequest<{ roadmapIds: number[] }>('/me/roadmaps');
+  return roadmapIds;
 }
 
-export async function saveRoadmap(userId: number, roadmapId: number): Promise<void> {
-  await delay();
-  saveRoadmapForUser(userId, roadmapId);
+export async function saveRoadmap(_userId: number, roadmapId: number): Promise<void> {
+  await apiRequest(`/me/roadmaps/${roadmapId}`, { method: 'POST' });
 }
 
-export async function unsaveRoadmap(userId: number, roadmapId: number): Promise<void> {
-  await delay();
-  unsaveRoadmapForUser(userId, roadmapId);
+export async function unsaveRoadmap(_userId: number, roadmapId: number): Promise<void> {
+  await apiRequest(`/me/roadmaps/${roadmapId}`, { method: 'DELETE' });
 }
 
 export interface DashboardSummary {
@@ -110,51 +116,36 @@ export interface DashboardSummary {
   recommended: Certification | null;
 }
 
-export async function getMyDashboard(userId: number): Promise<DashboardSummary> {
-  await delay();
-  const myCerts = getUserCerts(userId);
-  const completed = myCerts.filter((row) => row.status === 'completed').length;
-  const inProgress = myCerts.filter((row) => row.status === 'in_progress').length;
-
-  const savedIds = getSavedRoadmapIds(userId);
-  const completedCertIds = new Set(
-    myCerts.filter((row) => row.status === 'completed').map((row) => row.certificationId),
-  );
-
-  let recommended: Certification | null = null;
-  for (const roadmapId of savedIds) {
-    const steps = roadmapSteps
-      .filter((step) => step.roadmapId === roadmapId)
-      .sort((a, b) => a.stepOrder - b.stepOrder);
-    const nextStep = steps.find((step) => !completedCertIds.has(step.certificationId));
-    if (nextStep) {
-      recommended = certifications.find((cert) => cert.id === nextStep.certificationId) ?? null;
-      break;
-    }
-  }
-
-  return { totalTracked: myCerts.length, completed, inProgress, recommended };
+export async function getMyDashboard(_userId: number): Promise<DashboardSummary> {
+  const raw = await apiRequest<{
+    totalTracked: number;
+    completed: number;
+    inProgress: number;
+    recommended: any | null;
+  }>('/me/dashboard');
+  return { ...raw, recommended: raw.recommended ? mapCertification(raw.recommended) : null };
 }
 
 export async function getBlueprints(): Promise<Blueprint[]> {
-  await delay();
-  return blueprints.filter((blueprint) => blueprint.status === 'published');
+  const { blueprints } = await apiRequest<{ blueprints: any[] }>('/blueprints');
+  return blueprints.map(mapBlueprint);
 }
 
 export async function getBlueprintDetail(
   blueprintId: number,
 ): Promise<{ blueprint: Blueprint; certs: (BlueprintCert & { certification: Certification })[] } | undefined> {
-  await delay();
-  const blueprint = blueprints.find((item) => item.id === blueprintId);
-  if (!blueprint) return undefined;
-  const certs = blueprintCerts
-    .filter((row) => row.blueprintId === blueprintId)
-    .map((row) => {
-      const certification = certifications.find((cert) => cert.id === row.certificationId);
-      if (!certification) return null;
-      return { ...row, certification };
-    })
-    .filter((row): row is BlueprintCert & { certification: Certification } => row !== null)
-    .sort((a, b) => a.achievedDate.localeCompare(b.achievedDate));
-  return { blueprint, certs };
+  try {
+    const { blueprint, certs } = await apiRequest<{ blueprint: any; certs: any[] }>(
+      `/blueprints/${blueprintId}`,
+    );
+    const certsWithDetails = await Promise.all(
+      certs.map(async (cert) => {
+        const certification = await getCertificationById(cert.certification_id);
+        return { ...mapBlueprintCert(cert), certification: certification as Certification };
+      }),
+    );
+    return { blueprint: mapBlueprint(blueprint), certs: certsWithDetails.filter((row) => row.certification) };
+  } catch {
+    return undefined;
+  }
 }
