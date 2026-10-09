@@ -14,6 +14,7 @@ const DOMAINS = [
   { slug: 'software-engineering', nameEn: 'Software Engineering', nameAr: 'هندسة البرمجيات', icon: 'code' },
   { slug: 'data-science', nameEn: 'Data Science', nameAr: 'علم البيانات', icon: 'chart-bar' },
   { slug: 'networking', nameEn: 'Networking', nameAr: 'الشبكات', icon: 'network' },
+  { slug: 'artificial-intelligence', nameEn: 'Artificial Intelligence', nameAr: 'الذكاء الاصطناعي', icon: 'brain' },
 ] as const;
 
 // Providers/URLs point at each provider's real official certification page
@@ -48,6 +49,12 @@ const CERTIFICATIONS = [
   { slug: 'networking', name: 'Cisco Certified Network Associate (CCNA)', provider: 'Cisco', difficulty: 'intermediate', studyWeeks: 12, examUrl: 'https://www.cisco.com/site/us/en/learn/training-certifications/certifications/ccna/index.html', descriptionEn: 'Core networking, security and automation skills on Cisco infrastructure.', descriptionAr: 'مهارات أساسية في الشبكات والأمن والأتمتة على بنية Cisco التحتية.' },
   { slug: 'networking', name: 'Cisco Certified Network Professional (CCNP) Enterprise', provider: 'Cisco', difficulty: 'advanced', studyWeeks: 16, examUrl: 'https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html', descriptionEn: 'Advanced enterprise networking, security and automation at scale.', descriptionAr: 'شبكات وأمن وأتمتة مؤسسية متقدمة على نطاق واسع.' },
   { slug: 'networking', name: 'AWS Certified Advanced Networking – Specialty', provider: 'AWS', difficulty: 'advanced', studyWeeks: 12, examUrl: 'https://aws.amazon.com/certification/certification-advanced-networking-specialty/', descriptionEn: 'Designing and implementing complex networking tasks on and hybrid with AWS.', descriptionAr: 'تصميم وتنفيذ مهام شبكات معقّدة على AWS وبيئات هجينة معها.' },
+
+  { slug: 'artificial-intelligence', name: 'Microsoft Certified: Azure AI Fundamentals', provider: 'Microsoft', difficulty: 'beginner', studyWeeks: 3, examUrl: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/', descriptionEn: 'An entry-level introduction to AI and machine learning concepts and how they map to Azure AI services.', descriptionAr: 'مقدمة تمهيدية لمفاهيم الذكاء الاصطناعي وتعلّم الآلة وكيفية تطبيقها في خدمات الذكاء الاصطناعي على Azure.' },
+  { slug: 'artificial-intelligence', name: 'AWS Certified AI Practitioner', provider: 'AWS', difficulty: 'beginner', studyWeeks: 4, examUrl: 'https://aws.amazon.com/certification/certified-ai-practitioner/', descriptionEn: 'A foundational understanding of AI, machine learning and generative AI concepts and their use on AWS.', descriptionAr: 'فهم أساسي لمفاهيم الذكاء الاصطناعي وتعلّم الآلة والذكاء الاصطناعي التوليدي واستخدامها على AWS.' },
+  { slug: 'artificial-intelligence', name: 'NVIDIA-Certified Associate: Generative AI LLMs', provider: 'NVIDIA', difficulty: 'beginner', studyWeeks: 4, examUrl: 'https://www.nvidia.com/en-us/learn/certification/generative-ai-llm-associate/', descriptionEn: 'Core concepts of large language models and generative AI, including prompt engineering and foundational tooling.', descriptionAr: 'المفاهيم الأساسية للنماذج اللغوية الكبيرة والذكاء الاصطناعي التوليدي، بما في ذلك هندسة الأوامر والأدوات الأساسية.' },
+  { slug: 'artificial-intelligence', name: 'AWS Certified Machine Learning Engineer – Associate', provider: 'AWS', difficulty: 'intermediate', studyWeeks: 10, examUrl: 'https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/', descriptionEn: 'Building, training, deploying and maintaining machine learning solutions on AWS.', descriptionAr: 'بناء وتدريب ونشر وصيانة حلول تعلّم الآلة على منصة AWS.' },
+  { slug: 'artificial-intelligence', name: 'Google Cloud Professional Machine Learning Engineer', provider: 'Google', difficulty: 'advanced', studyWeeks: 14, examUrl: 'https://cloud.google.com/learn/certification/machine-learning-engineer', descriptionEn: 'Designing, building and productionizing advanced machine learning models at scale on Google Cloud.', descriptionAr: 'تصميم وبناء وتشغيل نماذج تعلّم الآلة المتقدمة على نطاق واسع في بيئة Google Cloud.' },
 ] as const;
 
 const ROADMAP_TITLES: Record<string, { titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string }> = {
@@ -56,6 +63,7 @@ const ROADMAP_TITLES: Record<string, { titleEn: string; titleAr: string; descrip
   'software-engineering': { titleEn: 'Software Engineering Roadmap', titleAr: 'خريطة طريق هندسة البرمجيات', descriptionEn: 'Learn front-end and back-end fundamentals, then certify on a major cloud platform.', descriptionAr: 'تعلّم أساسيات الواجهة الأمامية والخلفية ثم احصل على شهادة في إحدى منصات السحابة الكبرى.' },
   'data-science': { titleEn: 'Data Science Roadmap', titleAr: 'خريطة طريق علم البيانات', descriptionEn: 'Go from data analytics fundamentals to advanced data science and engineering.', descriptionAr: 'انتقل من أساسيات تحليل البيانات إلى علم البيانات وهندستها المتقدمة.' },
   networking: { titleEn: 'Networking Roadmap', titleAr: 'خريطة طريق الشبكات', descriptionEn: "Master networking fundamentals, then progress through Cisco's associate and professional tracks.", descriptionAr: 'أتقن أساسيات الشبكات ثم تدرّج عبر مساري Cisco للمستوى المتوسط والمتقدم.' },
+  'artificial-intelligence': { titleEn: 'Artificial Intelligence Roadmap', titleAr: 'خريطة طريق الذكاء الاصطناعي', descriptionEn: 'Start with AI and generative AI fundamentals, then specialize in building and deploying machine learning solutions.', descriptionAr: 'ابدأ بأساسيات الذكاء الاصطناعي والذكاء الاصطناعي التوليدي ثم تخصّص في بناء ونشر حلول تعلّم الآلة.' },
 };
 
 const BLUEPRINTS = [

@@ -109,3 +109,15 @@
   attached) — a 401 from a public call like login/register now always surfaces the server's
   real message. Login and register screens also now catch their own errors and show the
   message inline, in addition to the global banner.
+- Added a sixth domain, Artificial Intelligence, via migration `011_add_artificial_intelligence_domain.sql`
+  plus `seed.ts` changes (new domain, 5 certifications, 1 roadmap) — the existing generic
+  domain-driven code (catalogue filters, roadmap tabs, admin screens) needed no changes, since it
+  already fetches domains dynamically rather than assuming a fixed count. Verified all 7 candidate
+  certification URLs from the request with WebFetch before adding any; skipped two: "Microsoft Azure
+  AI Engineer Associate (AI-102)" is marked retired on its own official Microsoft Learn page, and
+  "Databricks Generative AI Engineer Associate" returns a 404 on Databricks' site. The remaining 5
+  are seeded (Azure AI Fundamentals, AWS AI Practitioner, NVIDIA Generative AI LLMs Associate, AWS
+  Machine Learning Engineer Associate, Google Professional Machine Learning Engineer). Azure AI
+  Fundamentals' own exam code changed from AI-900 to AI-901 while verifying it, which is exactly why
+  certification `name` fields in this project never embed a specific exam code — only the cert name
+  and official URL, matching the pattern already used for the other 25 seeded certifications.

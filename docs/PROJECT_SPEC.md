@@ -10,8 +10,8 @@ A platform that helps Computer Science students plan and track professional cert
 (AWS, Cisco, CompTIA, Microsoft, Google...). It gives:
 1. Secure sign up / login
 2. A personal dashboard with progress and a "recommended next certification"
-3. Career roadmaps for 5 domains: Cloud Computing, Cybersecurity, Software Engineering,
-   Data Science, Networking
+3. Career roadmaps for 6 domains: Cloud Computing, Cybersecurity, Software Engineering,
+   Data Science, Networking, Artificial Intelligence
 4. A searchable certification catalogue
 5. "Success Blueprints": the certification journeys of industry professionals
 6. A profile page
@@ -103,10 +103,11 @@ blueprint_certs(id, blueprint_id FK, certification_id FK, achieved_date)
 Use migration files (numbered SQL files) and a seed script.
 
 ## 6. Seed data
-- 5 domains (EN + AR names).
-- ~25 certifications (about 5 per domain) from AWS, Microsoft, Google, CompTIA, Cisco, ISC2,
-  Linux Foundation, etc. Use the provider's **official** certification page as `exam_url`.
-  Do NOT store prices. Show a note in the app: "Check fees and exam details on the official site."
+- 6 domains (EN + AR names).
+- ~30 certifications (about 5 per domain) from AWS, Microsoft, Google, CompTIA, Cisco, ISC2,
+  NVIDIA, EC-Council, Meta, IBM, GitHub, etc. Use the provider's **official** certification page
+  as `exam_url`. Do NOT store prices. Show a note in the app: "Check fees and exam details on
+  the official site."
 - 1 roadmap per domain, beginner → advanced, 4–5 steps.
 - 5 Success Blueprints. These must be **clearly fictional sample profiles** (`is_sample = true`,
   shown with a "Sample profile" badge) — do not invent histories for real named people.
