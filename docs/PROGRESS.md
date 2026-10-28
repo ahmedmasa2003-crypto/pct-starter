@@ -68,7 +68,7 @@ scan the QR code with the **Expo Go** app.
 ## Phase 1 notes
 
 - Git repository initialised.
-- `app/` — Expo Router + TypeScript app scaffold (SDK 57), default template, renamed to
+- `app/` — Expo Router + TypeScript app scaffold (SDK 57, upgraded to SDK 58 later), default template, renamed to
   "PCT — Certification Tracker". Typecheck and lint are clean; a static web build was verified.
 - `server/` — Express + TypeScript API with: environment variable validation (`zod`), `helmet`,
   `cors`, and a first route `GET /api/health` with a passing Jest + Supertest test.

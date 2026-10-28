@@ -149,3 +149,9 @@
   old password. Now both `seedDemoAccounts` and `seedDemoStudents` also update `password_hash`
   on conflict. Re-ran the seed against the real database and confirmed all three role accounts
   log in with the new password and are rejected with the old one.
+- Upgraded the app from Expo SDK 57 to SDK 58 (React Native 0.88) because the Expo Go app in the
+  stores moved to SDK 58 and no longer opens SDK 57 projects. Ran `npx expo install --fix` (with
+  `--legacy-peer-deps` once, to get past a temporary expo-router/expo-symbols peer conflict during
+  the upgrade; a plain `npm install` works afterwards). Fixed `use-theme.ts`: RN 0.88's
+  `useColorScheme` can return `null` instead of `'unspecified'`, so anything but `'dark'` now
+  falls back to light. Typecheck, lint, expo-doctor and a web/Android/iOS export all pass.
