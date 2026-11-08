@@ -1,9 +1,10 @@
+import { Link } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
-import { Badge, Card, EmptyState, StatTile } from '@/components/ui/primitives';
+import { Badge, Card, EmptyState, ProgressBar, StatTile } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { useAuth } from '@/context/auth-context';
 import { Spacing } from '@/constants/theme';
@@ -12,16 +13,9 @@ import {
   getMyCerts,
   getMyDashboard,
   removeMyCert,
-  updateMyCertStatus,
   type DashboardSummary,
 } from '@/mock/api';
-import type { Certification, TrackerStatus, UserCert } from '@/mock/types';
-
-const NEXT_STATUS: Record<TrackerStatus, TrackerStatus> = {
-  planned: 'in_progress',
-  in_progress: 'completed',
-  completed: 'planned',
-};
+import type { Certification, UserCert } from '@/mock/types';
 
 export default function StudentDashboardScreen() {
   const { t } = useTranslation();
@@ -41,12 +35,6 @@ export default function StudentDashboardScreen() {
     getCertifications().then(setCertifications);
   }, [refresh]);
 
-  async function handleCycleStatus(certificationId: number, current: TrackerStatus) {
-    if (!user) return;
-    await updateMyCertStatus(user.id, certificationId, NEXT_STATUS[current]);
-    refresh();
-  }
-
   async function handleRemove(certificationId: number) {
     if (!user) return;
     await removeMyCert(user.id, certificationId);
@@ -59,6 +47,7 @@ export default function StudentDashboardScreen() {
         <StatTile label={t('dashboard.tracked')} value={summary?.totalTracked ?? '—'} />
         <StatTile label={t('dashboard.completed')} value={summary?.completed ?? '—'} />
         <StatTile label={t('dashboard.inProgress')} value={summary?.inProgress ?? '—'} />
+        <StatTile label={t('dashboard.awaitingReview')} value={summary?.pendingReview ?? '—'} />
       </View>
 
       <Card>
@@ -72,20 +61,28 @@ export default function StudentDashboardScreen() {
 
       <ThemedText type="smallBold">{t('dashboard.tracked')}</ThemedText>
       {myCerts.length === 0 ? (
-        <EmptyState message={t('catalogue.addToTracker')} />
+        <EmptyState message={t('dashboard.emptyTracker')} />
       ) : (
         myCerts.map((row) => {
           const certification = certifications.find((cert) => cert.id === row.certificationId);
           if (!certification) return null;
+          const progressLabel = t('tracker.topicsProgress', { done: row.topicsDone, total: row.topicsTotal });
           return (
             <Card key={row.id} style={styles.trackerRow}>
-              <View style={styles.trackerInfo}>
-                <ThemedText type="smallBold">{certification.name}</ThemedText>
-                <Pressable onPress={() => handleCycleStatus(row.certificationId, row.status)}>
-                  <Badge label={t(`status.${row.status}`)} tone="primary" />
+              {/* The status badge is display-only: it changes when topics are
+                  ticked (and after admin review), never by tapping it.
+                  Tapping the row opens the study checklist instead. */}
+              <Link href={`/(student)/catalogue/${row.certificationId}`} asChild>
+                <Pressable style={styles.trackerInfo} accessibilityRole="link">
+                  <ThemedText type="smallBold">{certification.name}</ThemedText>
+                  <Badge label={t(`status.${row.status}`)} tone={row.status === 'completed' ? 'primary' : 'neutral'} />
+                  <ProgressBar done={row.topicsDone} total={row.topicsTotal} label={progressLabel} />
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {progressLabel}
+                  </ThemedText>
                 </Pressable>
-              </View>
-              <Pressable onPress={() => handleRemove(row.certificationId)}>
+              </Link>
+              <Pressable onPress={() => handleRemove(row.certificationId)} hitSlop={8}>
                 <ThemedText type="small" themeColor="textSecondary">
                   {t('common.delete')}
                 </ThemedText>
@@ -100,6 +97,6 @@ export default function StudentDashboardScreen() {
 
 const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
-  trackerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  trackerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.three },
   trackerInfo: { gap: Spacing.one, flex: 1 },
 });

@@ -49,7 +49,10 @@ export interface Certification {
   descriptionAr: string;
 }
 
-export type TrackerStatus = 'planned' | 'in_progress' | 'completed';
+// The student never picks a status. The server works it out:
+// planned (no topics ticked) -> in_progress (some ticked) -> pending_review
+// (all ticked + proof sent) -> completed (admin approved the proof).
+export type TrackerStatus = 'planned' | 'in_progress' | 'pending_review' | 'completed';
 
 export interface UserCert {
   id: number;
@@ -59,6 +62,34 @@ export interface UserCert {
   startedAt: string | null;
   completedAt: string | null;
   notes: string | null;
+  topicsDone: number;
+  topicsTotal: number;
+  credentialId: string | null;
+  credentialUrl: string | null;
+  submittedAt: string | null;
+  // Set when an admin rejected the proof — tells the student what to fix.
+  reviewNote: string | null;
+}
+
+export interface CertTopic {
+  id: number;
+  order: number;
+  titleEn: string;
+  titleAr: string;
+  done: boolean;
+}
+
+// A row in the admin "Reviews" list: one student's proof for one certification.
+export interface PendingReview {
+  id: number;
+  certificationId: number;
+  certificationName: string;
+  provider: string;
+  studentName: string;
+  studentEmail: string;
+  credentialId: string;
+  credentialUrl: string | null;
+  submittedAt: string;
 }
 
 export interface Roadmap {

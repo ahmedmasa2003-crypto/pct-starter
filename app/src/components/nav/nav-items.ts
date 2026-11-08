@@ -21,6 +21,7 @@ export const adminNavItems: NavItem[] = [
   { key: 'certifications', href: '/(admin)/certifications', labelKey: 'nav.certifications', icon: { ios: 'doc.text', android: 'description', web: 'description' } },
   { key: 'roadmaps', href: '/(admin)/roadmaps', labelKey: 'nav.roadmaps', icon: { ios: 'map', android: 'map', web: 'map' } },
   { key: 'users', href: '/(admin)/users', labelKey: 'nav.users', icon: { ios: 'person.2', android: 'group', web: 'group' } },
+  { key: 'reviews', href: '/(admin)/reviews', labelKey: 'nav.reviews', icon: { ios: 'checkmark.seal', android: 'verified', web: 'verified' } },
   { key: 'blueprints', href: '/(admin)/blueprints', labelKey: 'nav.blueprints', icon: { ios: 'star', android: 'star', web: 'star' } },
 ];
 

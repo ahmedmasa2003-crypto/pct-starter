@@ -77,3 +77,39 @@ One thing still isn't real: when a client exports a report (CSV or PDF), the app
 To see it: the server now needs a real MySQL database connected (see README.md "Setting up the
 database"), then log in with `student@pct.test` / `Pct12345` (see `docs/DEMO_ACCOUNTS.md` for
 every seeded test account).
+
+## Why the student can't just tap "Completed" anymore
+
+Before this change, a student could tap a certification's badge and it would switch from
+"Planned" to "In progress" to "Completed". Our supervisor pointed out the problem: anyone could
+claim any certificate with one tap, so the numbers on the dashboards meant nothing.
+
+Now the app decides the status, in three steps:
+
+1. **A study checklist.** Every certification has a short list of topics to study, taken from the
+   provider's exam areas (for example, AWS Cloud Practitioner has "Cloud concepts", "Security",
+   "Core services", "Billing"), followed by "Take a full practice exam" and "Book and pass the
+   official exam". The student ticks topics as they finish them.
+2. **The status follows the checklist by itself.** Nothing ticked = *Planned*. Anything ticked =
+   *In progress*. The student never picks a status.
+3. **Proof, checked by a person.** Ticking everything is not enough, because ticking boxes proves
+   nothing. The student must type the **credential ID** printed on their real certificate (every
+   major provider gives one, so employers can verify it). The status becomes *Awaiting review*,
+   and the checklist locks. An admin opens the new **Reviews** page, checks the ID on the
+   provider's website, and clicks **Approve** (the status becomes *Completed*, with the date) or
+   **Reject** with a reason (the status goes back to *In progress*, and the student sees why).
+
+If the committee asks *"why not mark it completed automatically when all topics are ticked?"*:
+because then a student could still tick every box without passing anything. Studying is
+self-reported. Passing the exam is the one thing that can be checked, so that is the step a
+person checks.
+
+If they ask *"where is this enforced?"*: on the **server**, not just in the app. Even if someone
+skipped the app and sent requests directly, the server refuses to send proof before every topic
+is ticked, refuses changes to the checklist while proof is being reviewed, and only lets an
+admin account approve. Automated tests check each of these rules.
+
+In the database this added two tables. `cert_topics` holds the checklist for each
+certification, and `user_cert_topics` records which topics each student ticked. It also added
+a few columns to `user_certs`: the credential ID, when it was sent, who reviewed it, and the
+rejection reason.

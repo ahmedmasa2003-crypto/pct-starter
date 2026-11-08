@@ -6,10 +6,20 @@ import {
   mapDomain,
   mapRoadmap,
   mapRoadmapStep,
+  mapTopic,
   mapUserCert,
 } from '@/api/mappers';
 
-import type { Blueprint, BlueprintCert, Certification, Difficulty, Roadmap, RoadmapStep, UserCert } from '../types';
+import type {
+  Blueprint,
+  BlueprintCert,
+  Certification,
+  CertTopic,
+  Difficulty,
+  Roadmap,
+  RoadmapStep,
+  UserCert,
+} from '../types';
 
 export interface CertificationFilters {
   search?: string;
@@ -62,16 +72,43 @@ export async function addMyCert(_userId: number, certificationId: number): Promi
   return mapUserCert(cert);
 }
 
-export async function updateMyCertStatus(
-  _userId: number,
+export interface TrackerDetail {
+  cert: UserCert;
+  topics: CertTopic[];
+}
+
+function mapTrackerDetail(raw: { cert: any; topics: any[] }): TrackerDetail {
+  return { cert: mapUserCert(raw.cert), topics: raw.topics.map(mapTopic) };
+}
+
+// Only call this for a certification already in the tracker — the server
+// answers 404 otherwise.
+export async function getMyCertDetail(certificationId: number): Promise<TrackerDetail> {
+  return mapTrackerDetail(await apiRequest<{ cert: any; topics: any[] }>(`/me/certs/${certificationId}`));
+}
+
+// Ticking/unticking a topic is the only way a student moves their status;
+// the server decides the new status and sends it back.
+export async function setTopicDone(certificationId: number, topicId: number, done: boolean): Promise<TrackerDetail> {
+  return mapTrackerDetail(
+    await apiRequest<{ cert: any; topics: any[] }>(`/me/certs/${certificationId}/topics/${topicId}`, {
+      method: 'PUT',
+      body: { done },
+    }),
+  );
+}
+
+export async function submitProof(
   certificationId: number,
-  status: UserCert['status'],
-): Promise<UserCert | undefined> {
-  const { cert } = await apiRequest<{ cert: any }>(`/me/certs/${certificationId}`, {
-    method: 'PATCH',
-    body: { status },
-  });
-  return mapUserCert(cert);
+  credentialId: string,
+  credentialUrl: string | null,
+): Promise<TrackerDetail> {
+  return mapTrackerDetail(
+    await apiRequest<{ cert: any; topics: any[] }>(`/me/certs/${certificationId}/proof`, {
+      method: 'POST',
+      body: { credentialId, credentialUrl },
+    }),
+  );
 }
 
 export async function removeMyCert(_userId: number, certificationId: number): Promise<void> {
@@ -113,6 +150,7 @@ export interface DashboardSummary {
   totalTracked: number;
   completed: number;
   inProgress: number;
+  pendingReview: number;
   recommended: Certification | null;
 }
 
@@ -121,6 +159,7 @@ export async function getMyDashboard(_userId: number): Promise<DashboardSummary>
     totalTracked: number;
     completed: number;
     inProgress: number;
+    pendingReview: number;
     recommended: any | null;
   }>('/me/dashboard');
   return { ...raw, recommended: raw.recommended ? mapCertification(raw.recommended) : null };

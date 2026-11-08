@@ -38,7 +38,8 @@
     "users": "المستخدمون",
     "students": "الطلاب",
     "reports": "التقارير",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "reviews": "المراجعات"
   },
   "dashboard": {
     "greeting": "مرحبًا، {{name}}",
@@ -46,7 +47,9 @@
     "completed": "مكتملة",
     "inProgress": "قيد التنفيذ",
     "recommended": "الشهادة التالية الموصى بها",
-    "noRecommendation": "احفظ خريطة طريق للحصول على توصية."
+    "noRecommendation": "احفظ خريطة طريق للحصول على توصية.",
+    "awaitingReview": "بانتظار المراجعة",
+    "emptyTracker": "لا توجد شهادات متابَعة بعد. افتح الكتالوج وأضف شهادة."
   },
   "catalogue": {
     "title": "دليل الشهادات",
@@ -68,7 +71,8 @@
   "status": {
     "planned": "مخطَّط",
     "in_progress": "قيد التنفيذ",
-    "completed": "مكتمل"
+    "completed": "مكتمل",
+    "pending_review": "بانتظار المراجعة"
   },
   "roadmaps": {
     "title": "خرائط الطريق",
@@ -101,7 +105,18 @@
     "activate": "تفعيل",
     "resetPassword": "إعادة تعيين كلمة المرور",
     "publish": "نشر",
-    "unpublish": "إلغاء النشر"
+    "unpublish": "إلغاء النشر",
+    "pendingReviews": "إثباتات للمراجعة",
+    "reviewsTitle": "مراجعة الإثباتات",
+    "reviewsHint": "تحقّق من كل رقم اعتماد في الموقع الرسمي للمزوّد قبل اعتماده.",
+    "noPendingReviews": "لا توجد إثباتات بانتظار المراجعة.",
+    "submittedOn": "أُرسل بتاريخ {{date}}",
+    "openVerifyLink": "افتح رابط التحقق",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "rejectReasonPlaceholder": "سبب الرفض (سيظهر للطالب)",
+    "rejectReasonRequired": "اكتب سببًا (3 أحرف على الأقل).",
+    "confirmReject": "تأكيد الرفض"
   },
   "client": {
     "dashboardTitle": "لوحة تحكم المؤسسة",
@@ -114,5 +129,26 @@
     "exportPdf": "تصدير PDF",
     "joinCode": "رمز انضمام المؤسسة",
     "regenerateCode": "إعادة توليد الرمز"
+  },
+  "tracker": {
+    "topicsProgress": "أُنجز {{done}} من {{total}} مواضيع",
+    "checklistTitle": "قائمة الدراسة",
+    "checklistHint": "ضع علامة على كل موضوع عند إنهائه. تتحدّث حالتك تلقائيًا.",
+    "lockedHint": "القائمة مقفلة أثناء مراجعة الإثبات وبعد اعتماده.",
+    "proofTitle": "أرسل إثبات الشهادة",
+    "proofHint": "أنهيت جميع المواضيع. أدخل رقم الاعتماد المطبوع على شهادتك ليتحقق منه المشرف.",
+    "credentialId": "رقم الاعتماد",
+    "credentialUrl": "رابط التحقق (اختياري)",
+    "credentialIdInvalid": "أدخل رقم الاعتماد (3 أحرف على الأقل).",
+    "credentialUrlInvalid": "يجب أن يبدأ الرابط بـ https://",
+    "sendProof": "أرسل للمراجعة",
+    "pendingMessage": "تم إرسال الإثبات. سيراجعه المشرف قريبًا.",
+    "completedMessage": "تم التحقق والإكمال بتاريخ {{date}}.",
+    "submittedCredential": "رقم الاعتماد: {{id}}",
+    "rejectedTitle": "لم يُقبل الإثبات",
+    "rejectedReason": "السبب: {{reason}}",
+    "added": "أُضيفت إلى قائمتك",
+    "topicDone": "منجز",
+    "topicNotDone": "غير منجز"
   }
 }

@@ -12,6 +12,7 @@ interface AdminStats {
   totalCertifications: number;
   totalTracked: number;
   publishedBlueprints: number;
+  pendingReviews: number;
 }
 
 export default function AdminDashboardScreen() {
@@ -29,6 +30,7 @@ export default function AdminDashboardScreen() {
         <StatTile label={t('admin.totalCertifications')} value={stats?.totalCertifications ?? '—'} />
         <StatTile label={t('admin.totalTracked')} value={stats?.totalTracked ?? '—'} />
         <StatTile label={t('admin.publishedBlueprints')} value={stats?.publishedBlueprints ?? '—'} />
+        <StatTile label={t('admin.pendingReviews')} value={stats?.pendingReviews ?? '—'} />
       </View>
     </Screen>
   );

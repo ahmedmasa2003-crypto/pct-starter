@@ -5,7 +5,9 @@ import type {
   Blueprint,
   BlueprintCert,
   Certification,
+  CertTopic,
   Domain,
+  PendingReview,
   Roadmap,
   RoadmapStep,
   UserCert,
@@ -38,6 +40,37 @@ export function mapUserCert(raw: any): UserCert {
     startedAt: raw.started_at,
     completedAt: raw.completed_at,
     notes: raw.notes,
+    // MySQL COUNT() can arrive as a string, so force a number.
+    topicsDone: Number(raw.topics_done ?? 0),
+    topicsTotal: Number(raw.topics_total ?? 0),
+    credentialId: raw.credential_id ?? null,
+    credentialUrl: raw.credential_url ?? null,
+    submittedAt: raw.submitted_at ?? null,
+    reviewNote: raw.review_note ?? null,
+  };
+}
+
+export function mapTopic(raw: any): CertTopic {
+  return {
+    id: raw.id,
+    order: raw.topic_order,
+    titleEn: raw.title_en,
+    titleAr: raw.title_ar,
+    done: Boolean(raw.done),
+  };
+}
+
+export function mapPendingReview(raw: any): PendingReview {
+  return {
+    id: raw.id,
+    certificationId: raw.certification_id,
+    certificationName: raw.certification_name,
+    provider: raw.provider,
+    studentName: raw.student_name,
+    studentEmail: raw.student_email,
+    credentialId: raw.credential_id,
+    credentialUrl: raw.credential_url ?? null,
+    submittedAt: raw.submitted_at,
   };
 }
 

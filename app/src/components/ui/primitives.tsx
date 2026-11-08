@@ -42,6 +42,23 @@ export function StatTile({ label, value }: { label: string; value: string | numb
   );
 }
 
+// A thin horizontal bar, filled from the start edge (flips for Arabic RTL
+// automatically because it is a plain flex row).
+export function ProgressBar({ done, total, label }: { done: number; total: number; label: string }) {
+  const theme = useTheme();
+  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: total, now: done }}
+      style={[styles.progressTrack, { backgroundColor: theme.backgroundSelected }]}>
+      <View style={[styles.progressFill, { width: `${percent}%`, backgroundColor: theme.primary }]} />
+    </View>
+  );
+}
+
 export function EmptyState({ message }: { message: string }) {
   return (
     <View style={styles.emptyState}>
@@ -70,6 +87,16 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 28,
     lineHeight: 32,
+  },
+  progressTrack: {
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+    flexDirection: 'row',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 4,
   },
   emptyState: {
     padding: Spacing.five,

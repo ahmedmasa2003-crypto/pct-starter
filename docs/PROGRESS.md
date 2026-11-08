@@ -22,8 +22,8 @@ real API in `server/`, which reads and writes a real MySQL database:
   `client@pct.test`, password `Pct12345`) or any other real email/password is checked against
   the real database. The old one-tap demo buttons were removed once the real backend was
   connected — see `docs/DECISIONS.md`.
-- Every action a student takes (add a certification, change its status, save a roadmap, edit
-  their profile) is saved for real and is still there after closing and reopening the app.
+- Every action a student takes (add a certification, tick study topics, send proof, save a
+  roadmap, edit their profile) is saved for real and is still there after closing and reopening the app.
 - Admin changes (add/edit/delete certifications, roadmap steps, users, Success Blueprints) and
   client views (student progress, scoped to their own institution) all come from the real
   database.
@@ -73,3 +73,38 @@ scan the QR code with the **Expo Go** app.
 - `server/` — Express + TypeScript API with: environment variable validation (`zod`), `helmet`,
   `cors`, and a first route `GET /api/health` with a passing Jest + Supertest test.
 - No database or auth logic yet — that starts in Phase 2.
+
+## Change: tracker status is now automatic (supervisor feedback)
+
+**Done**
+- Students can no longer change a status by tapping the badge.
+- Every certification has a study checklist (6 topics, English + Arabic).
+- Status changes by itself: no topics ticked = Planned, some ticked = In progress.
+- With every topic ticked, the student sends their credential ID, and the status becomes
+  "Awaiting review".
+- New admin page **Reviews**: Approve gives Completed (with the date). Reject needs a reason, puts
+  the status back to In progress, and shows the reason to the student.
+- Dashboard: new "Awaiting review" tile, plus a progress bar on each tracked certification.
+  Tapping a row opens its checklist.
+- Admin dashboard: new "Proofs to review" tile.
+- 17 new server tests (82 in total, all passing).
+
+**How to run after pulling this change** (from `server/`, once):
+```powershell
+npm run migrate
+npm run seed
+```
+Then start the server and the app as usual (see "How to run" above).
+
+**How to see it**
+1. Log in as `student@pct.test` / `Pct12345` → Catalogue → pick any certification →
+   "Add to tracker". The checklist appears. Tick a topic and the status becomes "In progress".
+2. Tick every topic. A "Send your proof" form appears. Type any credential ID (e.g. `TEST-123`)
+   and send it. The status becomes "Awaiting review" and the checklist locks.
+3. Log out, log in as `admin@pct.test` → **Reviews**. Your proof is there, next to 3 demo
+   proofs. Approve it, or reject it with a reason.
+4. Log back in as the student. The certification shows Completed with the date, or shows the
+   rejection reason so you can fix it and send again.
+
+**Next**
+- Admin screen to edit the study topics of a certification (today they come from the seed).

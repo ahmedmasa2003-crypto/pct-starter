@@ -38,7 +38,8 @@
     "users": "Users",
     "students": "Students",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "reviews": "Reviews"
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",
@@ -46,7 +47,9 @@
     "completed": "Completed",
     "inProgress": "In progress",
     "recommended": "Recommended next certification",
-    "noRecommendation": "Save a roadmap to get a recommendation."
+    "noRecommendation": "Save a roadmap to get a recommendation.",
+    "awaitingReview": "Awaiting review",
+    "emptyTracker": "Nothing tracked yet. Open the catalogue and add a certification."
   },
   "catalogue": {
     "title": "Certification catalogue",
@@ -68,7 +71,8 @@
   "status": {
     "planned": "Planned",
     "in_progress": "In progress",
-    "completed": "Completed"
+    "completed": "Completed",
+    "pending_review": "Awaiting review"
   },
   "roadmaps": {
     "title": "Roadmaps",
@@ -101,7 +105,18 @@
     "activate": "Activate",
     "resetPassword": "Reset password",
     "publish": "Publish",
-    "unpublish": "Unpublish"
+    "unpublish": "Unpublish",
+    "pendingReviews": "Proofs to review",
+    "reviewsTitle": "Proof reviews",
+    "reviewsHint": "Check each credential ID on the provider's official site before approving it.",
+    "noPendingReviews": "No proofs are waiting for review.",
+    "submittedOn": "Sent on {{date}}",
+    "openVerifyLink": "Open verification link",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectReasonPlaceholder": "Reason for rejecting (the student will see this)",
+    "rejectReasonRequired": "Write a reason (at least 3 characters).",
+    "confirmReject": "Confirm reject"
   },
   "client": {
     "dashboardTitle": "Institution dashboard",
@@ -114,5 +129,26 @@
     "exportPdf": "Export PDF",
     "joinCode": "Institution join code",
     "regenerateCode": "Regenerate code"
+  },
+  "tracker": {
+    "topicsProgress": "{{done}} of {{total}} topics done",
+    "checklistTitle": "Study checklist",
+    "checklistHint": "Tick each topic when you finish it. Your status updates by itself.",
+    "lockedHint": "The checklist is locked while your proof is checked, and after it is approved.",
+    "proofTitle": "Send your proof",
+    "proofHint": "You finished every topic. Enter the credential ID printed on your certificate so an admin can verify it.",
+    "credentialId": "Credential ID",
+    "credentialUrl": "Verification link (optional)",
+    "credentialIdInvalid": "Enter the credential ID (at least 3 characters).",
+    "credentialUrlInvalid": "The link must start with https://",
+    "sendProof": "Send for review",
+    "pendingMessage": "Your proof was sent. An admin will check it soon.",
+    "completedMessage": "Verified and completed on {{date}}.",
+    "submittedCredential": "Credential ID: {{id}}",
+    "rejectedTitle": "Your proof was not accepted",
+    "rejectedReason": "Reason: {{reason}}",
+    "added": "Added to your tracker",
+    "topicDone": "Done",
+    "topicNotDone": "Not done"
   }
 }

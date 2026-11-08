@@ -155,3 +155,26 @@
   the upgrade; a plain `npm install` works afterwards). Fixed `use-theme.ts`: RN 0.88's
   `useColorScheme` can return `null` instead of `'unspecified'`, so anything but `'dark'` now
   falls back to light. Typecheck, lint, expo-doctor and a web/Android/iOS export all pass.
+- **Automatic tracker status (supervisor feedback).** Students can no longer change a tracked
+  certification's status by tapping it. The supervisor said that was bad design: the app should
+  decide. Each certification now has a study checklist (4 specific topics + "Take a full practice
+  exam" + "Book and pass the official exam"). The status follows the checklist: no topics ticked =
+  Planned, any ticked = In progress. Ticking every topic does **not** finish it. The student must
+  send the credential ID from their certificate, which moves it to the new status
+  `pending_review`. Only an admin can approve it (Completed, with today's date) or reject it with a
+  reason (back to In progress, and the reason is shown to the student). Ahmed chose this
+  "checklist + proof" option over a checklist-only or time-based one. The checklist is locked while
+  proof is being reviewed and after approval. `PATCH /me/certs/:certId` was removed and replaced by
+  `GET /me/certs/:certId`, `PUT /me/certs/:certId/topics/:topicId`, `POST /me/certs/:certId/proof`,
+  `GET /admin/reviews` and `POST /admin/reviews/:id/approve|reject`. This replaces the spec line
+  "change status: planned → in progress → completed" in PROJECT_SPEC.md 3.1.
+- Migration 015 moves every old "completed" row that has no credential back to "in progress",
+  because those were only ever self-reported by tapping. Admin and client stats count
+  "awaiting review" as in progress, not completed.
+- Certifications an admin creates get the two shared final topics automatically, so a student
+  can always finish one. (Editing topics in the admin panel is a possible follow-up.)
+- The seed now resets the trackers of the 12 demo students (`demo.student*@demo-uni.test`) every
+  time it runs, so their ticked topics always match their status. Three of them have one proof
+  waiting, so the admin Reviews page has something to show. `student@pct.test` is not touched.
+- Migrations run one SQL statement per file (the connection does not enable
+  `multipleStatements`, which is safer), so this change uses four separate files (012–015).

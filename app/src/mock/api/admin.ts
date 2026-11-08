@@ -1,7 +1,7 @@
 import { apiRequest } from '@/api/client';
-import { mapBlueprint, mapCertification, mapRoadmap, mapRoadmapStep } from '@/api/mappers';
+import { mapBlueprint, mapCertification, mapPendingReview, mapRoadmap, mapRoadmapStep } from '@/api/mappers';
 
-import type { Blueprint, Certification, RoadmapStep, StudentSummary } from '../types';
+import type { Blueprint, Certification, PendingReview, RoadmapStep, StudentSummary } from '../types';
 
 export async function getAdminStats() {
   return apiRequest<{
@@ -9,6 +9,7 @@ export async function getAdminStats() {
     totalCertifications: number;
     totalTracked: number;
     publishedBlueprints: number;
+    pendingReviews: number;
   }>('/admin/stats');
 }
 
@@ -138,4 +139,19 @@ export async function togglePublishBlueprint(id: number): Promise<void> {
 
 export async function deleteBlueprint(id: number): Promise<void> {
   await apiRequest(`/admin/blueprints/${id}`, { method: 'DELETE' });
+}
+
+// --- Certification proof reviews ---
+
+export async function listPendingReviews(): Promise<PendingReview[]> {
+  const { reviews } = await apiRequest<{ reviews: any[] }>('/admin/reviews');
+  return reviews.map(mapPendingReview);
+}
+
+export async function approveReview(id: number): Promise<void> {
+  await apiRequest(`/admin/reviews/${id}/approve`, { method: 'POST' });
+}
+
+export async function rejectReview(id: number, reason: string): Promise<void> {
+  await apiRequest(`/admin/reviews/${id}/reject`, { method: 'POST', body: { reason } });
 }

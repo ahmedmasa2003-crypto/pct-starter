@@ -38,8 +38,12 @@ their account to a client institution.
 - Browse catalogue; search by name; filter by domain, provider, difficulty.
 - Certification details page with description, difficulty, study time, and "Go to official exam
   page" button (opens provider link).
-- Add certification to personal tracker; change status: planned → in progress → completed
-  (with completed date). Remove from tracker. Max 2 taps from dashboard to add/update.
+- Add certification to personal tracker. Remove from tracker. Max 2 taps from dashboard to
+  add/update. The student does **not** set the status by hand (supervisor feedback, see
+  DECISIONS.md "Automatic tracker status"). Each certification has a study checklist, and the
+  status follows it: no topics ticked → planned, some ticked → in progress. With every topic
+  ticked, the student sends their credential ID → pending review. An admin approves it →
+  completed (with completed date), or rejects it with a reason → back to in progress.
 - Roadmaps: domain tabs at the top; each roadmap is a vertical step-by-step flow of certifications
   with a short note and prerequisites; each step shows the student's own status; "Save roadmap".
 - Dashboard: total tracked, completed, in progress; circular progress chart; "Recommended next
@@ -91,8 +95,13 @@ users          (id, full_name, email UNIQUE, password_hash, role ENUM('student',
 domains        (id, slug UNIQUE, name_en, name_ar, icon)
 certifications (id, name, provider, domain_id FK, difficulty ENUM('beginner','intermediate','advanced'),
                 study_weeks INT, exam_url, description_en, description_ar, created_at, updated_at)
-user_certs     (id, user_id FK, certification_id FK, status ENUM('planned','in_progress','completed'),
-                started_at, completed_at, notes, UNIQUE(user_id, certification_id))
+user_certs     (id, user_id FK, certification_id FK,
+                status ENUM('planned','in_progress','pending_review','completed'),
+                started_at, completed_at, notes, credential_id, credential_url, submitted_at,
+                reviewed_at, reviewed_by FK NULL, review_note, UNIQUE(user_id, certification_id))
+cert_topics    (id, certification_id FK, topic_order, title_en, title_ar,
+                UNIQUE(certification_id, topic_order))
+user_cert_topics (user_cert_id FK, topic_id FK, completed_at, PRIMARY KEY(user_cert_id, topic_id))
 roadmaps       (id, domain_id FK, title_en, title_ar, description_en, description_ar)
 roadmap_steps  (id, roadmap_id FK, certification_id FK, step_order INT, note_en, note_ar)
 saved_roadmaps (user_id FK, roadmap_id FK, saved_at, PRIMARY KEY(user_id, roadmap_id))
@@ -119,7 +128,9 @@ Use migration files (numbered SQL files) and a seed script.
 ## 7. API (REST, JSON, prefix `/api`)
 - `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
 - `GET /domains`, `GET /certifications?search&domain&provider&difficulty`, `GET /certifications/:id`
-- `GET/POST/PATCH/DELETE /me/certs` — personal tracker
+- `GET/POST/DELETE /me/certs`, `GET /me/certs/:certId`, `PUT /me/certs/:certId/topics/:topicId`,
+  `POST /me/certs/:certId/proof` — personal tracker + study checklist + proof
+- `GET /admin/reviews`, `POST /admin/reviews/:id/approve`, `POST /admin/reviews/:id/reject`
 - `GET /roadmaps?domain`, `GET /roadmaps/:id`, `POST/DELETE /me/roadmaps/:id`
 - `GET /me/dashboard`
 - `GET /blueprints`, `GET /blueprints/:id`
