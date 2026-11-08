@@ -36,7 +36,7 @@ export default function RegisterScreen() {
   }
 
   return (
-    <Screen title={t('auth.createAccount')}>
+    <Screen backTo="/(auth)" title={t('auth.createAccount')}>
       <ThemedView type="backgroundElement" style={styles.form}>
         <TextInput
           value={fullName}

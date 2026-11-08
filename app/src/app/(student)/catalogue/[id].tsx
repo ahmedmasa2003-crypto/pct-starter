@@ -1,10 +1,11 @@
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ExternalLink } from '@/components/external-link';
 import { ThemedText } from '@/components/themed-text';
+import { useBackTarget } from '@/components/ui/back-button';
 import { Badge, Card, ProgressBar } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
@@ -21,22 +22,15 @@ import {
 } from '@/mock/api';
 import type { Certification, CertTopic } from '@/mock/types';
 
-// Where the Back button goes. Screens that link here pass their own path as
-// ?back=... (e.g. a roadmap); anything else falls back to the catalogue.
-// Only student routes are accepted, so the param cannot send you elsewhere.
-const DEFAULT_BACK = '/(student)/catalogue';
-function safeBackPath(back: string | undefined): string {
-  return back && back.startsWith('/(student)') ? back : DEFAULT_BACK;
-}
-
 // Simple client-side checks so the student gets a translated message before
 // anything is sent. The server checks the same rules again (zod).
 const MIN_CREDENTIAL_LENGTH = 3;
 const HTTPS_URL = /^https:\/\/\S+$/;
 
 export default function CertificationDetailScreen() {
-  const { id, back } = useLocalSearchParams<{ id: string; back?: string }>();
-  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  // Back returns to whoever opened this page (roadmap, dashboard), else the catalogue.
+  const backTo = useBackTarget('/(student)/catalogue');
   const certificationId = Number(id);
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -66,20 +60,8 @@ export default function CertificationDetailScreen() {
     });
   }, [user, certificationId]);
 
-  const backButton = (
-    <Pressable
-      onPress={() => router.navigate(safeBackPath(back) as Href)}
-      accessibilityRole="button"
-      hitSlop={8}
-      style={styles.backButton}>
-      <ThemedText type="linkPrimary">
-        {isAr ? '›' : '‹'} {t('common.back')}
-      </ThemedText>
-    </Pressable>
-  );
-
   if (!certification) {
-    return <Screen>{backButton}</Screen>;
+    return <Screen backTo={backTo} />;
   }
 
   const description = isAr ? certification.descriptionAr : certification.descriptionEn;
@@ -126,8 +108,7 @@ export default function CertificationDetailScreen() {
   }
 
   return (
-    <Screen title={certification.name}>
-      {backButton}
+    <Screen title={certification.name} backTo={backTo}>
       <Badge label={t(`difficulty.${certification.difficulty}`)} tone="primary" />
       <ThemedText themeColor="textSecondary">{certification.provider}</ThemedText>
       <ThemedText>{description}</ThemedText>
@@ -319,7 +300,6 @@ function TrackerSection(props: TrackerSectionProps) {
 }
 
 const styles = StyleSheet.create({
-  backButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   primaryButton: { borderRadius: Spacing.two, paddingVertical: Spacing.two, alignItems: 'center' },
   topicRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one, minHeight: 44 },
   checkbox: {

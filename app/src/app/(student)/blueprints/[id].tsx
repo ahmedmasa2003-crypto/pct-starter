@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
+import { useBackTarget } from '@/components/ui/back-button';
 import { Badge, Card } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { getBlueprintDetail } from '@/mock/api';
@@ -13,6 +14,7 @@ type CertRow = BlueprintCert & { certification: Certification };
 export default function BlueprintDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
+  const backTo = useBackTarget('/(student)/blueprints');
 
   const [blueprint, setBlueprint] = useState<Blueprint | null>(null);
   const [certs, setCerts] = useState<CertRow[]>([]);
@@ -25,11 +27,11 @@ export default function BlueprintDetailScreen() {
   }, [id]);
 
   if (!blueprint) {
-    return <Screen />;
+    return <Screen backTo={backTo} />;
   }
 
   return (
-    <Screen title={blueprint.fullName}>
+    <Screen backTo={backTo} title={blueprint.fullName}>
       <ThemedText themeColor="textSecondary">
         {blueprint.currentRole} · {blueprint.employer}
       </ThemedText>

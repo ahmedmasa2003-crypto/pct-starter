@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
+import { BackButton } from '@/components/ui/back-button';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 
@@ -10,11 +11,13 @@ interface ScreenProps {
   title?: string;
   children?: ReactNode;
   scroll?: boolean;
+  // Detail pages pass where Back should go (see useBackTarget); tab pages leave it out.
+  backTo?: string;
 }
 
 // A consistent full-screen wrapper used by every tab screen: safe area,
 // centered max-width column, optional title, and optional scrolling.
-export function Screen({ title, children, scroll = true }: ScreenProps) {
+export function Screen({ title, children, scroll = true, backTo }: ScreenProps) {
   const Container = scroll ? ScrollView : View;
   const containerProps = scroll ? { contentContainerStyle: styles.scrollContent } : { style: styles.plainContent };
 
@@ -23,6 +26,7 @@ export function Screen({ title, children, scroll = true }: ScreenProps) {
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <Container {...containerProps}>
           <View style={styles.inner}>
+            {backTo ? <BackButton to={backTo} /> : null}
             {title ? (
               <ThemedText type="subtitle" style={styles.title}>
                 {title}

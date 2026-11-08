@@ -185,3 +185,14 @@
   so Back returns to the roadmap (or dashboard) you came from. Only `/(student)...` paths are
   accepted, and anything else falls back to the catalogue. A step that isn't tracked yet now says
   "Not in your tracker" instead of "Add to my tracker", which looked like a button but did nothing.
+- **Back button on every detail page (supervisor feedback).** One shared `BackButton`
+  (`app/src/components/ui/back-button.tsx`) is shown by `Screen` whenever a page passes
+  `backTo`. Detail pages use it: certification, roadmap, Success Blueprint, the client's student
+  view, and the sign-up page. Pages in the bottom menu / sidebar don't, because they are
+  top-level. Back goes to an explicit place, not to "browser history". The app's student,
+  admin and client areas use a `Slot` (no history stack), so history-based back would be
+  unreliable. The target comes from `?back=` when the opening screen passed one, otherwise from
+  the page's own list. It must stay inside the same area (`/(student)`, `/(client)`…). On Android
+  the same component also handles the phone's own back button/gesture while the page is open.
+  Without that, the phone's back button closed the app. The button is also shown on web,
+  next to the browser's own back button, so the app looks the same everywhere.

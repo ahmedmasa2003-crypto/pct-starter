@@ -125,3 +125,17 @@ tracker.
 We reuse the exact same page instead of building a second one. If we change that page later,
 the catalogue and the roadmaps both get the change automatically, and they can never drift
 apart. A **Back** button on the page takes you back to the roadmap you came from.
+
+## A Back button on every detail page
+
+Some pages are "main" pages that you reach from the menu at the bottom (or the sidebar on a big
+screen): Dashboard, Roadmaps, Catalogue and so on. Others are "detail" pages that you open by
+tapping something: one certification, one roadmap, one success story. Before, the detail pages
+had no way back on a phone. You had to use the menu, and on Android the phone's back button
+closed the whole app.
+
+Now every detail page has a **‹ Back** button at the top. It is one shared piece of code used
+by all of them, so it looks and works the same everywhere. It goes back to the page that opened
+it. For example, if you opened a certification from a roadmap, Back takes you to that roadmap,
+not the catalogue. On Android, the phone's own back button does the same thing. In Arabic the
+arrow is flipped (›), because Arabic reads right-to-left.

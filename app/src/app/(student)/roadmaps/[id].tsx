@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
+import { useBackTarget } from '@/components/ui/back-button';
 import { Badge, Card } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
@@ -24,6 +25,7 @@ export default function RoadmapDetailScreen() {
   const theme = useTheme();
   const { user } = useAuth();
   const isAr = i18n.language === 'ar';
+  const backTo = useBackTarget('/(student)/roadmaps');
 
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [steps, setSteps] = useState<RoadmapStep[]>([]);
@@ -46,7 +48,7 @@ export default function RoadmapDetailScreen() {
   }, [user, id]);
 
   if (!roadmap) {
-    return <Screen />;
+    return <Screen backTo={backTo} />;
   }
 
   async function handleSave() {
@@ -60,7 +62,7 @@ export default function RoadmapDetailScreen() {
   }
 
   return (
-    <Screen title={isAr ? roadmap.titleAr : roadmap.titleEn}>
+    <Screen backTo={backTo} title={isAr ? roadmap.titleAr : roadmap.titleEn}>
       <ThemedText themeColor="textSecondary">{isAr ? roadmap.descriptionAr : roadmap.descriptionEn}</ThemedText>
 
       <Pressable

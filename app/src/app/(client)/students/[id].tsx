@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
+import { useBackTarget } from '@/components/ui/back-button';
 import { Badge, Card } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { getClientStudentDetail } from '@/mock/api';
@@ -16,6 +17,7 @@ interface TrackedRow {
 export default function ClientStudentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
+  const backTo = useBackTarget('/(client)/students');
 
   const [student, setStudent] = useState<StudentSummary | null>(null);
   const [tracked, setTracked] = useState<TrackedRow[]>([]);
@@ -28,11 +30,11 @@ export default function ClientStudentDetailScreen() {
   }, [id]);
 
   if (!student) {
-    return <Screen />;
+    return <Screen backTo={backTo} />;
   }
 
   return (
-    <Screen title={student.fullName}>
+    <Screen backTo={backTo} title={student.fullName}>
       <ThemedText themeColor="textSecondary">{student.email}</ThemedText>
       <Badge label={`${student.completionPercent}%`} tone="primary" />
 

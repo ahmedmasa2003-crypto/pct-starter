@@ -121,3 +121,15 @@ Then start the server and the app as usual (see "How to run" above).
 
 **How to see it:** log in as `student@pct.test` → Roadmaps → open any roadmap → tap a step →
 press Back.
+
+## Change: Back button on every detail page (supervisor feedback)
+
+**Done**
+- A "‹ Back" button at the top of: certification details, roadmap details, Success Blueprint
+  details, the client's student details, and the sign-up page.
+- On Android, the phone's own back button/gesture now goes to the same place instead of
+  closing the app.
+- In Arabic the arrow points the other way (›), because the layout is right-to-left.
+
+**How to see it:** on the phone, open any roadmap, blueprint or certification and tap
+**‹ Back**, or use the phone's back gesture on Android.
