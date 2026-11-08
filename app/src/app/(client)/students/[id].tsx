@@ -8,10 +8,13 @@ import { Badge, Card } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
 import { getClientStudentDetail } from '@/mock/api';
 import type { Certification, StudentSummary, TrackerStatus } from '@/mock/types';
+import { statusWithPercent } from '@/utils/tracker-progress';
 
 interface TrackedRow {
   certification: Certification;
   status: TrackerStatus;
+  topicsDone: number;
+  topicsTotal: number;
 }
 
 export default function ClientStudentDetailScreen() {
@@ -41,7 +44,7 @@ export default function ClientStudentDetailScreen() {
       {tracked.map((row) => (
         <Card key={row.certification.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <ThemedText type="smallBold">{row.certification.name}</ThemedText>
-          <Badge label={t(`status.${row.status}`)} tone="primary" />
+          <Badge label={statusWithPercent(t, row.status, row.topicsDone, row.topicsTotal)} tone="primary" />
         </Card>
       ))}
     </Screen>

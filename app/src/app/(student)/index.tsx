@@ -16,6 +16,7 @@ import {
   type DashboardSummary,
 } from '@/mock/api';
 import type { Certification, UserCert } from '@/mock/types';
+import { statusWithPercent, trackerPercent } from '@/utils/tracker-progress';
 
 export default function StudentDashboardScreen() {
   const { t } = useTranslation();
@@ -77,8 +78,15 @@ export default function StudentDashboardScreen() {
                 asChild>
                 <Pressable style={styles.trackerInfo} accessibilityRole="link">
                   <ThemedText type="smallBold">{certification.name}</ThemedText>
-                  <Badge label={t(`status.${row.status}`)} tone={row.status === 'completed' ? 'primary' : 'neutral'} />
-                  <ProgressBar done={row.topicsDone} total={row.topicsTotal} label={progressLabel} />
+                  <Badge
+                    label={statusWithPercent(t, row.status, row.topicsDone, row.topicsTotal)}
+                    tone={row.status === 'completed' ? 'primary' : 'neutral'}
+                  />
+                  <ProgressBar
+                    done={trackerPercent(row.status, row.topicsDone, row.topicsTotal)}
+                    total={100}
+                    label={progressLabel}
+                  />
                   <ThemedText type="small" themeColor="textSecondary">
                     {progressLabel}
                   </ThemedText>

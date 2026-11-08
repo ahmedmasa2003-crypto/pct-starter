@@ -238,13 +238,28 @@ describe('certification proof reviews', () => {
     expect(mockedUserCertRepo.reject).not.toHaveBeenCalled();
   });
 
-  it('rejects a pending proof with a reason', async () => {
-    mockedUserCertRepo.findById.mockResolvedValue({ id: 4, status: 'pending_review' } as never);
+  it('rejects a pending proof with a reason, back to in progress when topics are ticked', async () => {
+    mockedUserCertRepo.findById.mockResolvedValue({ id: 4, status: 'pending_review', topics_done: 2 } as never);
     const response = await request(createApp())
       .post('/api/admin/reviews/4/reject')
       .set('Authorization', adminAuthHeader)
       .send({ reason: 'Credential ID not found on the provider site' });
     expect(response.status).toBe(200);
-    expect(mockedUserCertRepo.reject).toHaveBeenCalledWith(4, 1, 'Credential ID not found on the provider site');
+    expect(mockedUserCertRepo.reject).toHaveBeenCalledWith(
+      4,
+      1,
+      'Credential ID not found on the provider site',
+      'in_progress',
+    );
+  });
+
+  it('rejects back to planned when no topics were ticked', async () => {
+    mockedUserCertRepo.findById.mockResolvedValue({ id: 4, status: 'pending_review', topics_done: 0 } as never);
+    const response = await request(createApp())
+      .post('/api/admin/reviews/4/reject')
+      .set('Authorization', adminAuthHeader)
+      .send({ reason: 'Credential ID not found' });
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.reject).toHaveBeenCalledWith(4, 1, 'Credential ID not found', 'planned');
   });
 });

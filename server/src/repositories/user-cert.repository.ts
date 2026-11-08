@@ -123,12 +123,18 @@ export async function approve(id: number, reviewerId: number): Promise<void> {
   );
 }
 
-// Rejected proof goes back to in_progress; the reason is shown to the student.
-export async function reject(id: number, reviewerId: number, reason: string): Promise<void> {
+// Rejected proof goes back to planned/in_progress (decided by the caller from
+// the ticked topics); the reason is shown to the student.
+export async function reject(
+  id: number,
+  reviewerId: number,
+  reason: string,
+  status: 'planned' | 'in_progress',
+): Promise<void> {
   await pool.query(
-    `UPDATE user_certs SET status = 'in_progress', reviewed_at = NOW(), reviewed_by = ?, review_note = ?
+    `UPDATE user_certs SET status = ?, reviewed_at = NOW(), reviewed_by = ?, review_note = ?
      WHERE id = ?`,
-    [reviewerId, reason, id],
+    [status, reviewerId, reason, id],
   );
 }
 

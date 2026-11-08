@@ -143,3 +143,16 @@ press Back.
 **How to see it:** log in with any account and tap log out (the arrow icon at the end of the
 bottom bar on a phone, "Log out" in the sidebar on a big screen, or the button on Profile /
 Settings).
+
+## Change: proof at any time + percentage next to the status
+
+**Done**
+- Students can send their credential ID at any time. They no longer have to tick every topic
+  first (useful when they already hold the certificate).
+- Every status shows a percentage, e.g. "In progress · 50%" or "Completed · 100%", on the
+  dashboard, the certification page, roadmap steps and the client's student view.
+- A rejected proof goes back to Planned if no topics are ticked, otherwise to In progress.
+- Server tests: 83, all passing.
+
+**How to see it:** log in as `student@pct.test` → Catalogue → add a certification → tick 3 of 6
+topics. The badge shows "In progress · 50%". The "Send your proof" form is there straight away.

@@ -74,7 +74,8 @@
     "planned": "Planned",
     "in_progress": "In progress",
     "completed": "Completed",
-    "pending_review": "Awaiting review"
+    "pending_review": "Awaiting review",
+    "withPercent": "{{status}} · {{percent}}%"
   },
   "roadmaps": {
     "title": "Roadmaps",
@@ -140,7 +141,7 @@
     "checklistHint": "Tick each topic when you finish it. Your status updates by itself.",
     "lockedHint": "The checklist is locked while your proof is checked, and after it is approved.",
     "proofTitle": "Send your proof",
-    "proofHint": "You finished every topic. Enter the credential ID printed on your certificate so an admin can verify it.",
+    "proofHint": "Already passed the official exam? Enter the credential ID from your certificate, and the verification link if you have one, so an admin can verify it. You can do this at any time.",
     "credentialId": "Credential ID",
     "credentialUrl": "Verification link (optional)",
     "credentialIdInvalid": "Enter the credential ID (at least 3 characters).",

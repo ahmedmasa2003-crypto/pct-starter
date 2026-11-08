@@ -293,6 +293,9 @@ export async function rejectReview(req: AuthenticatedRequest, res: Response): Pr
   }
   const row = await findPendingOr404(req, res);
   if (!row || !req.user) return;
-  await userCertRepository.reject(row.id, req.user.id, parsed.data.reason);
+  // Back to whatever the checklist says: planned if nothing is ticked
+  // (proof may be sent before studying), otherwise in progress.
+  const statusAfterReject = Number(row.topics_done) > 0 ? 'in_progress' : 'planned';
+  await userCertRepository.reject(row.id, req.user.id, parsed.data.reason, statusAfterReject);
   res.status(200).json({ cert: await userCertRepository.findById(row.id) });
 }

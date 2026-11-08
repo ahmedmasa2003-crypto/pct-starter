@@ -202,3 +202,15 @@
   a custom `<Modal>`, not `Alert.alert`, because Alert shows no buttons on the web build.
   Tapping outside the box, or Android's back button, counts as Cancel. The bottom-bar log out
   icon also got a screen-reader label.
+- **Proof can be sent at any time (changes the "Automatic tracker status" entry above).** Ahmed
+  asked whether the flow was too much hassle. Requiring every topic to be ticked before sending
+  proof was pointless busywork for a student who already holds the certificate, and ticking
+  proves nothing anyway. So the checklist is now a study planner, not a gate. The status still
+  follows it automatically (Planned ↔ In progress), but proof can be sent from any status except
+  Awaiting review / Completed. The admin review stays the only real check. A rejected proof
+  returns to Planned if no topics are ticked, otherwise to In progress.
+- **Status shows a percentage**, e.g. "In progress · 50%", wherever a status appears: student
+  dashboard, certification page, roadmap steps, and the client's student view. Percent = ticked
+  topics ÷ all topics, except Completed, which is always 100% (the certificate is verified,
+  even if it was sent without ticking topics). One helper, `app/src/utils/tracker-progress.ts`,
+  computes it for every screen.

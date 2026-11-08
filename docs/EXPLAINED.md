@@ -92,8 +92,10 @@ Now the app decides the status, in three steps:
    official exam". The student ticks topics as they finish them.
 2. **The status follows the checklist by itself.** Nothing ticked = *Planned*. Anything ticked =
    *In progress*. The student never picks a status.
-3. **Proof, checked by a person.** Ticking everything is not enough, because ticking boxes proves
-   nothing. The student must type the **credential ID** printed on their real certificate (every
+3. **Proof, checked by a person.** Ticking boxes proves nothing, so the checklist alone never
+   makes a certification Completed. The student types the **credential ID** printed on their real
+   certificate (they can do this at any time, even before ticking anything, because they may
+   already hold it) (every
    major provider gives one, so employers can verify it). The status becomes *Awaiting review*,
    and the checklist locks. An admin opens the new **Reviews** page, checks the ID on the
    provider's website, and clicks **Approve** (the status becomes *Completed*, with the date) or
@@ -151,3 +153,17 @@ There are four log out buttons in the app (bottom bar, sidebar, Profile page, Se
 They all use the same piece of code for this window, so they always behave the same. We built
 our own window instead of using the phone's built-in pop-up, because the built-in one doesn't
 show buttons on the web version.
+
+## Less hassle, plus a percentage
+
+We asked ourselves whether the checklist + proof flow was too much work. One part was: a student
+who already had a certificate still had to tick all six topics before they were allowed to send
+proof. Ticking boxes doesn't prove anything, so that step only got in the way.
+
+Now the checklist is a **study planner**, not a gate. You can tick topics to track your
+studying, and the status still updates by itself. You can also send your proof whenever you
+have it. The admin's check is still what makes something *Completed*.
+
+The status now also shows **how far along you are**, for example "In progress · 50%" when 3 of 6
+topics are ticked. A *Completed* certification always shows 100%, because the certificate has
+been verified.

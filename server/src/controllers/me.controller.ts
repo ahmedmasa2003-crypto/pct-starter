@@ -143,15 +143,9 @@ export async function submitProof(req: AuthenticatedRequest, res: Response): Pro
     return;
   }
 
-  const [topics, doneIds] = await Promise.all([
-    topicRepository.findByCertification(row.certification_id),
-    topicRepository.findDoneTopicIds(row.id),
-  ]);
-  if (doneIds.length < topics.length) {
-    res.status(409).json({ error: 'Finish every topic before sending proof' });
-    return;
-  }
-
+  // Proof can be sent at any point, even with no topics ticked — a student
+  // who already holds the certificate should not have to tick boxes first.
+  // The checklist is a study planner; the admin review is the real check.
   await userCertRepository.submitProof(row.id, parsed.data.credentialId, parsed.data.credentialUrl ?? null);
   const updated = await userCertRepository.findById(row.id);
   res.status(200).json(await buildTrackerDetail(updated ?? row));

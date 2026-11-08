@@ -17,7 +17,8 @@ import {
   getSavedRoadmaps,
   saveRoadmap,
 } from '@/mock/api';
-import type { Certification, Roadmap, RoadmapStep, TrackerStatus, UserCert } from '@/mock/types';
+import type { Certification, Roadmap, RoadmapStep, UserCert } from '@/mock/types';
+import { statusWithPercent } from '@/utils/tracker-progress';
 
 export default function RoadmapDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,8 +58,8 @@ export default function RoadmapDetailScreen() {
     setIsSaved(true);
   }
 
-  function statusFor(certificationId: number): TrackerStatus | null {
-    return myCerts.find((row) => row.certificationId === certificationId)?.status ?? null;
+  function trackedRowFor(certificationId: number): UserCert | null {
+    return myCerts.find((row) => row.certificationId === certificationId) ?? null;
   }
 
   return (
@@ -76,7 +77,7 @@ export default function RoadmapDetailScreen() {
 
       {steps.map((step) => {
         const certification = certifications.find((cert) => cert.id === step.certificationId);
-        const status = statusFor(step.certificationId);
+        const tracked = trackedRowFor(step.certificationId);
         // Each step opens the same certification page the catalogue uses
         // (details, checklist, add to tracker). "back" tells that page to
         // return here instead of to the catalogue.
@@ -105,8 +106,12 @@ export default function RoadmapDetailScreen() {
                 </ThemedText>
                 <View style={styles.stepFooter}>
                   <Badge
-                    label={t(status ? `status.${status}` : 'roadmaps.notTracked')}
-                    tone={status === 'completed' ? 'primary' : 'neutral'}
+                    label={
+                      tracked
+                        ? statusWithPercent(t, tracked.status, tracked.topicsDone, tracked.topicsTotal)
+                        : t('roadmaps.notTracked')
+                    }
+                    tone={tracked?.status === 'completed' ? 'primary' : 'neutral'}
                   />
                   <ThemedText type="linkPrimary">
                     {t('roadmaps.viewDetails')} {isAr ? '‹' : '›'}

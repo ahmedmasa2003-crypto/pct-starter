@@ -184,16 +184,17 @@ describe('POST /api/me/certs/:certId/proof', () => {
     expect(response.status).toBe(400);
   });
 
-  it('refuses proof until every topic is ticked', async () => {
-    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+  it('accepts proof before any topic is ticked (student already certified)', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('planned'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('pending_review'));
     mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
-    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11]);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([]);
     const response = await request(createApp())
       .post('/api/me/certs/5/proof')
       .set('Authorization', authHeader)
       .send({ credentialId: 'AWS-12345' });
-    expect(response.status).toBe(409);
-    expect(mockedUserCertRepo.submitProof).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.submitProof).toHaveBeenCalledWith(3, 'AWS-12345', null);
   });
 
   it('sends the cert for review when every topic is ticked', async () => {

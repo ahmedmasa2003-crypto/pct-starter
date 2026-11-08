@@ -42,8 +42,10 @@ their account to a client institution.
   add/update. The student does **not** set the status by hand (supervisor feedback, see
   DECISIONS.md "Automatic tracker status"). Each certification has a study checklist, and the
   status follows it: no topics ticked → planned, some ticked → in progress. With every topic
-  ticked, the student sends their credential ID → pending review. An admin approves it →
-  completed (with completed date), or rejects it with a reason → back to in progress.
+  ticked. The student can send their credential ID at any time → pending review. An admin
+  approves it → completed (with completed date), or rejects it with a reason → back to planned /
+  in progress (depending on ticked topics). The status is shown with a percentage
+  (ticked topics ÷ all topics; completed = 100%).
 - Roadmaps: domain tabs at the top; each roadmap is a vertical step-by-step flow of certifications
   with a short note and prerequisites; each step shows the student's own status; "Save roadmap".
 - Dashboard: total tracked, completed, in progress; circular progress chart; "Recommended next

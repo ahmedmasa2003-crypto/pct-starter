@@ -21,6 +21,7 @@ import {
   type TrackerDetail,
 } from '@/mock/api';
 import type { Certification, CertTopic } from '@/mock/types';
+import { statusWithPercent, trackerPercent } from '@/utils/tracker-progress';
 
 // Simple client-side checks so the student gets a translated message before
 // anything is sent. The server checks the same rules again (zod).
@@ -172,17 +173,21 @@ function TrackerSection(props: TrackerSectionProps) {
   const { cert, topics } = detail;
 
   const doneCount = topics.filter((topic) => topic.done).length;
-  const allDone = doneCount === topics.length;
   // Once proof is sent the checklist cannot change (the server enforces this too).
   const isLocked = cert.status === 'pending_review' || cert.status === 'completed';
-  const canSendProof = allDone && !isLocked;
+  // Proof can be sent at any time (a student may already hold the certificate);
+  // the checklist is a study planner, not a gate.
+  const canSendProof = !isLocked;
   const progressLabel = t('tracker.topicsProgress', { done: doneCount, total: topics.length });
 
   return (
     <>
       <Card>
-        <Badge label={t(`status.${cert.status}`)} tone={cert.status === 'completed' ? 'primary' : 'neutral'} />
-        <ProgressBar done={doneCount} total={topics.length} label={progressLabel} />
+        <Badge
+          label={statusWithPercent(t, cert.status, doneCount, topics.length)}
+          tone={cert.status === 'completed' ? 'primary' : 'neutral'}
+        />
+        <ProgressBar done={trackerPercent(cert.status, doneCount, topics.length)} total={100} label={progressLabel} />
         <ThemedText type="small" themeColor="textSecondary">
           {progressLabel}
         </ThemedText>

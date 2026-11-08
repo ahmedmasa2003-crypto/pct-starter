@@ -66,7 +66,14 @@ export async function getClientStudentDetail(id: number) {
   const trackedWithDetails = await Promise.all(
     tracked.map(async (row) => {
       const certification = await getCertificationById(row.certification_id);
-      return certification ? { certification, status: row.status } : null;
+      return certification
+        ? {
+            certification,
+            status: row.status,
+            topicsDone: Number(row.topics_done ?? 0),
+            topicsTotal: Number(row.topics_total ?? 0),
+          }
+        : null;
     }),
   );
   return { student, tracked: trackedWithDetails.filter((row) => row !== null) };
