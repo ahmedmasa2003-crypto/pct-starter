@@ -13,7 +13,9 @@
     "comingSoon": "Coming soon",
     "sampleProfile": "Sample profile",
     "language": "Language",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "logOutConfirmTitle": "Log out?",
+    "logOutConfirmMessage": "Are you sure you want to log out? You will need your email and password to log in again."
   },
   "auth": {
     "welcomeTitle": "Plan your certifications.\nGrow your career.",

@@ -139,3 +139,15 @@ by all of them, so it looks and works the same everywhere. It goes back to the p
 it. For example, if you opened a certification from a roadmap, Back takes you to that roadmap,
 not the catalogue. On Android, the phone's own back button does the same thing. In Arabic the
 arrow is flipped (›), because Arabic reads right-to-left.
+
+## "Are you sure?" before logging out
+
+The log out button sits in the bottom menu, right next to the other buttons, so it was easy to
+tap by accident and lose your session. Now tapping it opens a small window asking "Log out?",
+with **Cancel** and **Log out**. You are only logged out if you press **Log out**. Tapping
+outside the window, or the phone's back button, cancels it.
+
+There are four log out buttons in the app (bottom bar, sidebar, Profile page, Settings page).
+They all use the same piece of code for this window, so they always behave the same. We built
+our own window instead of using the phone's built-in pop-up, because the built-in one doesn't
+show buttons on the web version.

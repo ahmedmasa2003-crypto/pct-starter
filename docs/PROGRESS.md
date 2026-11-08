@@ -133,3 +133,13 @@ press Back.
 
 **How to see it:** on the phone, open any roadmap, blueprint or certification and tap
 **‹ Back**, or use the phone's back gesture on Android.
+
+## Change: confirmation before logging out
+
+**Done**
+- Every log out button now opens a small "Log out?" window with **Cancel** and **Log out**
+  (English + Arabic). Tapping outside the window cancels.
+
+**How to see it:** log in with any account and tap log out (the arrow icon at the end of the
+bottom bar on a phone, "Log out" in the sidebar on a big screen, or the button on Profile /
+Settings).

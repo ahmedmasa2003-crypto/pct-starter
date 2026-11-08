@@ -196,3 +196,9 @@
   the same component also handles the phone's own back button/gesture while the page is open.
   Without that, the phone's back button closed the app. The button is also shown on web,
   next to the browser's own back button, so the app looks the same everywhere.
+- **Log out asks for confirmation.** All four log out buttons (phone bottom bar, wide-screen
+  sidebar, student Profile, client Settings) use one hook, `useLogOutConfirm()` in
+  `app/src/components/ui/confirm-dialog.tsx`, so they all show the same "Log out?" window. It is
+  a custom `<Modal>`, not `Alert.alert`, because Alert shows no buttons on the web build.
+  Tapping outside the box, or Android's back button, counts as Cancel. The bottom-bar log out
+  icon also got a screen-reader label.

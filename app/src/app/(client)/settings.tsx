@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/primitives';
+import { useLogOutConfirm } from '@/components/ui/confirm-dialog';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
-import { useAuth } from '@/context/auth-context';
 import { useTheme } from '@/hooks/use-theme';
 import { getInstitutionSettings, regenerateJoinCode } from '@/mock/api';
 import type { Institution } from '@/mock/types';
@@ -14,7 +14,7 @@ import type { Institution } from '@/mock/types';
 export default function ClientSettingsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { logOut } = useAuth();
+  const { askToLogOut, logOutDialog } = useLogOutConfirm();
   const [institution, setInstitution] = useState<Institution | null>(null);
 
   useEffect(() => {
@@ -37,9 +37,10 @@ export default function ClientSettingsScreen() {
         </Pressable>
       </Card>
 
-      <Pressable onPress={() => logOut()} style={[styles.button, { backgroundColor: theme.backgroundSelected }]}>
+      <Pressable onPress={askToLogOut} style={[styles.button, { backgroundColor: theme.backgroundSelected }]}>
         <ThemedText type="smallBold">{t('common.logOut')}</ThemedText>
       </Pressable>
+      {logOutDialog}
     </Screen>
   );
 }

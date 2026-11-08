@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/primitives';
+import { useLogOutConfirm } from '@/components/ui/confirm-dialog';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
@@ -14,7 +15,8 @@ import { updateProfile } from '@/mock/api';
 export default function ProfileScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { user, updateUser, logOut } = useAuth();
+  const { user, updateUser } = useAuth();
+  const { askToLogOut, logOutDialog } = useLogOutConfirm();
   const { language, setLanguage } = useLanguage();
 
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -73,9 +75,10 @@ export default function ProfileScreen() {
         </Pressable>
       </Card>
 
-      <Pressable onPress={() => logOut()} style={[styles.button, { backgroundColor: theme.backgroundSelected }]}>
+      <Pressable onPress={askToLogOut} style={[styles.button, { backgroundColor: theme.backgroundSelected }]}>
         <ThemedText type="smallBold">{t('common.logOut')}</ThemedText>
       </Pressable>
+      {logOutDialog}
     </Screen>
   );
 }

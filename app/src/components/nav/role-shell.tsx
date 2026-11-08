@@ -7,8 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { useLogOutConfirm } from '@/components/ui/confirm-dialog';
 import { Spacing } from '@/constants/theme';
-import { useAuth } from '@/context/auth-context';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { NavItem } from './nav-items';
@@ -45,7 +45,7 @@ function Sidebar({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const { t } = useTranslation();
   const theme = useTheme();
-  const { logOut } = useAuth();
+  const { askToLogOut, logOutDialog } = useLogOutConfirm();
 
   return (
     <ThemedView type="backgroundElement" style={styles.sidebar}>
@@ -65,20 +65,22 @@ function Sidebar({ items }: { items: NavItem[] }) {
           </Link>
         );
       })}
-      <Pressable style={styles.sidebarItem} onPress={() => logOut()}>
+      <Pressable style={styles.sidebarItem} onPress={askToLogOut}>
         <ThemedView type="backgroundElement" style={styles.sidebarRow}>
           <SymbolView tintColor={theme.textSecondary} name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }} size={18} />
           <ThemedText themeColor="textSecondary">{t('common.logOut')}</ThemedText>
         </ThemedView>
       </Pressable>
+      {logOutDialog}
     </ThemedView>
   );
 }
 
 function BottomBar({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const theme = useTheme();
-  const { logOut } = useAuth();
+  const { askToLogOut, logOutDialog } = useLogOutConfirm();
 
   return (
     <SafeAreaView edges={['bottom']}>
@@ -93,9 +95,14 @@ function BottomBar({ items }: { items: NavItem[] }) {
             </Link>
           );
         })}
-        <Pressable style={styles.bottomBarItem} onPress={() => logOut()}>
+        <Pressable
+          style={styles.bottomBarItem}
+          onPress={askToLogOut}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.logOut')}>
           <SymbolView tintColor={theme.textSecondary} name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }} size={22} />
         </Pressable>
+        {logOutDialog}
       </ThemedView>
     </SafeAreaView>
   );
