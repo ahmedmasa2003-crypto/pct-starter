@@ -4,6 +4,7 @@ import { createApp } from '../app';
 import * as blueprintRepository from '../repositories/blueprint.repository';
 import * as certificationRepository from '../repositories/certification.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
+import * as topicRepository from '../repositories/topic.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import * as userRepository from '../repositories/user.repository';
 import { signToken } from '../utils/jwt';
@@ -11,12 +12,14 @@ import { signToken } from '../utils/jwt';
 jest.mock('../repositories/blueprint.repository');
 jest.mock('../repositories/certification.repository');
 jest.mock('../repositories/roadmap.repository');
+jest.mock('../repositories/topic.repository');
 jest.mock('../repositories/user-cert.repository');
 jest.mock('../repositories/user.repository');
 
 const mockedBlueprintRepo = jest.mocked(blueprintRepository);
 const mockedCertRepo = jest.mocked(certificationRepository);
 const mockedRoadmapRepo = jest.mocked(roadmapRepository);
+const mockedTopicRepo = jest.mocked(topicRepository);
 const mockedUserCertRepo = jest.mocked(userCertRepository);
 const mockedUserRepo = jest.mocked(userRepository);
 
@@ -47,6 +50,7 @@ describe('GET /api/admin/stats', () => {
     mockedCertRepo.findAll.mockResolvedValue([{ id: 1 }] as never);
     mockedBlueprintRepo.findAll.mockResolvedValue([{ status: 'published' }, { status: 'draft' }] as never);
     mockedUserCertRepo.findByUser.mockResolvedValue([{ id: 1 }] as never);
+    mockedUserCertRepo.findPendingReviews.mockResolvedValue([{ id: 9 }] as never);
 
     const response = await request(createApp())
       .get('/api/admin/stats')
@@ -58,6 +62,7 @@ describe('GET /api/admin/stats', () => {
       totalCertifications: 1,
       totalTracked: 2,
       publishedBlueprints: 1,
+      pendingReviews: 1,
     });
   });
 });
@@ -77,6 +82,8 @@ describe('certification management', () => {
         examUrl: 'https://example.com/cert',
       });
     expect(response.status).toBe(201);
+    // New certifications get the default final study topics.
+    expect(mockedTopicRepo.createDefaults).toHaveBeenCalledWith(1);
   });
 
   it('rejects an invalid exam URL', async () => {
@@ -183,5 +190,61 @@ describe('blueprint management', () => {
       .post('/api/admin/blueprints/1/publish')
       .set('Authorization', adminAuthHeader);
     expect(response.status).toBe(200);
+  });
+});
+
+describe('certification proof reviews', () => {
+  it('GET /api/admin/reviews lists pending proofs', async () => {
+    mockedUserCertRepo.findPendingReviews.mockResolvedValue([{ id: 4, credential_id: 'ABC-123' }] as never);
+    const response = await request(createApp())
+      .get('/api/admin/reviews')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(200);
+    expect(response.body.reviews).toHaveLength(1);
+  });
+
+  it('blocks a student from approving their own proof', async () => {
+    const response = await request(createApp())
+      .post('/api/admin/reviews/4/approve')
+      .set('Authorization', studentAuthHeader);
+    expect(response.status).toBe(403);
+    expect(mockedUserCertRepo.approve).not.toHaveBeenCalled();
+  });
+
+  it('approves a pending proof and records the reviewer', async () => {
+    mockedUserCertRepo.findById.mockResolvedValue({ id: 4, status: 'pending_review' } as never);
+    const response = await request(createApp())
+      .post('/api/admin/reviews/4/approve')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.approve).toHaveBeenCalledWith(4, 1);
+  });
+
+  it('returns 404 when the row is not waiting for review', async () => {
+    mockedUserCertRepo.findById.mockResolvedValue({ id: 4, status: 'in_progress' } as never);
+    const response = await request(createApp())
+      .post('/api/admin/reviews/4/approve')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(404);
+    expect(mockedUserCertRepo.approve).not.toHaveBeenCalled();
+  });
+
+  it('requires a reason to reject', async () => {
+    const response = await request(createApp())
+      .post('/api/admin/reviews/4/reject')
+      .set('Authorization', adminAuthHeader)
+      .send({ reason: '' });
+    expect(response.status).toBe(400);
+    expect(mockedUserCertRepo.reject).not.toHaveBeenCalled();
+  });
+
+  it('rejects a pending proof with a reason', async () => {
+    mockedUserCertRepo.findById.mockResolvedValue({ id: 4, status: 'pending_review' } as never);
+    const response = await request(createApp())
+      .post('/api/admin/reviews/4/reject')
+      .set('Authorization', adminAuthHeader)
+      .send({ reason: 'Credential ID not found on the provider site' });
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.reject).toHaveBeenCalledWith(4, 1, 'Credential ID not found on the provider site');
   });
 });

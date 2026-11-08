@@ -1,7 +1,9 @@
-import type { RowDataPacket } from 'mysql2';
+import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 
 import { pool } from '../src/config/db';
+import { DEFAULT_FINAL_TOPICS } from '../src/repositories/topic.repository';
 import { hashPassword } from '../src/utils/password';
+import { CERT_TOPICS } from './topics-data';
 
 // Demo accounts only. Change this password (or delete the demo accounts)
 // before any real deployment — see README.md.
@@ -134,6 +136,26 @@ async function seedCertifications(domainIdBySlug: Map<string, number>): Promise<
   return idByName;
 }
 
+// Every certification gets its specific topics, then the two shared final
+// steps. Unknown names (e.g. added by an admin) get just the final steps.
+async function seedTopics(certIdByName: Map<string, number>): Promise<void> {
+  for (const [name, certificationId] of certIdByName) {
+    const topics = [
+      ...(CERT_TOPICS[name] ?? []),
+      ...DEFAULT_FINAL_TOPICS.map((topic) => [topic.titleEn, topic.titleAr] as const),
+    ];
+    for (let i = 0; i < topics.length; i += 1) {
+      const [titleEn, titleAr] = topics[i];
+      await pool.query(
+        `INSERT INTO cert_topics (certification_id, topic_order, title_en, title_ar) VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE title_en = VALUES(title_en), title_ar = VALUES(title_ar)`,
+        [certificationId, i + 1, titleEn, titleAr],
+      );
+    }
+  }
+  console.log(`Seeded study topics for ${certIdByName.size} certifications.`);
+}
+
 async function seedRoadmaps(
   domainIdBySlug: Map<string, number>,
   certIdByName: Map<string, number>,
@@ -245,6 +267,8 @@ async function seedDemoStudents(
 ): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const certNames = [...certIdByName.keys()];
+  const [adminRows] = await pool.query<IdRow[]>("SELECT id FROM users WHERE email = 'admin@pct.test' LIMIT 1");
+  const adminId = adminRows[0]?.id ?? null;
 
   for (let i = 0; i < DEMO_STUDENT_NAMES.length; i += 1) {
     const fullName = DEMO_STUDENT_NAMES[i];
@@ -259,30 +283,52 @@ async function seedDemoStudents(
     const userId = rows[0]?.id;
     if (!userId) continue;
 
-    const [existingCerts] = await pool.query<IdRow[]>('SELECT id FROM user_certs WHERE user_id = ?', [
-      userId,
-    ]);
-    if (existingCerts.length > 0) continue;
+    // Demo students only: re-running the seed resets their tracker, so their
+    // ticked topics always match their status (see "Automatic tracker status"
+    // in docs/DECISIONS.md).
+    await pool.query('DELETE FROM user_certs WHERE user_id = ?', [userId]);
 
     // Give each demo student a handful of tracked certs with varied progress,
-    // so the client dashboard/reports have something real to show.
+    // so the client dashboard/reports have something real to show. The first
+    // three also have one proof waiting, so the admin Reviews page is not empty.
     const trackedCount = 2 + (i % 4);
     for (let c = 0; c < trackedCount; c += 1) {
       const certName = certNames[(i * 3 + c) % certNames.length];
       const certificationId = certIdByName.get(certName);
       if (!certificationId) continue;
-      const status = c < trackedCount - 2 ? 'completed' : c === trackedCount - 2 ? 'in_progress' : 'planned';
-      await pool.query(
-        `INSERT INTO user_certs (user_id, certification_id, status, started_at, completed_at)
-         VALUES (?, ?, ?, ?, ?)`,
+      let status = c < trackedCount - 2 ? 'completed' : c === trackedCount - 2 ? 'in_progress' : 'planned';
+      if (status === 'in_progress' && i < 3) status = 'pending_review';
+      const hasProof = status === 'completed' || status === 'pending_review';
+
+      const [result] = await pool.query<ResultSetHeader>(
+        `INSERT INTO user_certs
+           (user_id, certification_id, status, started_at, completed_at,
+            credential_id, submitted_at, reviewed_at, reviewed_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           userId,
           certificationId,
           status,
           status === 'planned' ? null : '2025-09-01',
           status === 'completed' ? '2025-10-01' : null,
+          hasProof ? `DEMO-${i + 1}-${c + 1}` : null,
+          hasProof ? (status === 'completed' ? '2025-09-28' : new Date()) : null,
+          status === 'completed' ? '2025-10-01' : null,
+          status === 'completed' ? adminId : null,
         ],
       );
+
+      const [topicRows] = await pool.query<IdRow[]>(
+        'SELECT id FROM cert_topics WHERE certification_id = ? ORDER BY topic_order',
+        [certificationId],
+      );
+      const tickedCount = hasProof ? topicRows.length : status === 'in_progress' ? Math.ceil(topicRows.length / 2) : 0;
+      for (const topic of topicRows.slice(0, tickedCount)) {
+        await pool.query('INSERT INTO user_cert_topics (user_cert_id, topic_id) VALUES (?, ?)', [
+          result.insertId,
+          topic.id,
+        ]);
+      }
     }
   }
   console.log(`Seeded ${DEMO_STUDENT_NAMES.length} demo students with tracked certifications.`);
@@ -291,6 +337,7 @@ async function seedDemoStudents(
 async function run(): Promise<void> {
   const domainIdBySlug = await seedDomains();
   const certIdByName = await seedCertifications(domainIdBySlug);
+  await seedTopics(certIdByName);
   await seedRoadmaps(domainIdBySlug, certIdByName);
   await seedBlueprints(certIdByName);
   const institutionId = await seedDemoInstitution();

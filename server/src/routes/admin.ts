@@ -3,6 +3,7 @@ import { Router } from 'express';
 import {
   activateUser,
   addRoadmapStep,
+  approveReview,
   createBlueprint,
   createCertification,
   createUser,
@@ -11,7 +12,9 @@ import {
   deleteUser,
   getStats,
   listBlueprints,
+  listPendingReviews,
   listUsers,
+  rejectReview,
   removeRoadmapStep,
   reorderRoadmapStep,
   resetUserPassword,
@@ -52,3 +55,7 @@ adminRouter.post('/blueprints', createBlueprint);
 adminRouter.patch('/blueprints/:id', updateBlueprint);
 adminRouter.post('/blueprints/:id/publish', togglePublishBlueprint);
 adminRouter.delete('/blueprints/:id', deleteBlueprint);
+
+adminRouter.get('/reviews', listPendingReviews);
+adminRouter.post('/reviews/:id/approve', approveReview);
+adminRouter.post('/reviews/:id/reject', rejectReview);

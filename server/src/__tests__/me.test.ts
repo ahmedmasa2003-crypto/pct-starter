@@ -4,6 +4,7 @@ import { createApp } from '../app';
 import * as institutionRepository from '../repositories/institution.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
 import * as savedRoadmapRepository from '../repositories/saved-roadmap.repository';
+import * as topicRepository from '../repositories/topic.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import * as certificationRepository from '../repositories/certification.repository';
 import * as userRepository from '../repositories/user.repository';
@@ -14,6 +15,7 @@ jest.mock('../repositories/certification.repository');
 jest.mock('../repositories/institution.repository');
 jest.mock('../repositories/roadmap.repository');
 jest.mock('../repositories/saved-roadmap.repository');
+jest.mock('../repositories/topic.repository');
 jest.mock('../repositories/user-cert.repository');
 jest.mock('../repositories/user.repository');
 
@@ -21,6 +23,7 @@ const mockedCertRepo = jest.mocked(certificationRepository);
 const mockedInstitutionRepo = jest.mocked(institutionRepository);
 const mockedRoadmapRepo = jest.mocked(roadmapRepository);
 const mockedSavedRoadmapRepo = jest.mocked(savedRoadmapRepository);
+const mockedTopicRepo = jest.mocked(topicRepository);
 const mockedUserCertRepo = jest.mocked(userCertRepository);
 const mockedUserRepo = jest.mocked(userRepository);
 
@@ -65,22 +68,155 @@ describe('POST /api/me/certs', () => {
   });
 });
 
-describe('PATCH /api/me/certs/:certId', () => {
-  it('rejects an invalid status', async () => {
-    const response = await request(createApp())
-      .patch('/api/me/certs/5')
-      .set('Authorization', authHeader)
-      .send({ status: 'not-a-status' });
-    expect(response.status).toBe(400);
-  });
+const TOPICS = [
+  { id: 11, certification_id: 5, topic_order: 1, title_en: 'Topic A', title_ar: 'أ' },
+  { id: 12, certification_id: 5, topic_order: 2, title_en: 'Topic B', title_ar: 'ب' },
+];
 
-  it('returns 404 when the certification is not in the tracker', async () => {
-    mockedUserCertRepo.updateStatus.mockResolvedValue(null);
+function trackerRow(status: string) {
+  return { id: 3, user_id: 1, certification_id: 5, status } as never;
+}
+
+describe('PATCH /api/me/certs/:certId (manual status change)', () => {
+  it('no longer exists, so students cannot set a status by hand', async () => {
     const response = await request(createApp())
       .patch('/api/me/certs/5')
       .set('Authorization', authHeader)
       .send({ status: 'completed' });
     expect(response.status).toBe(404);
+  });
+});
+
+describe('GET /api/me/certs/:certId', () => {
+  it('returns 404 when the certification is not in the tracker', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(null);
+    const response = await request(createApp()).get('/api/me/certs/5').set('Authorization', authHeader);
+    expect(response.status).toBe(404);
+  });
+
+  it('returns the checklist with ticked topics marked done', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11]);
+    const response = await request(createApp()).get('/api/me/certs/5').set('Authorization', authHeader);
+    expect(response.status).toBe(200);
+    expect(response.body.topics.map((topic: { done: boolean }) => topic.done)).toEqual([true, false]);
+  });
+});
+
+describe('PUT /api/me/certs/:certId/topics/:topicId', () => {
+  it('rejects a body without a boolean', async () => {
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/11')
+      .set('Authorization', authHeader)
+      .send({ done: 'yes' });
+    expect(response.status).toBe(400);
+  });
+
+  it('moves a planned cert to in progress when the first topic is ticked', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('planned'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('in_progress'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11]);
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/11')
+      .set('Authorization', authHeader)
+      .send({ done: true });
+    expect(response.status).toBe(200);
+    expect(mockedTopicRepo.setDone).toHaveBeenCalledWith(3, 11, true);
+    expect(mockedUserCertRepo.setProgressStatus).toHaveBeenCalledWith(3, 'in_progress');
+  });
+
+  it('moves back to planned when every topic is unticked', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('planned'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([]);
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/11')
+      .set('Authorization', authHeader)
+      .send({ done: false });
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.setProgressStatus).toHaveBeenCalledWith(3, 'planned');
+  });
+
+  it('never marks a cert completed, even with every topic ticked', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('in_progress'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11, 12]);
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/12')
+      .set('Authorization', authHeader)
+      .send({ done: true });
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.setProgressStatus).not.toHaveBeenCalled();
+    expect(response.body.cert.status).toBe('in_progress');
+  });
+
+  it('locks the checklist while proof is being reviewed', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('pending_review'));
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/11')
+      .set('Authorization', authHeader)
+      .send({ done: false });
+    expect(response.status).toBe(409);
+    expect(mockedTopicRepo.setDone).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 for a topic that belongs to another certification', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('planned'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/999')
+      .set('Authorization', authHeader)
+      .send({ done: true });
+    expect(response.status).toBe(404);
+  });
+});
+
+describe('POST /api/me/certs/:certId/proof', () => {
+  it('rejects a missing credential ID', async () => {
+    const response = await request(createApp())
+      .post('/api/me/certs/5/proof')
+      .set('Authorization', authHeader)
+      .send({});
+    expect(response.status).toBe(400);
+  });
+
+  it('refuses proof until every topic is ticked', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11]);
+    const response = await request(createApp())
+      .post('/api/me/certs/5/proof')
+      .set('Authorization', authHeader)
+      .send({ credentialId: 'AWS-12345' });
+    expect(response.status).toBe(409);
+    expect(mockedUserCertRepo.submitProof).not.toHaveBeenCalled();
+  });
+
+  it('sends the cert for review when every topic is ticked', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('pending_review'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11, 12]);
+    const response = await request(createApp())
+      .post('/api/me/certs/5/proof')
+      .set('Authorization', authHeader)
+      .send({ credentialId: 'AWS-12345', credentialUrl: 'https://example.com/verify/12345' });
+    expect(response.status).toBe(200);
+    expect(mockedUserCertRepo.submitProof).toHaveBeenCalledWith(3, 'AWS-12345', 'https://example.com/verify/12345');
+    expect(response.body.cert.status).toBe('pending_review');
+  });
+
+  it('refuses a second proof once already sent', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('pending_review'));
+    const response = await request(createApp())
+      .post('/api/me/certs/5/proof')
+      .set('Authorization', authHeader)
+      .send({ credentialId: 'AWS-12345' });
+    expect(response.status).toBe(409);
   });
 });
 
@@ -121,7 +257,7 @@ describe('GET /api/me/dashboard', () => {
       .get('/api/me/dashboard')
       .set('Authorization', authHeader);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ totalTracked: 0, completed: 0, inProgress: 0, recommended: null });
+    expect(response.body).toEqual({ totalTracked: 0, completed: 0, inProgress: 0, pendingReview: 0, recommended: null });
   });
 
   it('recommends the next uncompleted step of a saved roadmap', async () => {

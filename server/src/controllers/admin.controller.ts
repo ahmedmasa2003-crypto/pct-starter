@@ -3,9 +3,11 @@ import type { Request, Response } from 'express';
 import * as blueprintRepository from '../repositories/blueprint.repository';
 import * as certificationRepository from '../repositories/certification.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
+import * as topicRepository from '../repositories/topic.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import * as userRepository from '../repositories/user.repository';
-import { adminCreateUserSchema, adminUpdateUserSchema } from '../schemas/admin.schema';
+import type { AuthenticatedRequest } from '../middleware/auth';
+import { adminCreateUserSchema, adminUpdateUserSchema, reviewRejectSchema } from '../schemas/admin.schema';
 import { blueprintInputSchema, blueprintUpdateSchema } from '../schemas/blueprint.schema';
 import { certificationInputSchema, certificationUpdateSchema } from '../schemas/certification.schema';
 import { roadmapStepInputSchema, stepDirectionSchema } from '../schemas/roadmap.schema';
@@ -14,10 +16,11 @@ import { hashPassword } from '../utils/password';
 // --- Dashboard stats ---
 
 export async function getStats(_req: Request, res: Response): Promise<void> {
-  const [users, certifications, blueprints] = await Promise.all([
+  const [users, certifications, blueprints, pendingReviews] = await Promise.all([
     userRepository.findAll(),
     certificationRepository.findAll(),
     blueprintRepository.findAll(),
+    userCertRepository.findPendingReviews(),
   ]);
   let totalTracked = 0;
   for (const user of users) {
@@ -28,6 +31,7 @@ export async function getStats(_req: Request, res: Response): Promise<void> {
     totalCertifications: certifications.length,
     totalTracked,
     publishedBlueprints: blueprints.filter((bp) => bp.status === 'published').length,
+    pendingReviews: pendingReviews.length,
   });
 }
 
@@ -40,6 +44,8 @@ export async function createCertification(req: Request, res: Response): Promise<
     return;
   }
   const created = await certificationRepository.create(parsed.data);
+  // So students can still finish a certification that has no custom topics yet.
+  await topicRepository.createDefaults(created.id);
   res.status(201).json({ certification: created });
 }
 
@@ -136,7 +142,7 @@ export async function listUsers(req: Request, res: Response): Promise<void> {
         registeredAt: user.created_at,
         certsTracked: certs.length,
         completedCount,
-        inProgressCount: certs.filter((row) => row.status === 'in_progress').length,
+        inProgressCount: certs.filter((row) => row.status === 'in_progress' || row.status === 'pending_review').length,
         completionPercent: certs.length === 0 ? 0 : Math.round((completedCount / certs.length) * 100),
       };
     }),
@@ -252,4 +258,41 @@ export async function togglePublishBlueprint(req: Request, res: Response): Promi
 export async function deleteBlueprint(req: Request, res: Response): Promise<void> {
   await blueprintRepository.remove(Number(req.params.id));
   res.status(204).send();
+}
+
+// --- Certification proof reviews ---
+// A student sends their credential ID once every study topic is ticked; an
+// admin checks it on the provider's site and approves or rejects it here.
+
+export async function listPendingReviews(_req: Request, res: Response): Promise<void> {
+  const reviews = await userCertRepository.findPendingReviews();
+  res.status(200).json({ reviews });
+}
+
+async function findPendingOr404(req: Request, res: Response) {
+  const row = await userCertRepository.findById(Number(req.params.id));
+  if (!row || row.status !== 'pending_review') {
+    res.status(404).json({ error: 'No pending review with this id' });
+    return null;
+  }
+  return row;
+}
+
+export async function approveReview(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const row = await findPendingOr404(req, res);
+  if (!row || !req.user) return;
+  await userCertRepository.approve(row.id, req.user.id);
+  res.status(200).json({ cert: await userCertRepository.findById(row.id) });
+}
+
+export async function rejectReview(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const parsed = reviewRejectSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid input', details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  const row = await findPendingOr404(req, res);
+  if (!row || !req.user) return;
+  await userCertRepository.reject(row.id, req.user.id, parsed.data.reason);
+  res.status(200).json({ cert: await userCertRepository.findById(row.id) });
 }

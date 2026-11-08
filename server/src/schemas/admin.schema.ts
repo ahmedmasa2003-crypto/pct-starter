@@ -13,3 +13,8 @@ export const adminUpdateUserSchema = z.object({
   role: z.enum(['student', 'admin', 'client']).optional(),
   institutionId: z.coerce.number().int().positive().nullable().optional(),
 });
+
+// Shown to the student so they know what to fix before sending proof again.
+export const reviewRejectSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
+});

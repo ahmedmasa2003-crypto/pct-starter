@@ -4,12 +4,14 @@ import {
   addMyCert,
   changePassword,
   getMyCerts,
+  getMyCertDetail,
   getMyDashboard,
   getSavedRoadmaps,
   removeMyCert,
   saveRoadmap,
+  setTopicDone,
+  submitProof,
   unsaveRoadmap,
-  updateMyCertStatus,
   updateProfile,
 } from '../controllers/me.controller';
 import { authenticate } from '../middleware/auth';
@@ -20,7 +22,9 @@ meRouter.use(authenticate);
 
 meRouter.get('/certs', getMyCerts);
 meRouter.post('/certs', addMyCert);
-meRouter.patch('/certs/:certId', updateMyCertStatus);
+meRouter.get('/certs/:certId', getMyCertDetail);
+meRouter.put('/certs/:certId/topics/:topicId', setTopicDone);
+meRouter.post('/certs/:certId/proof', submitProof);
 meRouter.delete('/certs/:certId', removeMyCert);
 
 meRouter.get('/roadmaps', getSavedRoadmaps);

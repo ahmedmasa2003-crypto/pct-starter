@@ -33,7 +33,8 @@ async function primaryDomainId(certs: UserCertRecord[]): Promise<number> {
 
 async function toStudentSummary(user: userRepository.UserRecord, certs: UserCertRecord[]) {
   const completedCount = certs.filter((row) => row.status === 'completed').length;
-  const inProgressCount = certs.filter((row) => row.status === 'in_progress').length;
+  // Awaiting admin review still counts as in progress for institution stats.
+  const inProgressCount = certs.filter((row) => row.status === 'in_progress' || row.status === 'pending_review').length;
   return {
     id: user.id,
     fullName: user.full_name,
