@@ -1,6 +1,6 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
@@ -75,17 +75,44 @@ export default function RoadmapDetailScreen() {
       {steps.map((step) => {
         const certification = certifications.find((cert) => cert.id === step.certificationId);
         const status = statusFor(step.certificationId);
+        // Each step opens the same certification page the catalogue uses
+        // (details, checklist, add to tracker). "back" tells that page to
+        // return here instead of to the catalogue.
         return (
-          <Card key={step.id}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('roadmaps.step', { number: step.stepOrder })}
-            </ThemedText>
-            <ThemedText type="smallBold">{certification?.name}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {isAr ? step.noteAr : step.noteEn}
-            </ThemedText>
-            <Badge label={t(status ? `status.${status}` : 'catalogue.addToTracker')} tone={status ? 'primary' : 'neutral'} />
-          </Card>
+          <Link
+            key={step.id}
+            href={{
+              pathname: '/(student)/catalogue/[id]',
+              params: { id: step.certificationId, back: `/(student)/roadmaps/${id}` },
+            }}
+            asChild>
+            <Pressable accessibilityRole="link">
+              <Card>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t('roadmaps.step', { number: step.stepOrder })}
+                </ThemedText>
+                <ThemedText type="smallBold">{certification?.name}</ThemedText>
+                {certification ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {certification.provider} · {t(`difficulty.${certification.difficulty}`)} ·{' '}
+                    {t('catalogue.studyWeeks', { count: certification.studyWeeks })}
+                  </ThemedText>
+                ) : null}
+                <ThemedText type="small" themeColor="textSecondary">
+                  {isAr ? step.noteAr : step.noteEn}
+                </ThemedText>
+                <View style={styles.stepFooter}>
+                  <Badge
+                    label={t(status ? `status.${status}` : 'roadmaps.notTracked')}
+                    tone={status === 'completed' ? 'primary' : 'neutral'}
+                  />
+                  <ThemedText type="linkPrimary">
+                    {t('roadmaps.viewDetails')} {isAr ? '‹' : '›'}
+                  </ThemedText>
+                </View>
+              </Card>
+            </Pressable>
+          </Link>
         );
       })}
     </Screen>
@@ -94,4 +121,5 @@ export default function RoadmapDetailScreen() {
 
 const styles = StyleSheet.create({
   saveButton: { borderRadius: Spacing.two, paddingVertical: Spacing.two, alignItems: 'center' },
+  stepFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two },
 });

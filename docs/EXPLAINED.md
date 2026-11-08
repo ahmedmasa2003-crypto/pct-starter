@@ -113,3 +113,15 @@ In the database this added two tables. `cert_topics` holds the checklist for eac
 certification, and `user_cert_topics` records which topics each student ticked. It also added
 a few columns to `user_certs`: the credential ID, when it was sent, who reviewed it, and the
 rejection reason.
+
+## Roadmap steps now open the certification details
+
+A roadmap is a list of certifications in a good order (beginner → advanced). Before, each step
+was only a label. You could see the name, but you couldn't tap it to learn more. Now tapping a
+step opens the same certification page you get from the catalogue: the description, how many
+weeks of study it takes, the link to the official exam page, and the button to add it to your
+tracker.
+
+We reuse the exact same page instead of building a second one. If we change that page later,
+the catalogue and the roadmaps both get the change automatically, and they can never drift
+apart. A **Back** button on the page takes you back to the roadmap you came from.

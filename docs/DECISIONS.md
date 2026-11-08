@@ -178,3 +178,10 @@
   waiting, so the admin Reviews page has something to show. `student@pct.test` is not touched.
 - Migrations run one SQL statement per file (the connection does not enable
   `multipleStatements`, which is safer), so this change uses four separate files (012–015).
+- **Roadmap steps open the certification page (supervisor feedback).** Each step on a roadmap is
+  now a tappable card that opens the same certification page the catalogue uses (details, exam
+  link, add to tracker, study checklist). There is one page, not a copy, so both places always
+  look the same. The page now has a Back button. Screens that link to it pass `?back=<their path>`,
+  so Back returns to the roadmap (or dashboard) you came from. Only `/(student)...` paths are
+  accepted, and anything else falls back to the catalogue. A step that isn't tracked yet now says
+  "Not in your tracker" instead of "Add to my tracker", which looked like a button but did nothing.

@@ -78,7 +78,9 @@
     "title": "Roadmaps",
     "saveRoadmap": "Save roadmap",
     "savedRoadmap": "Saved",
-    "step": "Step {{number}}"
+    "step": "Step {{number}}",
+    "notTracked": "Not in your tracker",
+    "viewDetails": "View details"
   },
   "blueprints": {
     "title": "Success Blueprints",

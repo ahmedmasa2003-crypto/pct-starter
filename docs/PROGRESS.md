@@ -108,3 +108,16 @@ Then start the server and the app as usual (see "How to run" above).
 
 **Next**
 - Admin screen to edit the study topics of a certification (today they come from the seed).
+
+## Change: roadmap steps open the certification details (supervisor feedback)
+
+**Done**
+- Tapping a step on a roadmap opens the same certification page as the catalogue, with
+  description, difficulty, study time, the official exam link, "Add to tracker" and the study
+  checklist.
+- Each step card also shows provider, difficulty and study weeks, plus a "View details" link.
+- The certification page has a **Back** button that returns to wherever you came from
+  (roadmap, dashboard or catalogue).
+
+**How to see it:** log in as `student@pct.test` → Roadmaps → open any roadmap → tap a step →
+press Back.

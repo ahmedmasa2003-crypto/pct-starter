@@ -72,7 +72,9 @@ export default function StudentDashboardScreen() {
               {/* The status badge is display-only: it changes when topics are
                   ticked (and after admin review), never by tapping it.
                   Tapping the row opens the study checklist instead. */}
-              <Link href={`/(student)/catalogue/${row.certificationId}`} asChild>
+              <Link
+                href={{ pathname: '/(student)/catalogue/[id]', params: { id: row.certificationId, back: '/(student)' } }}
+                asChild>
                 <Pressable style={styles.trackerInfo} accessibilityRole="link">
                   <ThemedText type="smallBold">{certification.name}</ThemedText>
                   <Badge label={t(`status.${row.status}`)} tone={row.status === 'completed' ? 'primary' : 'neutral'} />

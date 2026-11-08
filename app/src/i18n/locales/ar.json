@@ -78,7 +78,9 @@
     "title": "خرائط الطريق",
     "saveRoadmap": "احفظ خريطة الطريق",
     "savedRoadmap": "محفوظة",
-    "step": "الخطوة {{number}}"
+    "step": "الخطوة {{number}}",
+    "notTracked": "ليست في قائمتك",
+    "viewDetails": "عرض التفاصيل"
   },
   "blueprints": {
     "title": "قصص النجاح",
