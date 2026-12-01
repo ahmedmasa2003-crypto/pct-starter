@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -30,12 +30,18 @@ function formatTime(totalSeconds: number): string {
 
 export default function StudyTopicScreen() {
   const { certId, topicId } = useLocalSearchParams<{ certId: string; topicId: string }>();
-  const certificationId = Number(certId);
+  // "Next lesson" opens this same screen with a different topicId. The key
+  // makes React start the new lesson fresh (lesson view, no old answers).
+  return <StudyTopic key={`${certId}-${topicId}`} certificationId={Number(certId)} topicId={Number(topicId)} />;
+}
+
+function StudyTopic({ certificationId, topicId }: { certificationId: number; topicId: number }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isAr = i18n.language === 'ar';
 
-  const [topic, setTopic] = useState<CertTopic | null>(null);
+  // All topics of this certification (needed to find the next lesson).
+  const [topics, setTopics] = useState<CertTopic[]>([]);
   const [mode, setMode] = useState<Mode>('lesson');
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -46,15 +52,13 @@ export default function StudyTopicScreen() {
   const submittedRef = useRef(false);
 
   useEffect(() => {
-    getMyCertDetail(certificationId).then((detail) => {
-      setTopic(detail.topics.find((row) => row.id === Number(topicId)) ?? null);
-    });
+    getMyCertDetail(certificationId).then((detail) => setTopics(detail.topics));
   }, [certificationId, topicId]);
 
   async function startQuiz() {
     setIsBusy(true);
     try {
-      const quiz = await getTopicQuiz(certificationId, Number(topicId));
+      const quiz = await getTopicQuiz(certificationId, topicId);
       setQuestions(quiz.questions);
       setAnswers({});
       setSubmission(null);
@@ -73,11 +77,11 @@ export default function StudyTopicScreen() {
     try {
       const result = await submitTopicQuiz(
         certificationId,
-        Number(topicId),
+        topicId,
         questions.map((q) => ({ questionId: q.id, choice: answers[q.id] ?? null })),
       );
       setSubmission(result);
-      setTopic(result.detail.topics.find((row) => row.id === Number(topicId)) ?? null);
+      setTopics(result.detail.topics);
       setSecondsLeft(null);
       setMode('result');
     } catch {
@@ -110,6 +114,51 @@ export default function StudyTopicScreen() {
   }, [mode, secondsLeft]);
 
   const backTo = `/(student)/catalogue/${certificationId}`;
+  const topic = topics.find((row) => row.id === topicId) ?? null;
+  // The next topic (in checklist order) that has a lesson/quiz — after the
+  // last lesson this is the practice exam; after the exam there is none.
+  const nextTopic =
+    topic === null
+      ? null
+      : ([...topics]
+          .sort((a, b) => a.order - b.order)
+          .find((row) => row.order > topic.order && row.hasQuiz) ?? null);
+
+  // primary: a filled green button (after a quiz); otherwise a quieter grey
+  // one, so it does not compete with "Start quiz" on the lesson page.
+  function renderNextButton(primary: boolean) {
+    const background = primary ? theme.primary : theme.backgroundSelected;
+    const color = primary ? theme.onPrimary : theme.text;
+    const arrow = isAr ? '‹' : '›';
+    if (!nextTopic) {
+      return (
+        <Link href={backTo as Href} asChild>
+          <Pressable accessibilityRole="link" style={[styles.nextButton, { backgroundColor: background }]}>
+            <ThemedText type="smallBold" style={{ color }}>
+              {t('study.backToChecklist')}
+            </ThemedText>
+          </Pressable>
+        </Link>
+      );
+    }
+    return (
+      <Link
+        href={{
+          pathname: '/(student)/study/[certId]/[topicId]',
+          params: { certId: certificationId, topicId: nextTopic.id },
+        }}
+        asChild>
+        <Pressable accessibilityRole="link" style={[styles.nextButton, { backgroundColor: background }]}>
+          <ThemedText type="smallBold" style={{ color }}>
+            {nextTopic.timeLimitMinutes ? t('study.nextExam') : t('study.nextLesson')} {arrow}
+          </ThemedText>
+          <ThemedText type="small" style={{ color }}>
+            {isAr ? nextTopic.titleAr : nextTopic.titleEn}
+          </ThemedText>
+        </Pressable>
+      </Link>
+    );
+  }
 
   if (!topic) {
     return <Screen backTo={backTo} />;
@@ -166,6 +215,8 @@ export default function StudyTopicScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {t('study.disclaimer')}
           </ThemedText>
+
+          {renderNextButton(false)}
         </>
       ) : null}
 
@@ -269,6 +320,7 @@ export default function StudyTopicScreen() {
                 <ThemedText type="smallBold">{t('study.backToLesson')}</ThemedText>
               </Pressable>
             </View>
+            {renderNextButton(true)}
           </Card>
 
           <ThemedText type="smallBold">{t('study.review')}</ThemedText>
@@ -345,4 +397,12 @@ const styles = StyleSheet.create({
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   optionText: { flex: 1 },
   resultActions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  nextButton: {
+    borderRadius: Spacing.two,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
 });

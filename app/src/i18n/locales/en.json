@@ -191,6 +191,9 @@
     "incorrect": "Incorrect",
     "yourAnswer": "Your answer: {{answer}}",
     "noAnswer": "No answer",
-    "correctAnswer": "Correct answer: {{answer}}"
+    "correctAnswer": "Correct answer: {{answer}}",
+    "nextLesson": "Next lesson",
+    "nextExam": "Next: practice exam",
+    "backToChecklist": "Back to checklist"
   }
 }

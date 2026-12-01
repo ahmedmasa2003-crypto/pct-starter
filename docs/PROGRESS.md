@@ -167,6 +167,8 @@ topics. The badge shows "In progress · 50%". The "Send your proof" form is ther
   - A timed practice exam: 15 questions in 20 minutes. Passing it ticks "Take a full practice
     exam".
   - Results show the score, pass/fail, and an explanation for every question.
+  - A **Next lesson** button at the bottom of each lesson and on the results screen goes to
+    the next lesson in order, then to the practice exam, then back to the checklist.
 - Answers are graded on the server. The app never receives the correct answers before
   submitting.
 - Topics with a quiz can't be ticked by hand anymore.

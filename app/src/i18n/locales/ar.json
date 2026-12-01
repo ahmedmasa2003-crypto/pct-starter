@@ -191,6 +191,9 @@
     "incorrect": "خاطئة",
     "yourAnswer": "إجابتك: {{answer}}",
     "noAnswer": "بدون إجابة",
-    "correctAnswer": "الإجابة الصحيحة: {{answer}}"
+    "correctAnswer": "الإجابة الصحيحة: {{answer}}",
+    "nextLesson": "الدرس التالي",
+    "nextExam": "التالي: الاختبار التجريبي",
+    "backToChecklist": "العودة إلى القائمة"
   }
 }
