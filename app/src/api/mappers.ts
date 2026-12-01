@@ -99,12 +99,16 @@ export function mapStudentProgress(raw: any): StudentProgress {
 export function mapPendingReview(raw: any): PendingReview {
   return {
     id: raw.id,
+    userId: raw.user_id,
     certificationId: raw.certification_id,
     certificationName: raw.certification_name,
     provider: raw.provider,
     studentName: raw.student_name,
     studentEmail: raw.student_email,
-    credentialId: raw.credential_id,
+    topicsDone: Number(raw.topics_done ?? 0),
+    topicsTotal: Number(raw.topics_total ?? 0),
+    avgQuizPercent: raw.avg_quiz_percent ?? null,
+    credentialId: raw.credential_id ?? null,
     credentialUrl: raw.credential_url ?? null,
     submittedAt: raw.submitted_at,
   };

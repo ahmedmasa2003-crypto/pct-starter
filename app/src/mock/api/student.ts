@@ -155,19 +155,6 @@ export async function submitTopicQuiz(
   };
 }
 
-export async function submitProof(
-  certificationId: number,
-  credentialId: string,
-  credentialUrl: string | null,
-): Promise<TrackerDetail> {
-  return mapTrackerDetail(
-    await apiRequest<{ cert: any; topics: any[] }>(`/me/certs/${certificationId}/proof`, {
-      method: 'POST',
-      body: { credentialId, credentialUrl },
-    }),
-  );
-}
-
 export async function removeMyCert(_userId: number, certificationId: number): Promise<void> {
   await apiRequest(`/me/certs/${certificationId}`, { method: 'DELETE' });
 }

@@ -1,20 +1,33 @@
 import type { Response } from 'express';
 
 import type { AuthenticatedRequest } from '../middleware/auth';
+import * as quizRepository from '../repositories/quiz.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import { reviewRejectSchema } from '../schemas/admin.schema';
 import { isStudentInScope, resolveScope, type StudentScope } from './scope';
 
-// --- Certification proof reviews ---
-// A student sends the credential ID from their certificate; a reviewer checks
-// it on the provider's site and approves (-> completed) or rejects it.
+// --- Course completion reviews ---
+// When a student finishes every topic of a certification, it is sent here
+// automatically. A reviewer looks at the student's progress (topics + quiz
+// scores) and approves (-> completed) or rejects it with a reason.
 // Mounted twice: /admin/reviews (an admin reviews everyone) and
 // /client/reviews (an institution reviews only its own students).
 
 export async function listPendingReviews(req: AuthenticatedRequest, res: Response): Promise<void> {
   const scope = await resolveScope(req, res);
   if (!scope) return;
-  const reviews = await userCertRepository.findPendingReviews(scope.institutionId);
+  const pending = await userCertRepository.findPendingReviews(scope.institutionId);
+  // Add the student's average best quiz score, so the reviewer sees at a
+  // glance how well the course went (null when the course has no quizzes).
+  const reviews = await Promise.all(
+    pending.map(async (review) => {
+      const stats = [...(await quizRepository.findStatsByUserCert(review.id, review.certification_id)).values()]
+        .filter((s) => s.questionCount > 0);
+      const scores = stats.map((s) => s.bestPercent ?? 0);
+      const avgQuizPercent = scores.length === 0 ? null : Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      return { ...review, avg_quiz_percent: avgQuizPercent };
+    }),
+  );
   res.status(200).json({ reviews });
 }
 

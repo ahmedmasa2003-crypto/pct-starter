@@ -198,12 +198,21 @@ describe('blueprint management', () => {
 
 describe('certification proof reviews', () => {
   it('GET /api/admin/reviews lists pending proofs', async () => {
-    mockedUserCertRepo.findPendingReviews.mockResolvedValue([{ id: 4, credential_id: 'ABC-123' }] as never);
+    mockedUserCertRepo.findPendingReviews.mockResolvedValue([{ id: 4, certification_id: 5 }] as never);
+    mockedQuizRepo.findStatsByUserCert.mockResolvedValue(
+      new Map([
+        [11, { questionCount: 6, bestPercent: 100, passed: true }],
+        [12, { questionCount: 6, bestPercent: 80, passed: true }],
+        [13, { questionCount: 0, bestPercent: null, passed: false }],
+      ]),
+    );
     const response = await request(createApp())
       .get('/api/admin/reviews')
       .set('Authorization', adminAuthHeader);
     expect(response.status).toBe(200);
     expect(response.body.reviews).toHaveLength(1);
+    // Average of the topics that have a quiz: (100 + 80) / 2.
+    expect(response.body.reviews[0].avg_quiz_percent).toBe(90);
   });
 
   it('blocks a student from approving their own proof', async () => {

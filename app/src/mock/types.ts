@@ -123,15 +123,22 @@ export interface QuizResult {
   passPercent: number;
 }
 
-// A row in the admin "Reviews" list: one student's proof for one certification.
+// A row in the Reviews list: one student finished every topic of one
+// certification, and it was sent for review automatically.
 export interface PendingReview {
   id: number;
+  userId: number;
   certificationId: number;
   certificationName: string;
   provider: string;
   studentName: string;
   studentEmail: string;
-  credentialId: string;
+  topicsDone: number;
+  topicsTotal: number;
+  // Average of the student's best quiz scores (null: the course has no quizzes).
+  avgQuizPercent: number | null;
+  // Only on old reviews from before they became automatic.
+  credentialId: string | null;
   credentialUrl: string | null;
   submittedAt: string;
 }

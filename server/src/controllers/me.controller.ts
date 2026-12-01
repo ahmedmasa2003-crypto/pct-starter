@@ -13,7 +13,6 @@ import {
   addTrackerCertSchema,
   passwordChangeSchema,
   profileUpdateSchema,
-  proofSubmissionSchema,
   quizSubmissionSchema,
   topicToggleSchema,
 } from '../schemas/me.schema';
@@ -55,9 +54,10 @@ export async function addMyCert(req: AuthenticatedRequest, res: Response): Promi
 }
 
 // --- Study checklist + proof ---
-// The student never sets a status directly. Ticking topics moves a cert
-// between planned and in_progress; sending proof moves it to pending_review;
-// only an admin can move it to completed (admin.controller.ts).
+// The student never sets a status directly. Ticking topics (or passing quizzes)
+// moves a cert between planned and in_progress; finishing every topic sends it
+// for review automatically (pending_review); only a reviewer — an admin, or the
+// student's institution — can move it to completed (review.controller.ts).
 
 const LOCKED_STATUSES = new Set(['pending_review', 'completed']);
 
@@ -112,11 +112,22 @@ function firstUnpassedEarlierQuiz(
   return null;
 }
 
-// Nothing ticked = planned, anything ticked = in progress. Only called while
-// the checklist is not locked (never touches pending_review / completed).
+// The whole automatic status, run after every tick / passed quiz (only while
+// the checklist is not locked, so never from pending_review / completed):
+//   nothing done          -> planned
+//   some topics done      -> in progress
+//   EVERY topic done      -> sent for review automatically (pending_review),
+//                            to the admin and the student's institution.
 async function syncProgressStatus(row: userCertRepository.UserCertRecord): Promise<void> {
-  const doneCount = (await topicRepository.findDoneTopicIds(row.id)).length;
-  const newStatus = doneCount === 0 ? 'planned' : 'in_progress';
+  const [topics, doneIds] = await Promise.all([
+    topicRepository.findByCertification(row.certification_id),
+    topicRepository.findDoneTopicIds(row.id),
+  ]);
+  if (topics.length > 0 && doneIds.length >= topics.length) {
+    await userCertRepository.sendForReview(row.id);
+    return;
+  }
+  const newStatus = doneIds.length === 0 ? 'planned' : 'in_progress';
   if (newStatus !== row.status) {
     await userCertRepository.setProgressStatus(row.id, newStatus);
   }
@@ -273,34 +284,6 @@ export async function submitTopicQuiz(req: AuthenticatedRequest, res: Response):
     review,
     detail: await buildTrackerDetail(updated ?? row),
   });
-}
-
-export async function submitProof(req: AuthenticatedRequest, res: Response): Promise<void> {
-  const userId = requireUserId(req, res);
-  if (userId === null) return;
-
-  const parsed = proofSubmissionSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Invalid input', details: parsed.error.flatten().fieldErrors });
-    return;
-  }
-
-  const row = await userCertRepository.findOne(userId, Number(req.params.certId));
-  if (!row) {
-    res.status(404).json({ error: 'This certification is not in your tracker' });
-    return;
-  }
-  if (LOCKED_STATUSES.has(row.status)) {
-    res.status(409).json({ error: 'Proof has already been sent for this certification' });
-    return;
-  }
-
-  // Proof can be sent at any point, even with no topics ticked — a student
-  // who already holds the certificate should not have to tick boxes first.
-  // The checklist is a study planner; the admin review is the real check.
-  await userCertRepository.submitProof(row.id, parsed.data.credentialId, parsed.data.credentialUrl ?? null);
-  const updated = await userCertRepository.findById(row.id);
-  res.status(200).json(await buildTrackerDetail(updated ?? row));
 }
 
 export async function removeMyCert(req: AuthenticatedRequest, res: Response): Promise<void> {

@@ -41,10 +41,10 @@ their account to a client institution.
 - Add certification to personal tracker. Remove from tracker. Max 2 taps from dashboard to
   add/update. The student does **not** set the status by hand (supervisor feedback, see
   DECISIONS.md "Automatic tracker status"). Each certification has a study checklist, and the
-  status follows it: no topics ticked → planned, some ticked → in progress. With every topic
-  ticked. The student can send their credential ID at any time → pending review. An admin
-  approves it → completed (with completed date), or rejects it with a reason → back to planned /
-  in progress (depending on ticked topics). The status is shown with a percentage
+  status follows it: no topics ticked → planned, some ticked → in progress, every topic done →
+  sent for review automatically (pending review), to the admin and the student's institution. A
+  reviewer approves it → completed (with completed date), or rejects it with a reason → back to
+  planned / in progress (depending on ticked topics); finishing the last topic again re-sends it. The status is shown with a percentage
   (ticked topics ÷ all topics; completed = 100%).
 - In-app study (demo for one certification, Azure AI Fundamentals / exam AI-901): each topic has
   an original lesson summary (EN + AR), a link to the provider's free official training and a quiz
@@ -140,8 +140,8 @@ Use migration files (numbered SQL files) and a seed script.
 ## 7. API (REST, JSON, prefix `/api`)
 - `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
 - `GET /domains`, `GET /certifications?search&domain&provider&difficulty`, `GET /certifications/:id`
-- `GET/POST/DELETE /me/certs`, `GET /me/certs/:certId`, `PUT /me/certs/:certId/topics/:topicId`,
-  `POST /me/certs/:certId/proof` — personal tracker + study checklist + proof
+- `GET/POST/DELETE /me/certs`, `GET /me/certs/:certId`, `PUT /me/certs/:certId/topics/:topicId`
+  — personal tracker + study checklist (finishing every topic sends it for review)
 - `GET /admin/reviews`, `POST /admin/reviews/:id/approve`, `POST /admin/reviews/:id/reject` (all students)
 - `GET /client/reviews`, `POST /client/reviews/:id/approve`, `POST /client/reviews/:id/reject`
   (only the institution's own students)

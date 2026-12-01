@@ -1,3 +1,4 @@
+import { Link, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,8 @@ const MIN_REASON_LENGTH = 3;
 
 interface ReviewListProps {
   load: () => Promise<PendingReview[]>;
+  // Where "View full progress" goes for a student (admin and client differ).
+  progressHref: (studentId: number) => Href;
   approve: (id: number) => Promise<void>;
   reject: (id: number, reason: string) => Promise<void>;
 }
@@ -23,7 +26,7 @@ interface ReviewListProps {
 // approves (status becomes "completed") or rejects with a reason.
 // Shared by the admin (every student) and the client (its own students);
 // each passes the matching API functions.
-export function ReviewListScreen({ load, approve, reject }: ReviewListProps) {
+export function ReviewListScreen({ load, progressHref, approve, reject }: ReviewListProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const [reviews, setReviews] = useState<PendingReview[]>([]);
@@ -87,10 +90,25 @@ export function ReviewListScreen({ load, approve, reject }: ReviewListProps) {
             <ThemedText type="small">
               {review.studentName} · {review.studentEmail}
             </ThemedText>
-            <ThemedText type="small">{t('tracker.submittedCredential', { id: review.credentialId })}</ThemedText>
+            <ThemedText type="small">
+              ✓ {t('admin.allTopicsDone', { done: review.topicsDone, total: review.topicsTotal })}
+            </ThemedText>
+            {review.avgQuizPercent !== null ? (
+              <ThemedText type="small">{t('admin.avgQuiz', { percent: review.avgQuizPercent })}</ThemedText>
+            ) : null}
+            {review.credentialId ? (
+              <ThemedText type="small">{t('tracker.submittedCredential', { id: review.credentialId })}</ThemedText>
+            ) : null}
             <ThemedText type="small" themeColor="textSecondary">
               {t('admin.submittedOn', { date: new Date(review.submittedAt).toLocaleDateString(i18n.language) })}
             </ThemedText>
+            <Link href={progressHref(review.userId)} asChild>
+              <Pressable accessibilityRole="link">
+                <ThemedText type="linkPrimary">
+                  {t('admin.viewFullProgress')} {i18n.dir() === 'rtl' ? '‹' : '›'}
+                </ThemedText>
+              </Pressable>
+            </Link>
             {review.credentialUrl ? (
               <ExternalLink href={review.credentialUrl as `https://${string}`}>
                 <ThemedText type="linkPrimary">{t('admin.openVerifyLink')}</ThemedText>

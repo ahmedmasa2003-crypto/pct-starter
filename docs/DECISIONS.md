@@ -274,3 +274,15 @@
   `lockedByTopicId`), so it can't be bypassed by calling the API directly. The tracker detail
   returns `quiz_locked` + `locked_by_topic_id` per topic so the app can show 🔒 and point to the
   quiz to pass first.
+- **Finished courses are sent for review automatically, with no proof form (Ahmed's decision).**
+  This replaces the credential-ID proof flow and the "proof can be sent at any time" decision
+  above. The status rule, enforced on the server after every tick or passed quiz, is now:
+  nothing done → planned, some done → in progress, **every topic done → pending_review**
+  (`userCertRepository.sendForReview`). It goes to the admin and the student's institution, which
+  approve (→ completed) or reject with a reason (→ back to planned / in progress). After a
+  rejection, finishing the last topic again re-sends it. `POST /me/certs/:certId/proof` and its
+  schema were removed. The reviewers see topics done, the average best quiz score
+  (`avg_quiz_percent`) and a link to the student's full progress instead of a credential ID. The
+  `credential_*` columns stay in the database (old rows may have them) but are no longer filled;
+  the demo seed no longer invents credential IDs. Trade-off: a student who already holds the
+  certificate must still finish the checklist; Ahmed chose this for simplicity.

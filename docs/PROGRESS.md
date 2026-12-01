@@ -230,3 +230,24 @@ npm run seed
 
 **How to see it:** log in as `student@pct.test` → Azure AI Fundamentals → the checklist shows
 🔒 on lessons 2–4 and the practice exam. Pass lesson 1's quiz and lesson 2 unlocks.
+
+## Change: finished courses are sent for review automatically
+
+**Done**
+- The "Send your proof" form (credential ID + link) is removed.
+- When a student finishes every topic, the course is **sent for review automatically**. The
+  status becomes "Awaiting review", and it appears on both the admin's and the institution's
+  Reviews page.
+- Reviewers see "All N topics completed", the average quiz score, and a **View full progress**
+  link, instead of a credential ID.
+- Rejected → the student sees the reason; redoing the last topic sends it again.
+- Server tests: 105, all passing.
+
+**How to run after pulling this change** (from `server/`, once, to refresh the demo data):
+```powershell
+npm run seed
+```
+
+**How to see it:** log in as `student@pct.test` → any certification → add it and tick every
+topic → the status becomes "Awaiting review". Then log in as `client@pct.test` → **Reviews**,
+and approve it.

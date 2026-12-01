@@ -146,9 +146,9 @@ describe('PUT /api/me/certs/:certId/topics/:topicId', () => {
     expect(mockedUserCertRepo.setProgressStatus).toHaveBeenCalledWith(3, 'planned');
   });
 
-  it('never marks a cert completed, even with every topic ticked', async () => {
+  it('never marks a cert completed by itself — every topic ticked only sends it for review', async () => {
     mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
-    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('in_progress'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('pending_review'));
     mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
     mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11, 12]);
     const response = await request(createApp())
@@ -157,7 +157,9 @@ describe('PUT /api/me/certs/:certId/topics/:topicId', () => {
       .send({ done: true });
     expect(response.status).toBe(200);
     expect(mockedUserCertRepo.setProgressStatus).not.toHaveBeenCalled();
-    expect(response.body.cert.status).toBe('in_progress');
+    expect(mockedUserCertRepo.sendForReview).toHaveBeenCalledWith(3);
+    expect(mockedUserCertRepo.approve).not.toHaveBeenCalled();
+    expect(response.body.cert.status).toBe('pending_review');
   });
 
   it('locks the checklist while proof is being reviewed', async () => {
@@ -181,49 +183,61 @@ describe('PUT /api/me/certs/:certId/topics/:topicId', () => {
   });
 });
 
-describe('POST /api/me/certs/:certId/proof', () => {
-  it('rejects a missing credential ID', async () => {
-    const response = await request(createApp())
-      .post('/api/me/certs/5/proof')
-      .set('Authorization', authHeader)
-      .send({});
-    expect(response.status).toBe(400);
-  });
-
-  it('accepts proof before any topic is ticked (student already certified)', async () => {
-    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('planned'));
-    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('pending_review'));
-    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
-    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([]);
+describe('automatic review when every topic is done', () => {
+  it('the old manual proof endpoint no longer exists', async () => {
     const response = await request(createApp())
       .post('/api/me/certs/5/proof')
       .set('Authorization', authHeader)
       .send({ credentialId: 'AWS-12345' });
-    expect(response.status).toBe(200);
-    expect(mockedUserCertRepo.submitProof).toHaveBeenCalledWith(3, 'AWS-12345', null);
+    expect(response.status).toBe(404);
   });
 
-  it('sends the cert for review when every topic is ticked', async () => {
+  it('ticking the last topic sends the certification for review', async () => {
     mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
     mockedUserCertRepo.findById.mockResolvedValue(trackerRow('pending_review'));
     mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
     mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11, 12]);
     const response = await request(createApp())
-      .post('/api/me/certs/5/proof')
+      .put('/api/me/certs/5/topics/12')
       .set('Authorization', authHeader)
-      .send({ credentialId: 'AWS-12345', credentialUrl: 'https://example.com/verify/12345' });
+      .send({ done: true });
     expect(response.status).toBe(200);
-    expect(mockedUserCertRepo.submitProof).toHaveBeenCalledWith(3, 'AWS-12345', 'https://example.com/verify/12345');
+    expect(mockedUserCertRepo.sendForReview).toHaveBeenCalledWith(3);
+    expect(mockedUserCertRepo.setProgressStatus).not.toHaveBeenCalled();
     expect(response.body.cert.status).toBe('pending_review');
   });
 
-  it('refuses a second proof once already sent', async () => {
-    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('pending_review'));
-    const response = await request(createApp())
-      .post('/api/me/certs/5/proof')
+  it('does not send for review while topics are still missing', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('planned'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('in_progress'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11]);
+    await request(createApp())
+      .put('/api/me/certs/5/topics/11')
       .set('Authorization', authHeader)
-      .send({ credentialId: 'AWS-12345' });
-    expect(response.status).toBe(409);
+      .send({ done: true });
+    expect(mockedUserCertRepo.sendForReview).not.toHaveBeenCalled();
+  });
+
+  it('passing the final quiz (with everything else done) sends it for review', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('pending_review'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11, 12]);
+    mockedQuizRepo.findQuestionsByTopic.mockResolvedValue(QUESTIONS as never);
+    mockedQuizRepo.findStatsByUserCert.mockResolvedValue(
+      new Map([
+        [11, { questionCount: 2, bestPercent: 100, passed: true }],
+        [12, { questionCount: 2, bestPercent: null, passed: false }],
+      ]),
+    );
+    const response = await request(createApp())
+      .post('/api/me/certs/5/topics/12/quiz')
+      .set('Authorization', authHeader)
+      .send({ answers: [{ questionId: 101, choice: 0 }, { questionId: 102, choice: 1 }] });
+    expect(response.status).toBe(200);
+    expect(mockedTopicRepo.setDone).toHaveBeenCalledWith(3, 12, true);
+    expect(mockedUserCertRepo.sendForReview).toHaveBeenCalledWith(3);
   });
 });
 

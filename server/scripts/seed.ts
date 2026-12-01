@@ -337,7 +337,8 @@ async function seedDemoStudents(
 
     // Give each demo student a handful of tracked certs with varied progress,
     // so the client dashboard/reports have something real to show. The first
-    // three also have one proof waiting, so the admin Reviews page is not empty.
+    // three also have one finished course waiting for review, so the Reviews
+    // pages are not empty.
     const trackedCount = 2 + (i % 4);
     for (let c = 0; c < trackedCount; c += 1) {
       const certName = certNames[(i * 3 + c) % certNames.length];
@@ -345,21 +346,22 @@ async function seedDemoStudents(
       if (!certificationId) continue;
       let status = c < trackedCount - 2 ? 'completed' : c === trackedCount - 2 ? 'in_progress' : 'planned';
       if (status === 'in_progress' && i < 3) status = 'pending_review';
-      const hasProof = status === 'completed' || status === 'pending_review';
+      // Finishing every topic is what sends a course for review, so reviewed
+      // and waiting courses have every topic ticked.
+      const finishedCourse = status === 'completed' || status === 'pending_review';
 
       const [result] = await pool.query<ResultSetHeader>(
         `INSERT INTO user_certs
            (user_id, certification_id, status, started_at, completed_at,
-            credential_id, submitted_at, reviewed_at, reviewed_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            submitted_at, reviewed_at, reviewed_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           userId,
           certificationId,
           status,
           status === 'planned' ? null : '2025-09-01',
           status === 'completed' ? '2025-10-01' : null,
-          hasProof ? `DEMO-${i + 1}-${c + 1}` : null,
-          hasProof ? (status === 'completed' ? '2025-09-28' : new Date()) : null,
+          finishedCourse ? (status === 'completed' ? '2025-09-28' : new Date()) : null,
           status === 'completed' ? '2025-10-01' : null,
           status === 'completed' ? adminId : null,
         ],
@@ -369,7 +371,7 @@ async function seedDemoStudents(
         'SELECT id FROM cert_topics WHERE certification_id = ? ORDER BY topic_order',
         [certificationId],
       );
-      const tickedCount = hasProof ? topicRows.length : status === 'in_progress' ? Math.ceil(topicRows.length / 2) : 0;
+      const tickedCount = finishedCourse ? topicRows.length : status === 'in_progress' ? Math.ceil(topicRows.length / 2) : 0;
       for (const topic of topicRows.slice(0, tickedCount)) {
         await pool.query('INSERT INTO user_cert_topics (user_cert_id, topic_id) VALUES (?, ?)', [
           result.insertId,

@@ -1,6 +1,6 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ExternalLink } from '@/components/external-link';
@@ -17,16 +17,10 @@ import {
   getMyCertDetail,
   getMyCerts,
   setTopicDone,
-  submitProof,
   type TrackerDetail,
 } from '@/mock/api';
 import type { Certification, CertTopic } from '@/mock/types';
 import { statusWithPercent, trackerPercent } from '@/utils/tracker-progress';
-
-// Simple client-side checks so the student gets a translated message before
-// anything is sent. The server checks the same rules again (zod).
-const MIN_CREDENTIAL_LENGTH = 3;
-const HTTPS_URL = /^https:\/\/\S+$/;
 
 export default function CertificationDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,9 +36,6 @@ export default function CertificationDetailScreen() {
   // null = not in the tracker yet (shows the "Add to tracker" button).
   const [detail, setDetail] = useState<TrackerDetail | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [credentialId, setCredentialId] = useState('');
-  const [credentialUrl, setCredentialUrl] = useState('');
-  const [proofError, setProofError] = useState<string | null>(null);
 
   useEffect(() => {
     getCertificationById(certificationId).then((cert) => setCertification(cert ?? null));
@@ -81,28 +72,9 @@ export default function CertificationDetailScreen() {
   async function handleToggle(topic: CertTopic) {
     setIsBusy(true);
     try {
-      // The server answers with the new status (planned / in progress).
+      // The server answers with the new status (planned / in progress, or
+      // "awaiting review" when this was the last topic).
       setDetail(await setTopicDone(certificationId, topic.id, !topic.done));
-    } finally {
-      setIsBusy(false);
-    }
-  }
-
-  async function handleSubmitProof() {
-    const trimmedId = credentialId.trim();
-    const trimmedUrl = credentialUrl.trim();
-    if (trimmedId.length < MIN_CREDENTIAL_LENGTH) {
-      setProofError(t('tracker.credentialIdInvalid'));
-      return;
-    }
-    if (trimmedUrl && !HTTPS_URL.test(trimmedUrl)) {
-      setProofError(t('tracker.credentialUrlInvalid'));
-      return;
-    }
-    setProofError(null);
-    setIsBusy(true);
-    try {
-      setDetail(await submitProof(certificationId, trimmedId, trimmedUrl || null));
     } finally {
       setIsBusy(false);
     }
@@ -132,12 +104,6 @@ export default function CertificationDetailScreen() {
           isAr={isAr}
           isBusy={isBusy}
           onToggle={handleToggle}
-          credentialId={credentialId}
-          credentialUrl={credentialUrl}
-          onChangeCredentialId={setCredentialId}
-          onChangeCredentialUrl={setCredentialUrl}
-          proofError={proofError}
-          onSubmitProof={handleSubmitProof}
         />
       ) : (
         <Pressable
@@ -158,26 +124,17 @@ interface TrackerSectionProps {
   isAr: boolean;
   isBusy: boolean;
   onToggle: (topic: CertTopic) => void;
-  credentialId: string;
-  credentialUrl: string;
-  onChangeCredentialId: (value: string) => void;
-  onChangeCredentialUrl: (value: string) => void;
-  proofError: string | null;
-  onSubmitProof: () => void;
 }
 
-function TrackerSection(props: TrackerSectionProps) {
-  const { detail, isAr, isBusy, onToggle } = props;
+function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { cert, topics } = detail;
 
   const doneCount = topics.filter((topic) => topic.done).length;
-  // Once proof is sent the checklist cannot change (the server enforces this too).
+  // Once every topic is done the course is sent for review automatically, and
+  // the checklist cannot change any more (the server enforces this too).
   const isLocked = cert.status === 'pending_review' || cert.status === 'completed';
-  // Proof can be sent at any time (a student may already hold the certificate);
-  // the checklist is a study planner, not a gate.
-  const canSendProof = !isLocked;
   // Only some certifications have in-app lessons and quizzes.
   const hasStudy = topics.some((topic) => topic.hasQuiz);
   const progressLabel = t('tracker.topicsProgress', { done: doneCount, total: topics.length });
@@ -286,57 +243,12 @@ function TrackerSection(props: TrackerSectionProps) {
         )}
       </Card>
 
-      {canSendProof ? (
-        <Card>
-          <ThemedText type="smallBold">{t('tracker.proofTitle')}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('tracker.proofHint')}
-          </ThemedText>
-          <TextInput
-            value={props.credentialId}
-            onChangeText={props.onChangeCredentialId}
-            placeholder={t('tracker.credentialId')}
-            accessibilityLabel={t('tracker.credentialId')}
-            placeholderTextColor={theme.textSecondary}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.background }]}
-          />
-          <TextInput
-            value={props.credentialUrl}
-            onChangeText={props.onChangeCredentialUrl}
-            placeholder={t('tracker.credentialUrl')}
-            accessibilityLabel={t('tracker.credentialUrl')}
-            placeholderTextColor={theme.textSecondary}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            style={[styles.input, { color: theme.text, backgroundColor: theme.background }]}
-          />
-          {props.proofError ? (
-            <ThemedText type="small" accessibilityLiveRegion="polite">
-              {props.proofError}
-            </ThemedText>
-          ) : null}
-          <Pressable
-            disabled={isBusy}
-            onPress={props.onSubmitProof}
-            style={[styles.primaryButton, { backgroundColor: theme.primary, opacity: isBusy ? 0.6 : 1 }]}>
-            <ThemedText style={{ color: theme.onPrimary }} type="smallBold">
-              {t('tracker.sendProof')}
-            </ThemedText>
-          </Pressable>
-        </Card>
-      ) : null}
-
       {cert.status === 'pending_review' ? (
         <Card>
-          <ThemedText type="smallBold">{t('tracker.pendingMessage')}</ThemedText>
-          {cert.credentialId ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('tracker.submittedCredential', { id: cert.credentialId })}
-            </ThemedText>
-          ) : null}
+          <ThemedText type="smallBold">{t('tracker.pendingTitle')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('tracker.pendingMessage')}
+          </ThemedText>
         </Card>
       ) : null}
 
@@ -347,11 +259,6 @@ function TrackerSection(props: TrackerSectionProps) {
               date: cert.completedAt ? new Date(cert.completedAt).toLocaleDateString(i18n.language) : '—',
             })}
           </ThemedText>
-          {cert.credentialId ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('tracker.submittedCredential', { id: cert.credentialId })}
-            </ThemedText>
-          ) : null}
         </Card>
       ) : null}
     </>
@@ -370,5 +277,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topicTitle: { flex: 1 },
-  input: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
 });

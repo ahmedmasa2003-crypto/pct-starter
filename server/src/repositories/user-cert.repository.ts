@@ -28,7 +28,10 @@ export interface PendingReviewRecord extends RowDataPacket {
   id: number;
   user_id: number;
   certification_id: number;
-  credential_id: string;
+  topics_done: number;
+  topics_total: number;
+  // Only on old rows from before reviews became automatic.
+  credential_id: string | null;
   credential_url: string | null;
   submitted_at: string;
   student_name: string;
@@ -89,21 +92,28 @@ export async function setProgressStatus(id: number, status: 'planned' | 'in_prog
   );
 }
 
-export async function submitProof(id: number, credentialId: string, credentialUrl: string | null): Promise<void> {
+// Called automatically when the student finishes every topic: the course
+// goes to the reviewers (admin + the student's institution). Any earlier
+// review (e.g. a rejection) is cleared, since this is a fresh submission.
+export async function sendForReview(id: number): Promise<void> {
+  const today = new Date().toISOString().slice(0, 10);
   await pool.query(
     `UPDATE user_certs SET
-       status = 'pending_review', credential_id = ?, credential_url = ?,
-       submitted_at = NOW(), reviewed_at = NULL, reviewed_by = NULL, review_note = NULL
+       status = 'pending_review', started_at = COALESCE(started_at, ?), submitted_at = NOW(),
+       credential_id = NULL, credential_url = NULL,
+       reviewed_at = NULL, reviewed_by = NULL, review_note = NULL
      WHERE id = ?`,
-    [credentialId, credentialUrl, id],
+    [today, id],
   );
 }
 
-// institutionId = null: every pending proof (admin); otherwise only that
+// institutionId = null: every pending review (admin); otherwise only that
 // institution's students (client).
 export async function findPendingReviews(institutionId: number | null = null): Promise<PendingReviewRecord[]> {
   const [rows] = await pool.query<PendingReviewRecord[]>(
     `SELECT uc.id, uc.user_id, uc.certification_id, uc.credential_id, uc.credential_url, uc.submitted_at,
+       (SELECT COUNT(*) FROM user_cert_topics uct WHERE uct.user_cert_id = uc.id) AS topics_done,
+       (SELECT COUNT(*) FROM cert_topics ct WHERE ct.certification_id = uc.certification_id) AS topics_total,
        u.full_name AS student_name, u.email AS student_email,
        c.name AS certification_name, c.provider
      FROM user_certs uc

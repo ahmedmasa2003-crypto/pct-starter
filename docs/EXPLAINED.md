@@ -92,24 +92,24 @@ Now the app decides the status, in three steps:
    as they finish them.
 2. **The status follows the checklist by itself.** Nothing ticked = *Planned*. Anything ticked =
    *In progress*. The student never picks a status.
-3. **Proof, checked by a person.** Ticking boxes proves nothing, so the checklist alone never
-   makes a certification Completed. The student types the **credential ID** printed on their real
-   certificate (they can do this at any time, even before ticking anything, because they may
-   already hold it) (every
-   major provider gives one, so employers can verify it). The status becomes *Awaiting review*,
-   and the checklist locks. An admin opens the new **Reviews** page, checks the ID on the
-   provider's website, and clicks **Approve** (the status becomes *Completed*, with the date) or
-   **Reject** with a reason (the status goes back to *In progress*, and the student sees why).
+3. **Sent for review automatically, checked by a person.** When the student finishes the last
+   topic, the app sends the course for review by itself; the student doesn't press anything. The
+   status becomes *Awaiting review* and the checklist locks. The student's institution and the
+   admin see it on their **Reviews** page, with the student's progress (topics done, quiz scores).
+   They click **Approve** (the status becomes *Completed*, with the date) or **Reject** with a
+   reason (the status goes back to *In progress*, and the student sees why; redoing the last step
+   sends it again).
 
-If the committee asks *"why not mark it completed automatically when all topics are ticked?"*:
-because then a student could still tick every box without passing anything. Studying is
-self-reported. Passing the exam is the one thing that can be checked, so that is the step a
-person checks.
+If the committee asks *"why not mark it completed automatically when all topics are done?"*:
+because a person should confirm it. The app does everything it can automatically (status,
+progress, sending for review), and a teacher or admin gives the final approval, the same way a
+course isn't "passed" until someone signs it off.
 
 If they ask *"where is this enforced?"*: on the **server**, not just in the app. Even if someone
-skipped the app and sent requests directly, the server refuses to send proof before every topic
-is ticked, refuses changes to the checklist while proof is being reviewed, and only lets an
-admin account approve. Automated tests check each of these rules.
+skipped the app and sent requests directly, the server only sends a course for review when every
+topic is really done, refuses changes to the checklist while it is being reviewed, and only lets
+a reviewer (the admin or the student's own institution) approve. Automated tests check each of
+these rules.
 
 In the database this added two tables. `cert_topics` holds the checklist for each
 certification, and `user_cert_topics` records which topics each student ticked. It also added
@@ -156,13 +156,10 @@ show buttons on the web version.
 
 ## Less hassle, plus a percentage
 
-We asked ourselves whether the checklist + proof flow was too much work. One part was: a student
-who already had a certificate still had to tick every topic before they were allowed to send
-proof. Ticking boxes doesn't prove anything, so that step only got in the way.
-
-Now the checklist is a **study planner**, not a gate. You can tick topics to track your
-studying, and the status still updates by itself. You can also send your proof whenever you
-have it. The admin's check is still what makes something *Completed*.
+We asked ourselves whether the flow was too much work for students. The answer led to the
+current design: students don't fill in any form at all. They study (tick topics or pass
+quizzes), and the moment they finish, the course is sent for review automatically (see "Sent for
+review automatically" below).
 
 The status now also shows **how far along you are**, for example "In progress · 50%" when 3 of 6
 topics are ticked. A *Completed* certification always shows 100%, because the certificate has
@@ -193,8 +190,8 @@ questions about those topics, the same way any study-book author does. We never 
 questions, because people who take the exam promise not to share them. For deeper study we
 *link* to Microsoft's free official course instead of copying it. Every quiz screen says the
 questions are written by PCT and are not official exam questions. Our app helps students
-*prepare*. Only Microsoft can give the real certificate, which is why the last step is still
-the credential ID from the real certificate, checked by an admin or by the student's institution.
+*prepare*. Only Microsoft can give the real certificate. Our app tracks and approves *finishing
+the course*, checked by the student's institution or an admin.
 
 **If they ask "can't a student cheat by reading the answers?":** no. The app only receives the
 questions. The answers stay on the server, which marks the quiz and only then shows the
@@ -203,12 +200,11 @@ explanations.
 ## Who checks the certificates, and who can see progress
 
 **Three roles, three views:**
-- The **student** studies, ticks topics or passes quizzes, and sends the credential ID from the
-  real certificate.
+- The **student** studies, by ticking topics or passing quizzes. When they finish, the course is
+  sent for review automatically.
 - The **institution** (our "client", for example the university) sees each of its students'
-  progress: every certification, how far along they are, their quiz scores and their credential
-  ID. It can also **approve or reject** its own students' certificates on its new **Reviews**
-  page.
+  progress: every certification, how far along they are and their quiz scores. It can also
+  **approve or reject** its own students' finished courses on its **Reviews** page.
 - The **admin** (the platform owner) can see any student's progress and review any certificate,
   including students who don't belong to an institution.
 
@@ -222,8 +218,8 @@ server answers "not found", so it can't even tell that student exists. Automated
 this. Every approval also records *who* approved it.
 
 **Why there is no "pass the official exam" checkbox anymore:** ticking a box doesn't prove you
-passed anything. Passing the real exam is proven by the credential ID on the certificate, which
-a person checks. So that box was removed, and the proof step does its job.
+passed anything, and the course is already checked by a person at the end (the review). So that
+box was removed.
 
 ## Quizzes have to be passed in order
 
@@ -236,3 +232,20 @@ locked.
 
 The lock is checked by the server, not just hidden in the app, so a student can't get around it
 by using a modified app or by sending requests directly.
+
+## Sent for review automatically (no forms for the student)
+
+Students used to finish by typing a "credential ID" into a form. That form is gone. Now:
+
+1. The student studies: ticks topics, or passes the quizzes and the practice exam.
+2. **The moment the last topic is done, the app sends the course for review by itself.** The
+   student sees "Course finished — sent for review".
+3. The student's **institution** and the **admin** both see it on their Reviews page, with a
+   summary: "All 5 topics completed", the average quiz score, and a link to the student's full
+   progress.
+4. They **approve** it (it becomes *Completed*, with the date) or **reject** it with a reason. If
+   it is rejected, the student sees the reason, redoes the last step, and it is sent again
+   automatically.
+
+This is simpler for students (nothing to fill in) and fits our supervisor's point: the app
+decides the status, the student never claims it.
