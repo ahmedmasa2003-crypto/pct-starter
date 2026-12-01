@@ -15,11 +15,12 @@ export interface TopicRecord extends RowDataPacket {
   time_limit_minutes: number | null;
 }
 
-// Every certification ends with these two steps. They are added to
-// certifications an admin creates, so a student can always finish one.
+// Every certification ends with this step. It is also added to
+// certifications an admin creates, so their checklist is never empty.
+// (Passing the official exam is not a checklist step: it is proven by the
+// credential ID + review, see migration 019.)
 export const DEFAULT_FINAL_TOPICS = [
   { titleEn: 'Take a full practice exam', titleAr: 'أدِّ اختبارًا تجريبيًا كاملًا' },
-  { titleEn: 'Book and pass the official exam', titleAr: 'احجز الاختبار الرسمي واجتزه' },
 ] as const;
 
 export async function findByCertification(certificationId: number): Promise<TopicRecord[]> {

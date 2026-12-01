@@ -3,7 +3,6 @@ import { Router } from 'express';
 import {
   activateUser,
   addRoadmapStep,
-  approveReview,
   createBlueprint,
   createCertification,
   createUser,
@@ -12,9 +11,7 @@ import {
   deleteUser,
   getStats,
   listBlueprints,
-  listPendingReviews,
   listUsers,
-  rejectReview,
   removeRoadmapStep,
   reorderRoadmapStep,
   resetUserPassword,
@@ -24,6 +21,8 @@ import {
   updateCertification,
   updateUser,
 } from '../controllers/admin.controller';
+import { getStudentProgress } from '../controllers/progress.controller';
+import { approveReview, listPendingReviews, rejectReview } from '../controllers/review.controller';
 import { getRoadmaps } from '../controllers/roadmap.controller';
 import { authenticate, requireRole } from '../middleware/auth';
 
@@ -43,6 +42,7 @@ adminRouter.patch('/roadmaps/steps/:stepId', reorderRoadmapStep);
 adminRouter.delete('/roadmaps/steps/:stepId', removeRoadmapStep);
 
 adminRouter.get('/users', listUsers);
+adminRouter.get('/users/:id/progress', getStudentProgress);
 adminRouter.post('/users', createUser);
 adminRouter.patch('/users/:id', updateUser);
 adminRouter.post('/users/:id/suspend', suspendUser);

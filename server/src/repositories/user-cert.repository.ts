@@ -99,7 +99,9 @@ export async function submitProof(id: number, credentialId: string, credentialUr
   );
 }
 
-export async function findPendingReviews(): Promise<PendingReviewRecord[]> {
+// institutionId = null: every pending proof (admin); otherwise only that
+// institution's students (client).
+export async function findPendingReviews(institutionId: number | null = null): Promise<PendingReviewRecord[]> {
   const [rows] = await pool.query<PendingReviewRecord[]>(
     `SELECT uc.id, uc.user_id, uc.certification_id, uc.credential_id, uc.credential_url, uc.submitted_at,
        u.full_name AS student_name, u.email AS student_email,
@@ -107,8 +109,9 @@ export async function findPendingReviews(): Promise<PendingReviewRecord[]> {
      FROM user_certs uc
      JOIN users u ON u.id = uc.user_id
      JOIN certifications c ON c.id = uc.certification_id
-     WHERE uc.status = 'pending_review'
+     WHERE uc.status = 'pending_review' AND (? IS NULL OR u.institution_id = ?)
      ORDER BY uc.submitted_at`,
+    [institutionId, institutionId],
   );
   return rows;
 }

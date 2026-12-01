@@ -30,7 +30,7 @@ export interface StudyTopic {
 export const STUDY_CERT_NAME = 'Microsoft Certified: Azure AI Fundamentals';
 
 // The topic titles in topics-data.ts must stay in the same order:
-// 1-4 = lessons with quizzes, 5 = practice exam, 6 = official exam (manual).
+// 1-4 = lessons with quizzes, 5 = practice exam.
 export const AZURE_AI_FUNDAMENTALS_TOPICS: readonly Bilingual[] = [
   ['AI concepts, workloads and responsible AI', 'مفاهيم الذكاء الاصطناعي وأحماله والذكاء الاصطناعي المسؤول'],
   ['Generative AI models, prompts and agents', 'نماذج الذكاء الاصطناعي التوليدي والأوامر والوكلاء'],

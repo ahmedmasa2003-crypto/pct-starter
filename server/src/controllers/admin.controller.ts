@@ -6,8 +6,7 @@ import * as roadmapRepository from '../repositories/roadmap.repository';
 import * as topicRepository from '../repositories/topic.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import * as userRepository from '../repositories/user.repository';
-import type { AuthenticatedRequest } from '../middleware/auth';
-import { adminCreateUserSchema, adminUpdateUserSchema, reviewRejectSchema } from '../schemas/admin.schema';
+import { adminCreateUserSchema, adminUpdateUserSchema } from '../schemas/admin.schema';
 import { blueprintInputSchema, blueprintUpdateSchema } from '../schemas/blueprint.schema';
 import { certificationInputSchema, certificationUpdateSchema } from '../schemas/certification.schema';
 import { roadmapStepInputSchema, stepDirectionSchema } from '../schemas/roadmap.schema';
@@ -258,44 +257,4 @@ export async function togglePublishBlueprint(req: Request, res: Response): Promi
 export async function deleteBlueprint(req: Request, res: Response): Promise<void> {
   await blueprintRepository.remove(Number(req.params.id));
   res.status(204).send();
-}
-
-// --- Certification proof reviews ---
-// A student sends their credential ID once every study topic is ticked; an
-// admin checks it on the provider's site and approves or rejects it here.
-
-export async function listPendingReviews(_req: Request, res: Response): Promise<void> {
-  const reviews = await userCertRepository.findPendingReviews();
-  res.status(200).json({ reviews });
-}
-
-async function findPendingOr404(req: Request, res: Response) {
-  const row = await userCertRepository.findById(Number(req.params.id));
-  if (!row || row.status !== 'pending_review') {
-    res.status(404).json({ error: 'No pending review with this id' });
-    return null;
-  }
-  return row;
-}
-
-export async function approveReview(req: AuthenticatedRequest, res: Response): Promise<void> {
-  const row = await findPendingOr404(req, res);
-  if (!row || !req.user) return;
-  await userCertRepository.approve(row.id, req.user.id);
-  res.status(200).json({ cert: await userCertRepository.findById(row.id) });
-}
-
-export async function rejectReview(req: AuthenticatedRequest, res: Response): Promise<void> {
-  const parsed = reviewRejectSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Invalid input', details: parsed.error.flatten().fieldErrors });
-    return;
-  }
-  const row = await findPendingOr404(req, res);
-  if (!row || !req.user) return;
-  // Back to whatever the checklist says: planned if nothing is ticked
-  // (proof may be sent before studying), otherwise in progress.
-  const statusAfterReject = Number(row.topics_done) > 0 ? 'in_progress' : 'planned';
-  await userCertRepository.reject(row.id, req.user.id, parsed.data.reason, statusAfterReject);
-  res.status(200).json({ cert: await userCertRepository.findById(row.id) });
 }

@@ -4,6 +4,7 @@ import { createApp } from '../app';
 import * as blueprintRepository from '../repositories/blueprint.repository';
 import * as certificationRepository from '../repositories/certification.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
+import * as quizRepository from '../repositories/quiz.repository';
 import * as topicRepository from '../repositories/topic.repository';
 import * as userCertRepository from '../repositories/user-cert.repository';
 import * as userRepository from '../repositories/user.repository';
@@ -12,6 +13,7 @@ import { signToken } from '../utils/jwt';
 jest.mock('../repositories/blueprint.repository');
 jest.mock('../repositories/certification.repository');
 jest.mock('../repositories/roadmap.repository');
+jest.mock('../repositories/quiz.repository');
 jest.mock('../repositories/topic.repository');
 jest.mock('../repositories/user-cert.repository');
 jest.mock('../repositories/user.repository');
@@ -20,6 +22,7 @@ const mockedBlueprintRepo = jest.mocked(blueprintRepository);
 const mockedCertRepo = jest.mocked(certificationRepository);
 const mockedRoadmapRepo = jest.mocked(roadmapRepository);
 const mockedTopicRepo = jest.mocked(topicRepository);
+const mockedQuizRepo = jest.mocked(quizRepository);
 const mockedUserCertRepo = jest.mocked(userCertRepository);
 const mockedUserRepo = jest.mocked(userRepository);
 
@@ -261,5 +264,37 @@ describe('certification proof reviews', () => {
       .send({ reason: 'Credential ID not found' });
     expect(response.status).toBe(200);
     expect(mockedUserCertRepo.reject).toHaveBeenCalledWith(4, 1, 'Credential ID not found', 'planned');
+  });
+});
+
+describe('GET /api/admin/users/:id/progress', () => {
+  it('lets an admin see any student\'s progress', async () => {
+    mockedUserRepo.findById.mockResolvedValue({ id: 9, full_name: 'Any Student', email: 'a@x.test', institution_id: 99, status: 'active' } as never);
+    mockedUserCertRepo.findByUser.mockResolvedValue([{ id: 3, user_id: 9, certification_id: 5, status: 'planned' }] as never);
+    mockedCertRepo.findById.mockResolvedValue({ id: 5, name: 'Cert', provider: 'P' } as never);
+    mockedTopicRepo.findByCertification.mockResolvedValue([]);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([]);
+    mockedQuizRepo.findStatsByUserCert.mockResolvedValue(new Map());
+    const response = await request(createApp())
+      .get('/api/admin/users/9/progress')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(200);
+    expect(response.body.student.full_name).toBe('Any Student');
+    expect(response.body.certs).toHaveLength(1);
+  });
+
+  it('returns 404 for an unknown user', async () => {
+    mockedUserRepo.findById.mockResolvedValue(null);
+    const response = await request(createApp())
+      .get('/api/admin/users/999/progress')
+      .set('Authorization', adminAuthHeader);
+    expect(response.status).toBe(404);
+  });
+
+  it('blocks a student', async () => {
+    const response = await request(createApp())
+      .get('/api/admin/users/9/progress')
+      .set('Authorization', studentAuthHeader);
+    expect(response.status).toBe(403);
   });
 });
