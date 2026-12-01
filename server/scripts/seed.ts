@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../src/config/db';
 import { DEFAULT_FINAL_TOPICS } from '../src/repositories/topic.repository';
 import { hashPassword } from '../src/utils/password';
+import { generateVerificationCode } from '../src/utils/verification-code';
 import { AZURE_AI_FUNDAMENTALS_STUDY, STUDY_CERT_NAME } from './study-content/azure-ai-fundamentals';
 import { CERT_TOPICS } from './topics-data';
 
@@ -353,8 +354,8 @@ async function seedDemoStudents(
       const [result] = await pool.query<ResultSetHeader>(
         `INSERT INTO user_certs
            (user_id, certification_id, status, started_at, completed_at,
-            submitted_at, reviewed_at, reviewed_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            submitted_at, reviewed_at, reviewed_by, verification_code)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           userId,
           certificationId,
@@ -364,6 +365,8 @@ async function seedDemoStudents(
           finishedCourse ? (status === 'completed' ? '2025-09-28' : new Date()) : null,
           status === 'completed' ? '2025-10-01' : null,
           status === 'completed' ? adminId : null,
+          // Completed = approved = has a certificate with a verification code.
+          status === 'completed' ? generateVerificationCode() : null,
         ],
       );
 

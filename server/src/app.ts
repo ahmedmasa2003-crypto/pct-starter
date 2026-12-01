@@ -11,6 +11,7 @@ import { clientRouter } from './routes/client';
 import { healthRouter } from './routes/health';
 import { meRouter } from './routes/me';
 import { roadmapRouter } from './routes/roadmap';
+import { verifyRouter } from './routes/verify';
 
 // A browser on the phone itself (Expo web opened from the phone's own
 // browser, or any other LAN device) sends an Origin header with the
@@ -68,6 +69,8 @@ export function createApp() {
   app.use('/api/blueprints', blueprintRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/client', clientRouter);
+  // Public certificate verification (no login needed).
+  app.use('/api/verify', verifyRouter);
 
   return app;
 }

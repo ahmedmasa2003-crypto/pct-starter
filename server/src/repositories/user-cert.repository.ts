@@ -1,6 +1,16 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 
 import { pool } from '../config/db';
+import { generateVerificationCode } from '../utils/verification-code';
+
+// Today's date (YYYY-MM-DD) in the server's own time zone. (toISOString() is
+// UTC, which is 3 hours behind Saudi Arabia, so just after midnight it gave
+// yesterday's date — e.g. on a certificate.)
+function localDateString(date = new Date()): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 // planned / in_progress are worked out from ticked topics; pending_review and
 // completed come from the proof + admin review flow (docs/DECISIONS.md).
@@ -20,6 +30,8 @@ export interface UserCertRecord extends RowDataPacket {
   reviewed_at: string | null;
   reviewed_by: number | null;
   review_note: string | null;
+  // Set when the course is approved; printed on the PCT certificate.
+  verification_code: string | null;
   topics_done: number;
   topics_total: number;
 }
@@ -82,7 +94,7 @@ export async function create(userId: number, certificationId: number): Promise<U
 
 // Only for the automatic planned <-> in_progress switch driven by topics.
 export async function setProgressStatus(id: number, status: 'planned' | 'in_progress'): Promise<void> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateString();
   await pool.query(
     `UPDATE user_certs SET
        status = ?,
@@ -96,7 +108,7 @@ export async function setProgressStatus(id: number, status: 'planned' | 'in_prog
 // goes to the reviewers (admin + the student's institution). Any earlier
 // review (e.g. a rejection) is cleared, since this is a fresh submission.
 export async function sendForReview(id: number): Promise<void> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateString();
   await pool.query(
     `UPDATE user_certs SET
        status = 'pending_review', started_at = COALESCE(started_at, ?), submitted_at = NOW(),
@@ -126,14 +138,81 @@ export async function findPendingReviews(institutionId: number | null = null): P
   return rows;
 }
 
+// Retries with a new code in the (very unlikely) case a code already exists —
+// the UNIQUE key on verification_code makes MySQL reject the duplicate.
+async function withFreshCode(run: (code: string) => Promise<void>): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await run(generateVerificationCode());
+      return;
+    } catch (error) {
+      const duplicate = (error as { code?: string }).code === 'ER_DUP_ENTRY';
+      if (!duplicate || attempt >= 5) throw error;
+    }
+  }
+}
+
+// Approving issues the certificate: completed + a new verification code.
 export async function approve(id: number, reviewerId: number): Promise<void> {
-  const today = new Date().toISOString().slice(0, 10);
-  await pool.query(
-    `UPDATE user_certs SET
-       status = 'completed', completed_at = ?, reviewed_at = NOW(), reviewed_by = ?, review_note = NULL
-     WHERE id = ?`,
-    [today, reviewerId, id],
+  const today = localDateString();
+  await withFreshCode((code) =>
+    pool
+      .query(
+        `UPDATE user_certs SET
+           status = 'completed', completed_at = ?, reviewed_at = NOW(), reviewed_by = ?, review_note = NULL,
+           verification_code = ?
+         WHERE id = ?`,
+        [today, reviewerId, code, id],
+      )
+      .then(() => undefined),
   );
+}
+
+// Safety net for completed rows that somehow have no code yet.
+export async function ensureVerificationCode(id: number): Promise<void> {
+  await withFreshCode((code) =>
+    pool
+      .query(
+        "UPDATE user_certs SET verification_code = ? WHERE id = ? AND status = 'completed' AND verification_code IS NULL",
+        [code, id],
+      )
+      .then(() => undefined),
+  );
+}
+
+export interface CertificateRecord extends RowDataPacket {
+  id: number;
+  user_id: number;
+  certification_id: number;
+  status: TrackerStatus;
+  completed_at: string | null;
+  verification_code: string | null;
+  student_name: string;
+  certification_name: string;
+  provider: string;
+}
+
+const SELECT_CERTIFICATE = `
+  SELECT uc.id, uc.user_id, uc.certification_id, uc.status, uc.completed_at, uc.verification_code,
+    u.full_name AS student_name, c.name AS certification_name, c.provider
+  FROM user_certs uc
+  JOIN users u ON u.id = uc.user_id
+  JOIN certifications c ON c.id = uc.certification_id`;
+
+export async function findCertificate(userId: number, certificationId: number): Promise<CertificateRecord | null> {
+  const [rows] = await pool.query<CertificateRecord[]>(
+    `${SELECT_CERTIFICATE} WHERE uc.user_id = ? AND uc.certification_id = ? LIMIT 1`,
+    [userId, certificationId],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findCertificateByCode(code: string): Promise<CertificateRecord | null> {
+  const [rows] = await pool.query<CertificateRecord[]>(
+    `${SELECT_CERTIFICATE} WHERE uc.verification_code = ? AND uc.status = 'completed' LIMIT 1`,
+    [code],
+  );
+  return rows[0] ?? null;
 }
 
 // Rejected proof goes back to planned/in_progress (decided by the caller from
