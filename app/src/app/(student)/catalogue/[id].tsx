@@ -259,6 +259,15 @@ function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps)
               date: cert.completedAt ? new Date(cert.completedAt).toLocaleDateString(i18n.language) : '—',
             })}
           </ThemedText>
+          <Link
+            href={{ pathname: '/(student)/certificate/[certId]', params: { certId: cert.certificationId } }}
+            asChild>
+            <Pressable accessibilityRole="link" style={styles.certificateLink}>
+              <ThemedText type="linkPrimary">
+                🎓 {t('certificate.viewCertificate')} {isAr ? '‹' : '›'}
+              </ThemedText>
+            </Pressable>
+          </Link>
         </Card>
       ) : null}
     </>
@@ -277,4 +286,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topicTitle: { flex: 1 },
+  certificateLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

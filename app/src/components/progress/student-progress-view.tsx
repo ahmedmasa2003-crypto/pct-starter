@@ -52,9 +52,9 @@ export function StudentProgressView({ progress }: { progress: StudentProgress })
                 {t('progress.completedOn', { date: new Date(cert.completedAt).toLocaleDateString(i18n.language) })}
               </ThemedText>
             ) : null}
-            {cert.credentialId ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {t('tracker.submittedCredential', { id: cert.credentialId })}
+            {cert.verificationCode ? (
+              <ThemedText type="small" themeColor="textSecondary" selectable>
+                🎓 {t('certificate.codeOnCertificate', { code: cert.verificationCode })}
               </ThemedText>
             ) : null}
 

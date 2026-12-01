@@ -4,6 +4,7 @@
 import type {
   Blueprint,
   BlueprintCert,
+  Certificate,
   Certification,
   CertTopic,
   Domain,
@@ -48,6 +49,17 @@ export function mapUserCert(raw: any): UserCert {
     credentialUrl: raw.credential_url ?? null,
     submittedAt: raw.submitted_at ?? null,
     reviewNote: raw.review_note ?? null,
+    verificationCode: raw.verification_code ?? null,
+  };
+}
+
+export function mapCertificate(raw: any): Certificate {
+  return {
+    studentName: raw.student_name,
+    certificationName: raw.certification_name,
+    provider: raw.provider,
+    completedAt: raw.completed_at ?? null,
+    verificationCode: raw.verification_code,
   };
 }
 

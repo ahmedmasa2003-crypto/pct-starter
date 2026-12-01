@@ -69,6 +69,17 @@ export interface UserCert {
   submittedAt: string | null;
   // Set when an admin rejected the proof — tells the student what to fix.
   reviewNote: string | null;
+  // Set when the course is approved; printed on the PCT certificate.
+  verificationCode: string | null;
+}
+
+// A PCT certificate of completion (public data only — what is printed on it).
+export interface Certificate {
+  studentName: string;
+  certificationName: string;
+  provider: string;
+  completedAt: string | null;
+  verificationCode: string;
 }
 
 export interface CertTopic {

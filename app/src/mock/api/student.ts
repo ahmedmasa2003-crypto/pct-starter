@@ -1,7 +1,8 @@
-import { apiRequest } from '@/api/client';
+import { API_BASE_URL, ApiError, apiRequest } from '@/api/client';
 import {
   mapBlueprint,
   mapBlueprintCert,
+  mapCertificate,
   mapCertification,
   mapDomain,
   mapRoadmap,
@@ -13,6 +14,7 @@ import {
 import type {
   Blueprint,
   BlueprintCert,
+  Certificate,
   Certification,
   CertTopic,
   Difficulty,
@@ -231,4 +233,34 @@ export async function getBlueprintDetail(
   } catch {
     return undefined;
   }
+}
+
+// --- PCT certificates of completion ---
+
+// The signed-in student's certificate (only after the course is approved).
+export async function getMyCertificate(certificationId: number): Promise<Certificate> {
+  const { certificate } = await apiRequest<{ certificate: any }>(`/me/certs/${certificationId}/certificate`);
+  return mapCertificate(certificate);
+}
+
+// Public check of a verification code — anyone can use it, no login needed.
+// Returns null when the code is not valid (no red error banner: the verify
+// screen shows its own "not valid" message).
+export async function verifyCertificate(code: string): Promise<Certificate | null> {
+  try {
+    const { certificate } = await apiRequest<{ certificate: any }>(
+      `/verify/${encodeURIComponent(code.trim())}`,
+      { auth: false, silent: true },
+    );
+    return mapCertificate(certificate);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+// The certificate image (SVG) — opens in the browser, where it can be saved
+// or printed. Public by code, like a shareable badge link.
+export function certificateImageUrl(code: string): string {
+  return `${API_BASE_URL}/verify/${encodeURIComponent(code)}/certificate.svg`;
 }

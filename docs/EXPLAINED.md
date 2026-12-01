@@ -262,3 +262,30 @@ from real data in the database:
 We removed a "completions over time" chart and a "Reports" page with CSV/PDF export buttons. The
 chart was only a made-up trend (we don't store a monthly history), and the export buttons didn't
 produce real files. We'd rather show less than show something that isn't real.
+
+## Certificates and how anyone can verify them
+
+When the institution or the admin approves a finished course, the student receives a
+**PCT Certificate of Completion**. It shows the student's name, the course, the date, and a
+**verification code** such as `PCT-3TYWW-SWKWF`. The student can view it in the app and open it as
+an image file to save, print or attach to a CV.
+
+**How verification works:** anyone (for example an employer) can open the **"Verify a
+certificate"** page, with no account needed, and type the code. If it's real, the app shows
+"This certificate is valid" with the name, course and date it was issued for. If someone edits a
+certificate image or makes one up, the code won't match, and the page says "No certificate found
+with this code". The proof lives in our database, not in the picture.
+
+**Questions the committee might ask:**
+- *"Can someone guess a code?"* Practically no. Codes are created with a secure random generator
+  (about 560 trillion possibilities), and the verify page only allows a limited number of tries
+  per minute.
+- *"Doesn't this pretend to be a Microsoft (or AWS) certificate?"* No, on purpose. It is PCT's own
+  design with our own logo, it says "Certificate of Completion … PCT study track", and it states
+  clearly: "This is not an official Microsoft certification; official certifications are
+  awarded only by Microsoft after passing its exam." Copying a provider's certificate would be
+  impersonation.
+- *"What does the verify page reveal?"* Only what is already printed on the certificate (name,
+  course, provider, date). Never the student's email or anything else.
+- *"Could a student put code into their name to break the certificate?"* No. Every value is
+  cleaned (escaped) before it goes into the image, and an automated test checks this.

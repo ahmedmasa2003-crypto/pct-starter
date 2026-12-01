@@ -29,7 +29,8 @@ function resolveApiBaseUrl(): string {
   return `http://localhost:${API_PORT}/api`;
 }
 
-const API_BASE_URL = resolveApiBaseUrl();
+// Exported for links the app opens outside fetch (e.g. the certificate image).
+export const API_BASE_URL = resolveApiBaseUrl();
 
 let authToken: string | null = null;
 
@@ -70,10 +71,13 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   auth?: boolean;
+  // true: don't show the global error banner (the screen shows its own
+  // message instead, e.g. "this certificate code is not valid").
+  silent?: boolean;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, auth = true } = options;
+  const { method = 'GET', body, auth = true, silent = false } = options;
 
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -109,14 +113,14 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
         unauthorizedHandler?.();
         notifyError('Your session has expired. Please log in again.');
       } else {
-        notifyError(error.message);
+        if (!silent) notifyError(error.message);
       }
       throw error;
     }
     // Re-thrown so callers that do want to react (e.g. a form showing a
     // field error) still can — the global unhandledrejection listener below
     // is what stops this from ever reaching the user as a raw overlay.
-    notifyError('Something went wrong. Please try again.');
+    if (!silent) notifyError('Something went wrong. Please try again.');
     throw new ApiError(0, 'Network request failed');
   }
 }

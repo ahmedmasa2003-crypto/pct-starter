@@ -44,7 +44,11 @@ their account to a client institution.
   status follows it: no topics ticked → planned, some ticked → in progress, every topic done →
   sent for review automatically (pending review), to the admin and the student's institution. A
   reviewer approves it → completed (with completed date), or rejects it with a reason → back to
-  planned / in progress (depending on ticked topics); finishing the last topic again re-sends it. The status is shown with a percentage
+  planned / in progress (depending on ticked topics); finishing the last topic again re-sends it.
+- Certificate of completion: an approved course gives the student a PCT certificate (PCT's own
+  design, never the provider's, clearly "not an official <provider> certification") with a unique
+  verification code. Viewable in the app and as an image (SVG) to save or print. Anyone can check
+  a code on the public "Verify a certificate" page (no login). The status is shown with a percentage
   (ticked topics ÷ all topics; completed = 100%).
 - In-app study (demo for one certification, Azure AI Fundamentals / exam AI-901): each topic has
   an original lesson summary (EN + AR), a link to the provider's free official training and a quiz
@@ -108,7 +112,8 @@ certifications (id, name, provider, domain_id FK, difficulty ENUM('beginner','in
 user_certs     (id, user_id FK, certification_id FK,
                 status ENUM('planned','in_progress','pending_review','completed'),
                 started_at, completed_at, notes, credential_id, credential_url, submitted_at,
-                reviewed_at, reviewed_by FK NULL, review_note, UNIQUE(user_id, certification_id))
+                reviewed_at, reviewed_by FK NULL, review_note, verification_code UNIQUE NULL,
+                UNIQUE(user_id, certification_id))
 cert_topics    (id, certification_id FK, topic_order, title_en, title_ar,
                 UNIQUE(certification_id, topic_order))
 user_cert_topics (user_cert_id FK, topic_id FK, completed_at, PRIMARY KEY(user_cert_id, topic_id))
@@ -148,6 +153,8 @@ Use migration files (numbered SQL files) and a seed script.
 - `GET /client/reviews`, `POST /client/reviews/:id/approve`, `POST /client/reviews/:id/reject`
   (only the institution's own students)
 - `GET /admin/users/:id/progress`, `GET /client/students/:id/progress` — one student's full progress
+- `GET /me/certs/:certId/certificate` — the student's own certificate (after approval)
+- `GET /verify/:code`, `GET /verify/:code/certificate.svg` — public, rate-limited verification + image
 - `GET/POST /me/certs/:certId/topics/:topicId/quiz` — load a quiz (no answers) / submit answers
   (graded on the server)
 - `GET /roadmaps?domain`, `GET /roadmaps/:id`, `POST/DELETE /me/roadmaps/:id`

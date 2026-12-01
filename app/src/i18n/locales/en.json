@@ -201,5 +201,36 @@
     "completedOn": "Completed on {{date}}",
     "bestQuiz": "best quiz {{percent}}%",
     "topicsTitle": "Checklist"
+  },
+  "certificate": {
+    "screenTitle": "Your certificate",
+    "viewCertificate": "View your certificate",
+    "brand": "PCT — CERTIFICATION TRACKER",
+    "title": "CERTIFICATE OF COMPLETION",
+    "certifiesThat": "This certifies that",
+    "hasCompleted": "has completed the PCT study track for",
+    "providerLine": "Provider: {{provider}}",
+    "completedOn": "Completed on {{date}}",
+    "codeLabel": "Verification code",
+    "disclaimer": "Issued by PCT for completing study on the platform. This is not an official {{provider}} certification; official certifications are awarded only by {{provider}} after passing its exam.",
+    "a11yLabel": "PCT certificate of completion for {{name}}, {{course}}",
+    "imageTitle": "Certificate image",
+    "imageHint": "Open the certificate as an image file in your browser. From there you can save it, print it, or attach it to your CV.",
+    "openImage": "Open certificate image",
+    "shareTitle": "Let others verify it",
+    "shareHint": "Anyone can check this certificate on the \"Verify a certificate\" page with the code above. No account is needed.",
+    "tryVerify": "Verify this certificate",
+    "codeOnCertificate": "Certificate code: {{code}}"
+  },
+  "verify": {
+    "title": "Verify a certificate",
+    "hint": "Enter the verification code printed on a PCT certificate to check that it is real.",
+    "codeLabel": "Verification code",
+    "check": "Check certificate",
+    "valid": "This certificate is valid",
+    "validHint": "It was issued by PCT to the person below after they finished the course and it was approved.",
+    "invalid": "No certificate found with this code",
+    "invalidHint": "Check the code for typing mistakes. A code looks like PCT-XXXXX-XXXXX.",
+    "loginLink": "Verify a certificate"
   }
 }

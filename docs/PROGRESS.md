@@ -265,3 +265,29 @@ and approve it.
 
 **How to see it:** log in as `client@pct.test`. There is no Reports item in the menu, and the
 dashboard shows 4 tiles and no chart. Approve a review, and "Completed this month" goes up by 1.
+
+## Change: certificates of completion with a verification code
+
+**Done**
+- When a course is approved, the student gets a **PCT Certificate of Completion** with a unique
+  **verification code** (e.g. `PCT-3TYWW-SWKWF`), for every certification.
+- Student: certification page → **🎓 View your certificate** shows the certificate in the app,
+  plus **Open certificate image** (an image file to save, print or attach to a CV).
+- **Verify a certificate** (public, no login; linked on the login page): type a code and see
+  "This certificate is valid" with the name, course and date, or "No certificate found".
+- Admin and client see each completed certificate's code on the student's progress page.
+- The certificate clearly says it is PCT's, **not** an official certification from the provider.
+- Server tests: 116, all passing. The verify page was checked in a real (headless) browser.
+
+**How to run after pulling this change** (from `server/`, once):
+```powershell
+npm run migrate
+npm run seed
+```
+
+**How to see it**
+1. Log in as `student@pct.test` / `Pct12345` → Catalogue → **Microsoft Certified: Azure AI
+   Fundamentals** (already completed during testing) → **🎓 View your certificate**.
+2. Tap **Open certificate image** to see the image file.
+3. Log out → on the login page tap **🎓 Verify a certificate** → type the code from the
+   certificate.

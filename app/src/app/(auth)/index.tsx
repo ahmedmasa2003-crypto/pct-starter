@@ -95,6 +95,12 @@ export default function LoginScreen() {
           <ThemedText type="linkPrimary">{t('auth.needAccount')}</ThemedText>
         </Pressable>
       </Link>
+
+      <Link href="/verify" asChild>
+        <Pressable accessibilityRole="link">
+          <ThemedText type="linkPrimary">🎓 {t('verify.loginLink')}</ThemedText>
+        </Pressable>
+      </Link>
     </Screen>
   );
 }
