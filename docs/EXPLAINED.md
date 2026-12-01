@@ -167,3 +167,35 @@ have it. The admin's check is still what makes something *Completed*.
 The status now also shows **how far along you are**, for example "In progress · 50%" when 3 of 6
 topics are ticked. A *Completed* certification always shows 100%, because the certificate has
 been verified.
+
+## Studying inside the app (demo: Azure AI Fundamentals)
+
+To show what a full study experience could look like, one certification, **Microsoft Certified:
+Azure AI Fundamentals**, can be studied inside PCT from start to finish:
+
+1. **Lessons.** Each of its 4 topics has a short lesson that our team wrote, plus a link to
+   Microsoft's own free course for that topic.
+2. **Quizzes.** Each lesson ends with a 6-question quiz. Score 70% or more and the topic is ticked
+   on your checklist automatically. You can't tick it by hand, so a ticked topic now means you
+   actually passed something.
+3. **A practice exam.** 15 questions mixing all topics, with a 20-minute timer, like a small
+   version of the real exam. When the time runs out, your answers are sent automatically.
+4. **Results with explanations.** After each quiz you see your score and, for every question,
+   the right answer and *why* it's right.
+
+We chose this certification because it is the easiest of the AI ones: no coding, short, and
+Microsoft publishes exactly which skills the exam tests. Its exam code changed in 2026 (AI-900
+was replaced by AI-901), and our lessons follow the new version.
+
+**If the committee asks about copyright:** we did not copy anything from Microsoft. The exam
+*topics* are public (Microsoft lists them for everyone), and we wrote our own lessons and our own
+questions about those topics, the same way any study-book author does. We never use real exam
+questions, because people who take the exam promise not to share them. For deeper study we
+*link* to Microsoft's free official course instead of copying it. Every quiz screen says the
+questions are written by PCT and are not official exam questions. Our app helps students
+*prepare*. Only Microsoft can give the real certificate, which is why the last step is still
+"pass the official exam", checked by an admin.
+
+**If they ask "can't a student cheat by reading the answers?":** no. The app only receives the
+questions. The answers stay on the server, which marks the quiz and only then shows the
+explanations.

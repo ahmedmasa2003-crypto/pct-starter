@@ -77,6 +77,46 @@ export interface CertTopic {
   titleEn: string;
   titleAr: string;
   done: boolean;
+  // In-app study (only some certifications have it). A topic with a quiz is
+  // ticked by passing the quiz, not by tapping it.
+  summaryEn: string | null;
+  summaryAr: string | null;
+  learnUrl: string | null;
+  timeLimitMinutes: number | null;
+  hasQuiz: boolean;
+  questionCount: number;
+  bestPercent: number | null;
+  quizPassed: boolean;
+}
+
+export interface QuizOption {
+  en: string;
+  ar: string;
+}
+
+// What the app receives before answering — no correct answers included.
+export interface QuizQuestion {
+  id: number;
+  questionEn: string;
+  questionAr: string;
+  options: QuizOption[];
+}
+
+export interface QuizReviewItem {
+  questionId: number;
+  chosen: number | null;
+  correctIndex: number;
+  correct: boolean;
+  explanationEn: string | null;
+  explanationAr: string | null;
+}
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  percent: number;
+  passed: boolean;
+  passPercent: number;
 }
 
 // A row in the admin "Reviews" list: one student's proof for one certification.

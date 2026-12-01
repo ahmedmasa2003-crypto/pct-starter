@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -178,6 +178,8 @@ function TrackerSection(props: TrackerSectionProps) {
   // Proof can be sent at any time (a student may already hold the certificate);
   // the checklist is a study planner, not a gate.
   const canSendProof = !isLocked;
+  // Only some certifications have in-app lessons and quizzes.
+  const hasStudy = topics.some((topic) => topic.hasQuiz);
   const progressLabel = t('tracker.topicsProgress', { done: doneCount, total: topics.length });
 
   return (
@@ -200,12 +202,61 @@ function TrackerSection(props: TrackerSectionProps) {
         </Card>
       ) : null}
 
+      {hasStudy ? (
+        <Card>
+          <ThemedText type="smallBold">{t('study.bannerTitle')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('study.bannerHint')}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('study.disclaimer')}
+          </ThemedText>
+        </Card>
+      ) : null}
+
       <Card>
         <ThemedText type="smallBold">{t('tracker.checklistTitle')}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {isLocked ? t('tracker.lockedHint') : t('tracker.checklistHint')}
         </ThemedText>
-        {topics.map((topic) => (
+        {topics.map((topic) =>
+          topic.hasQuiz ? (
+            // Ticked only by passing the quiz, so the row opens the lesson.
+            <Link
+              key={topic.id}
+              href={{
+                pathname: '/(student)/study/[certId]/[topicId]',
+                params: { certId: cert.certificationId, topicId: topic.id },
+              }}
+              asChild>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityState={{ checked: topic.done }}
+                style={styles.topicRow}>
+                <View
+                  style={[
+                    styles.checkbox,
+                    { borderColor: theme.primary, backgroundColor: topic.done ? theme.primary : 'transparent' },
+                  ]}>
+                  {topic.done ? (
+                    <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
+                      ✓
+                    </ThemedText>
+                  ) : null}
+                </View>
+                <View style={styles.topicTitle}>
+                  <ThemedText>{isAr ? topic.titleAr : topic.titleEn}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {topic.timeLimitMinutes
+                      ? t('study.examRowHint', { count: topic.questionCount, minutes: topic.timeLimitMinutes })
+                      : t('study.lessonRowHint', { count: topic.questionCount })}
+                    {topic.bestPercent !== null ? ` · ${t('study.bestScore', { percent: topic.bestPercent })}` : ''}
+                  </ThemedText>
+                </View>
+                <ThemedText type="linkPrimary">{isAr ? '‹' : '›'}</ThemedText>
+              </Pressable>
+            </Link>
+          ) : (
           <Pressable
             key={topic.id}
             disabled={isLocked || isBusy}
@@ -229,7 +280,8 @@ function TrackerSection(props: TrackerSectionProps) {
               {isAr ? topic.titleAr : topic.titleEn}
             </ThemedText>
           </Pressable>
-        ))}
+          ),
+        )}
       </Card>
 
       {canSendProof ? (

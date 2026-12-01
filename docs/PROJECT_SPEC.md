@@ -46,6 +46,11 @@ their account to a client institution.
   approves it → completed (with completed date), or rejects it with a reason → back to planned /
   in progress (depending on ticked topics). The status is shown with a percentage
   (ticked topics ÷ all topics; completed = 100%).
+- In-app study (demo for one certification, Azure AI Fundamentals / exam AI-901): each topic has
+  an original lesson summary (EN + AR), a link to the provider's free official training and a quiz
+  of original questions. A timed practice exam mixes all topics. Passing (≥ 70%) ticks the topic
+  automatically; quiz topics cannot be ticked by hand. Questions are never real exam questions and
+  are labelled "written by PCT — not official".
 - Roadmaps: domain tabs at the top; each roadmap is a vertical step-by-step flow of certifications
   with a short note and prerequisites; each step shows the student's own status; "Save roadmap".
 - Dashboard: total tracked, completed, in progress; circular progress chart; "Recommended next
@@ -104,6 +109,10 @@ user_certs     (id, user_id FK, certification_id FK,
 cert_topics    (id, certification_id FK, topic_order, title_en, title_ar,
                 UNIQUE(certification_id, topic_order))
 user_cert_topics (user_cert_id FK, topic_id FK, completed_at, PRIMARY KEY(user_cert_id, topic_id))
+                (cert_topics also has summary_en, summary_ar, learn_url, time_limit_minutes)
+quiz_questions (id, topic_id FK, question_order, question_en, question_ar, options_json JSON,
+                correct_index, explanation_en, explanation_ar)
+quiz_attempts  (id, user_cert_id FK, topic_id FK, score, total, passed, created_at)
 roadmaps       (id, domain_id FK, title_en, title_ar, description_en, description_ar)
 roadmap_steps  (id, roadmap_id FK, certification_id FK, step_order INT, note_en, note_ar)
 saved_roadmaps (user_id FK, roadmap_id FK, saved_at, PRIMARY KEY(user_id, roadmap_id))
@@ -133,6 +142,8 @@ Use migration files (numbered SQL files) and a seed script.
 - `GET/POST/DELETE /me/certs`, `GET /me/certs/:certId`, `PUT /me/certs/:certId/topics/:topicId`,
   `POST /me/certs/:certId/proof` — personal tracker + study checklist + proof
 - `GET /admin/reviews`, `POST /admin/reviews/:id/approve`, `POST /admin/reviews/:id/reject`
+- `GET/POST /me/certs/:certId/topics/:topicId/quiz` — load a quiz (no answers) / submit answers
+  (graded on the server)
 - `GET /roadmaps?domain`, `GET /roadmaps/:id`, `POST/DELETE /me/roadmaps/:id`
 - `GET /me/dashboard`
 - `GET /blueprints`, `GET /blueprints/:id`

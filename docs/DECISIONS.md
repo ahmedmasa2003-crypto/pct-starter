@@ -214,3 +214,34 @@
   topics ÷ all topics, except Completed, which is always 100% (the certificate is verified,
   even if it was sent without ticking topics). One helper, `app/src/utils/tracker-progress.ts`,
   computes it for every screen.
+- **In-app study (lessons + quizzes + practice exam) for ONE certification as a demo.** Ahmed asked
+  for a way to "simulate a certificate study" in the app, to show in the project defence. It is
+  built for **Microsoft Certified: Azure AI Fundamentals** only. It is the easiest of the AI
+  certifications (conceptual, no coding, shortest), and Microsoft publishes a clear list of exam
+  skills and a free official learning path. **AI-900 was retired on 30 June 2026 and replaced by
+  AI-901** (same certification name), so the content follows the AI-901 study guide. The other
+  29 certifications keep the plain checklist.
+  - **Copyright rule:** every lesson summary and question is original, written in our own words
+    from Microsoft's *public* list of exam skills. Nothing is copied from Microsoft Learn, and
+    there are no real exam questions (candidates sign an agreement not to share them). Lessons only
+    *link* to Microsoft's free official modules. Every study screen says the questions are written
+    by PCT and are not official. Naming the certification and linking to it is normal fair use of
+    a trademark. The team should review the content before the defence.
+  - **Structure:** 4 lessons (summary + official link + 6-question quiz) and a timed practice
+    exam (15 questions, 20 minutes). Passing needs 70%, which mirrors Microsoft's 700/1000. The
+    sixth topic, "Book and pass the official exam", stays a manual tick, and the proof/admin
+    review is unchanged.
+  - **Passing a quiz ticks its topic.** Topics with a quiz can no longer be ticked by hand (the
+    server returns 409). This makes the checklist "earned", in line with the supervisor's feedback
+    that status should not be self-reported.
+  - **Grading happens on the server.** The app gets the questions without the correct answers, and
+    the server grades the submission, records every attempt (`quiz_attempts`) and returns the
+    explanations afterwards. The exam timer runs in the app; when it hits 0 the answers so far are
+    submitted, and unanswered questions count as wrong. The server does not enforce the time limit;
+    for a practice exam that is acceptable.
+  - Content lives in `server/scripts/study-content/azure-ai-fundamentals.ts`. The seed updates the
+    lesson fields and replaces that certification's questions on every run. Attempts are kept
+    because they reference the topic, not individual questions. Adding another certification
+    means adding one more content file, with no code changes.
+  - Migrations 016–018: lesson columns on `cert_topics`, `quiz_questions` (options stored as a
+    JSON array of `{en, ar}`), `quiz_attempts`.

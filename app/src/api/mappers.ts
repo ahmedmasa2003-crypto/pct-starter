@@ -57,6 +57,14 @@ export function mapTopic(raw: any): CertTopic {
     titleEn: raw.title_en,
     titleAr: raw.title_ar,
     done: Boolean(raw.done),
+    summaryEn: raw.summary_en ?? null,
+    summaryAr: raw.summary_ar ?? null,
+    learnUrl: raw.learn_url ?? null,
+    timeLimitMinutes: raw.time_limit_minutes ?? null,
+    hasQuiz: Boolean(raw.has_quiz),
+    questionCount: Number(raw.question_count ?? 0),
+    bestPercent: raw.best_percent ?? null,
+    quizPassed: Boolean(raw.quiz_passed),
   };
 }
 

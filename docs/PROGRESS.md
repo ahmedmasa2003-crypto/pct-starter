@@ -156,3 +156,35 @@ Settings).
 
 **How to see it:** log in as `student@pct.test` → Catalogue → add a certification → tick 3 of 6
 topics. The badge shows "In progress · 50%". The "Send your proof" form is there straight away.
+
+## Change: in-app study for Azure AI Fundamentals (demo for the defence)
+
+**Done**
+- **Microsoft Certified: Azure AI Fundamentals** (exam AI-901) now has in-app study:
+  - 4 lessons, each with a short summary written by our team (English + Arabic) and a link to
+    Microsoft's free official training module.
+  - A 6-question quiz per lesson. Scoring 70% or more ticks the topic automatically.
+  - A timed practice exam: 15 questions in 20 minutes. Passing it ticks "Take a full practice
+    exam".
+  - Results show the score, pass/fail, and an explanation for every question.
+- Answers are graded on the server. The app never receives the correct answers before
+  submitting.
+- Topics with a quiz can't be ticked by hand anymore.
+- Server tests: 90, all passing.
+
+**How to run after pulling this change** (from `server/`, once):
+```powershell
+npm run migrate
+npm run seed
+```
+
+**How to see it**
+1. Log in as `student@pct.test` / `Pct12345` → Catalogue → **Microsoft Certified: Azure AI
+   Fundamentals** → Add to my tracker.
+2. In the checklist, tap the first topic, read the lesson, then tap **Start quiz**.
+3. Answer and submit. Pass to see the topic ticked and the status move to "In progress".
+4. Open "Take a full practice exam" to try the timed 20-minute exam.
+
+**Next (optional)**
+- Team review of the lesson text and questions before the defence.
+- More certifications can get study content by adding one content file each.

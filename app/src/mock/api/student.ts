@@ -16,6 +16,9 @@ import type {
   Certification,
   CertTopic,
   Difficulty,
+  QuizQuestion,
+  QuizResult,
+  QuizReviewItem,
   Roadmap,
   RoadmapStep,
   UserCert,
@@ -96,6 +99,60 @@ export async function setTopicDone(certificationId: number, topicId: number, don
       body: { done },
     }),
   );
+}
+
+// --- In-app quizzes ---
+
+export interface TopicQuiz {
+  topic: CertTopic;
+  passPercent: number;
+  questions: QuizQuestion[];
+}
+
+export async function getTopicQuiz(certificationId: number, topicId: number): Promise<TopicQuiz> {
+  const raw = await apiRequest<{ topic: any; passPercent: number; questions: any[] }>(
+    `/me/certs/${certificationId}/topics/${topicId}/quiz`,
+  );
+  return {
+    topic: mapTopic(raw.topic),
+    passPercent: raw.passPercent,
+    questions: raw.questions.map((q) => ({
+      id: q.id,
+      questionEn: q.question_en,
+      questionAr: q.question_ar,
+      options: q.options,
+    })),
+  };
+}
+
+export interface QuizSubmission {
+  result: QuizResult;
+  review: QuizReviewItem[];
+  detail: TrackerDetail;
+}
+
+// The server grades the answers; it also ticks the topic when passed.
+export async function submitTopicQuiz(
+  certificationId: number,
+  topicId: number,
+  answers: { questionId: number; choice: number | null }[],
+): Promise<QuizSubmission> {
+  const raw = await apiRequest<{ result: QuizResult; review: any[]; detail: { cert: any; topics: any[] } }>(
+    `/me/certs/${certificationId}/topics/${topicId}/quiz`,
+    { method: 'POST', body: { answers } },
+  );
+  return {
+    result: raw.result,
+    review: raw.review.map((r) => ({
+      questionId: r.questionId,
+      chosen: r.chosen,
+      correctIndex: r.correctIndex,
+      correct: r.correct,
+      explanationEn: r.explanation_en ?? null,
+      explanationAr: r.explanation_ar ?? null,
+    })),
+    detail: mapTrackerDetail(raw.detail),
+  };
 }
 
 export async function submitProof(
