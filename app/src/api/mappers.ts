@@ -66,6 +66,8 @@ export function mapTopic(raw: any): CertTopic {
     questionCount: Number(raw.question_count ?? 0),
     bestPercent: raw.best_percent ?? null,
     quizPassed: Boolean(raw.quiz_passed),
+    quizLocked: Boolean(raw.quiz_locked),
+    lockedByTopicId: raw.locked_by_topic_id ?? null,
   };
 }
 

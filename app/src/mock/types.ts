@@ -87,6 +87,10 @@ export interface CertTopic {
   questionCount: number;
   bestPercent: number | null;
   quizPassed: boolean;
+  // Quizzes unlock in order: locked until every earlier quiz is passed.
+  // lockedByTopicId = the quiz to pass first. (The lesson stays readable.)
+  quizLocked: boolean;
+  lockedByTopicId: number | null;
 }
 
 export interface QuizOption {

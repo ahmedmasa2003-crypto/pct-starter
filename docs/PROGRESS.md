@@ -217,3 +217,16 @@ npm run seed
    one.
 2. Client → **Students** → tap a student to see their full progress.
 3. Log in as `admin@pct.test` → **Users** → **View progress ›** next to any student.
+
+## Change: quizzes unlock in order
+
+**Done**
+- Lesson 2's quiz opens only after lesson 1's quiz is passed, and so on. The **final practice
+  exam** opens only after all 4 lesson quizzes are passed.
+- Locked quizzes show 🔒 in the checklist. On the lesson page, the "Start quiz" button is replaced
+  by a message naming the quiz to pass first, with a link to that lesson.
+- Lessons can still be read at any time.
+- Enforced on the server too. Server tests: 105, all passing.
+
+**How to see it:** log in as `student@pct.test` → Azure AI Fundamentals → the checklist shows
+🔒 on lessons 2–4 and the practice exam. Pass lesson 1's quiz and lesson 2 unlocks.

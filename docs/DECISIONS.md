@@ -267,3 +267,10 @@
   certification with status, ticked topics, best quiz scores and credential. In the app, one
   shared `StudentProgressView` is used by both the admin (Users → View progress) and the client
   (Students → a student), and one shared `ReviewListScreen` by both Reviews pages.
+- **Quizzes unlock in order (Ahmed's request).** A topic's quiz, and the final practice exam, can
+  only be taken once every earlier topic with a quiz has been **passed** (any passing attempt
+  counts). Lessons stay readable at any time; only the quiz is locked, so students can still
+  preview what comes next. The server enforces it on both loading and submitting a quiz (403 with
+  `lockedByTopicId`), so it can't be bypassed by calling the API directly. The tracker detail
+  returns `quiz_locked` + `locked_by_topic_id` per topic so the app can show 🔒 and point to the
+  quiz to pass first.

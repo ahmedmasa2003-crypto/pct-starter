@@ -195,7 +195,11 @@
     "correctAnswer": "Correct answer: {{answer}}",
     "nextLesson": "Next lesson",
     "nextExam": "Next: practice exam",
-    "backToChecklist": "Back to checklist"
+    "backToChecklist": "Back to checklist",
+    "lockedRowHint": "Locked — pass the previous quiz first",
+    "lockedTitle": "Quiz locked",
+    "lockedHint": "Quizzes open in order. Pass the quiz for \"{{title}}\" first to unlock this one. You can still read this lesson.",
+    "goToLockedBy": "Go to that lesson"
   },
   "progress": {
     "title": "Student progress",

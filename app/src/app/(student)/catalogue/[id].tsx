@@ -247,9 +247,11 @@ function TrackerSection(props: TrackerSectionProps) {
                 <View style={styles.topicTitle}>
                   <ThemedText>{isAr ? topic.titleAr : topic.titleEn}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    {topic.timeLimitMinutes
-                      ? t('study.examRowHint', { count: topic.questionCount, minutes: topic.timeLimitMinutes })
-                      : t('study.lessonRowHint', { count: topic.questionCount })}
+                    {topic.quizLocked
+                      ? `🔒 ${t('study.lockedRowHint')}`
+                      : topic.timeLimitMinutes
+                        ? t('study.examRowHint', { count: topic.questionCount, minutes: topic.timeLimitMinutes })
+                        : t('study.lessonRowHint', { count: topic.questionCount })}
                     {topic.bestPercent !== null ? ` · ${t('study.bestScore', { percent: topic.bestPercent })}` : ''}
                   </ThemedText>
                 </View>

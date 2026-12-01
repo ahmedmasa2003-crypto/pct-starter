@@ -77,6 +77,7 @@ async function buildTrackerDetail(row: userCertRepository.UserCertRecord) {
     topics: topics.map((topic) => {
       const stats = quizStats.get(topic.id);
       const questionCount = stats?.questionCount ?? 0;
+      const blockedBy = firstUnpassedEarlierQuiz(topics, quizStats, topic);
       return {
         ...topic,
         done: done.has(topic.id),
@@ -84,9 +85,31 @@ async function buildTrackerDetail(row: userCertRepository.UserCertRecord) {
         question_count: questionCount,
         best_percent: stats?.bestPercent ?? null,
         quiz_passed: stats?.passed ?? false,
+        quiz_locked: questionCount > 0 && blockedBy !== null,
+        // The quiz the student must pass first (shown in the app), if locked.
+        locked_by_topic_id: questionCount > 0 ? (blockedBy?.id ?? null) : null,
       };
     }),
   };
+}
+
+// Quizzes unlock in order: a topic's quiz (and the final practice exam) can
+// only be taken once every EARLIER topic that has a quiz has been passed.
+// Returns the first earlier quiz topic that is not passed yet, or null.
+// Lessons themselves stay readable; only the quiz is locked.
+function firstUnpassedEarlierQuiz(
+  topics: topicRepository.TopicRecord[],
+  quizStats: Map<number, quizRepository.TopicQuizStats>,
+  topic: topicRepository.TopicRecord,
+): topicRepository.TopicRecord | null {
+  const earlier = topics
+    .filter((other) => other.topic_order < topic.topic_order)
+    .sort((a, b) => a.topic_order - b.topic_order);
+  for (const other of earlier) {
+    const stats = quizStats.get(other.id);
+    if ((stats?.questionCount ?? 0) > 0 && !stats?.passed) return other;
+  }
+  return null;
 }
 
 // Nothing ticked = planned, anything ticked = in progress. Only called while
@@ -160,7 +183,8 @@ async function findTrackedTopic(req: AuthenticatedRequest, res: Response, userId
     return null;
   }
   const topicId = Number(req.params.topicId);
-  const topic = (await topicRepository.findByCertification(row.certification_id)).find((t) => t.id === topicId);
+  const topics = await topicRepository.findByCertification(row.certification_id);
+  const topic = topics.find((t) => t.id === topicId);
   if (!topic) {
     res.status(404).json({ error: 'Topic not found for this certification' });
     return null;
@@ -168,6 +192,16 @@ async function findTrackedTopic(req: AuthenticatedRequest, res: Response, userId
   const questions = await quizRepository.findQuestionsByTopic(topicId);
   if (questions.length === 0) {
     res.status(404).json({ error: 'This topic has no quiz' });
+    return null;
+  }
+  // Enforced here (not only hidden in the app), for loading AND submitting.
+  const quizStats = await quizRepository.findStatsByUserCert(row.id, row.certification_id);
+  const blockedBy = firstUnpassedEarlierQuiz(topics, quizStats, topic);
+  if (blockedBy) {
+    res.status(403).json({
+      error: `Pass the quiz for "${blockedBy.title_en}" first`,
+      lockedByTopicId: blockedBy.id,
+    });
     return null;
   }
   return { row, topic, questions };

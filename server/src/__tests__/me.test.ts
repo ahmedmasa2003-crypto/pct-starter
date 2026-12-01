@@ -424,3 +424,65 @@ describe('in-app quizzes', () => {
     expect(mockedTopicRepo.setDone).not.toHaveBeenCalled();
   });
 });
+
+describe('quizzes unlock in order', () => {
+  // Topic 11 (order 1) and topic 12 (order 2) both have quizzes.
+  function setUp(firstPassed: boolean) {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('in_progress'));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow('in_progress'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue(firstPassed ? [11] : []);
+    mockedQuizRepo.findQuestionsByTopic.mockResolvedValue(QUESTIONS as never);
+    mockedQuizRepo.findStatsByUserCert.mockResolvedValue(
+      new Map([
+        [11, { questionCount: 2, bestPercent: firstPassed ? 100 : 50, passed: firstPassed }],
+        [12, { questionCount: 2, bestPercent: null, passed: false }],
+      ]),
+    );
+  }
+
+  it('refuses to load the second quiz before the first is passed', async () => {
+    setUp(false);
+    const response = await request(createApp())
+      .get('/api/me/certs/5/topics/12/quiz')
+      .set('Authorization', authHeader);
+    expect(response.status).toBe(403);
+    expect(response.body.lockedByTopicId).toBe(11);
+  });
+
+  it('refuses to grade a locked quiz (even if the app is bypassed)', async () => {
+    setUp(false);
+    const response = await request(createApp())
+      .post('/api/me/certs/5/topics/12/quiz')
+      .set('Authorization', authHeader)
+      .send({ answers: [{ questionId: 101, choice: 0 }, { questionId: 102, choice: 1 }] });
+    expect(response.status).toBe(403);
+    expect(mockedQuizRepo.recordAttempt).not.toHaveBeenCalled();
+    expect(mockedTopicRepo.setDone).not.toHaveBeenCalled();
+  });
+
+  it('opens the second quiz once the first is passed', async () => {
+    setUp(true);
+    const response = await request(createApp())
+      .get('/api/me/certs/5/topics/12/quiz')
+      .set('Authorization', authHeader);
+    expect(response.status).toBe(200);
+  });
+
+  it('the first quiz is never locked', async () => {
+    setUp(false);
+    const response = await request(createApp())
+      .get('/api/me/certs/5/topics/11/quiz')
+      .set('Authorization', authHeader);
+    expect(response.status).toBe(200);
+  });
+
+  it('marks locked quizzes in the checklist', async () => {
+    setUp(false);
+    const response = await request(createApp()).get('/api/me/certs/5').set('Authorization', authHeader);
+    expect(response.status).toBe(200);
+    const [first, second] = response.body.topics;
+    expect(first).toMatchObject({ quiz_locked: false, locked_by_topic_id: null });
+    expect(second).toMatchObject({ quiz_locked: true, locked_by_topic_id: 11 });
+  });
+});

@@ -49,7 +49,8 @@ their account to a client institution.
 - In-app study (demo for one certification, Azure AI Fundamentals / exam AI-901): each topic has
   an original lesson summary (EN + AR), a link to the provider's free official training and a quiz
   of original questions. A timed practice exam mixes all topics. Passing (≥ 70%) ticks the topic
-  automatically; quiz topics cannot be ticked by hand. Questions are never real exam questions and
+  automatically; quiz topics cannot be ticked by hand. Quizzes unlock in order: each quiz (and the
+  final practice exam) opens only after every earlier quiz is passed; lessons stay readable. Questions are never real exam questions and
   are labelled "written by PCT — not official".
 - Roadmaps: domain tabs at the top; each roadmap is a vertical step-by-step flow of certifications
   with a short note and prerequisites; each step shows the student's own status; "Save roadmap".

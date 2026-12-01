@@ -168,6 +168,8 @@ function StudyTopic({ certificationId, topicId }: { certificationId: number; top
   }
 
   const title = isAr ? topic.titleAr : topic.titleEn;
+  // The earlier quiz that must be passed before this one opens (null = open).
+  const lockedBy = topic.quizLocked ? (topics.find((row) => row.id === topic.lockedByTopicId) ?? null) : null;
   const isExam = topic.timeLimitMinutes !== null;
   const answeredCount = Object.keys(answers).length;
 
@@ -204,15 +206,37 @@ function StudyTopic({ certificationId, topicId }: { certificationId: number; top
             {topic.bestPercent !== null ? (
               <ThemedText type="small">{t('study.bestScore', { percent: topic.bestPercent })}</ThemedText>
             ) : null}
-            <Pressable
-              disabled={isBusy}
-              onPress={startQuiz}
-              accessibilityRole="button"
-              style={[styles.primaryButton, { backgroundColor: theme.primary, opacity: isBusy ? 0.6 : 1 }]}>
-              <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
-                {isExam ? t('study.startExam') : t('study.startQuiz')}
-              </ThemedText>
-            </Pressable>
+            {lockedBy ? (
+              // The server refuses a locked quiz too; this only explains why.
+              <View style={[styles.lockedBox, { backgroundColor: theme.backgroundSelected }]}>
+                <ThemedText type="smallBold">🔒 {t('study.lockedTitle')}</ThemedText>
+                <ThemedText type="small">
+                  {t('study.lockedHint', { title: isAr ? lockedBy.titleAr : lockedBy.titleEn })}
+                </ThemedText>
+                <Link
+                  href={{
+                    pathname: '/(student)/study/[certId]/[topicId]',
+                    params: { certId: certificationId, topicId: lockedBy.id },
+                  }}
+                  asChild>
+                  <Pressable accessibilityRole="link">
+                    <ThemedText type="linkPrimary">
+                      {t('study.goToLockedBy')} {isAr ? '‹' : '›'}
+                    </ThemedText>
+                  </Pressable>
+                </Link>
+              </View>
+            ) : (
+              <Pressable
+                disabled={isBusy}
+                onPress={startQuiz}
+                accessibilityRole="button"
+                style={[styles.primaryButton, { backgroundColor: theme.primary, opacity: isBusy ? 0.6 : 1 }]}>
+                <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
+                  {isExam ? t('study.startExam') : t('study.startQuiz')}
+                </ThemedText>
+              </Pressable>
+            )}
           </Card>
 
           <ThemedText type="small" themeColor="textSecondary">
@@ -379,6 +403,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   quizHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  lockedBox: { borderRadius: Spacing.two, padding: Spacing.three, gap: Spacing.one },
   options: { gap: Spacing.two },
   option: {
     flexDirection: 'row',

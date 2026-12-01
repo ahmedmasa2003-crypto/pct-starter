@@ -224,3 +224,15 @@ this. Every approval also records *who* approved it.
 **Why there is no "pass the official exam" checkbox anymore:** ticking a box doesn't prove you
 passed anything. Passing the real exam is proven by the credential ID on the certificate, which
 a person checks. So that box was removed, and the proof step does its job.
+
+## Quizzes have to be passed in order
+
+Like a real course, you can't skip ahead. Lesson 2's quiz only opens after you pass lesson 1's
+quiz, and the final practice exam only opens after you pass all four lesson quizzes. Locked
+quizzes show a 🔒, and the app tells you exactly which quiz to pass first.
+
+You can still **read** any lesson early, for example to see what's coming. Only the quizzes are
+locked.
+
+The lock is checked by the server, not just hidden in the app, so a student can't get around it
+by using a modified app or by sending requests directly.
