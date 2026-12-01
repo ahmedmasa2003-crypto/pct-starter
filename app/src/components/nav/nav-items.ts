@@ -22,6 +22,7 @@ export const adminNavItems: NavItem[] = [
   { key: 'roadmaps', href: '/(admin)/roadmaps', labelKey: 'nav.roadmaps', icon: { ios: 'map', android: 'map', web: 'map' } },
   { key: 'users', href: '/(admin)/users', labelKey: 'nav.users', icon: { ios: 'person.2', android: 'group', web: 'group' } },
   { key: 'reviews', href: '/(admin)/reviews', labelKey: 'nav.reviews', icon: { ios: 'checkmark.seal', android: 'verified', web: 'verified' } },
+  { key: 'verify', href: '/(admin)/verify-certificate', labelKey: 'nav.verify', icon: { ios: 'checkmark.shield', android: 'verified_user', web: 'verified_user' } },
   { key: 'blueprints', href: '/(admin)/blueprints', labelKey: 'nav.blueprints', icon: { ios: 'star', android: 'star', web: 'star' } },
 ];
 
@@ -29,5 +30,6 @@ export const clientNavItems: NavItem[] = [
   { key: 'dashboard', href: '/(client)', labelKey: 'nav.dashboard', icon: { ios: 'square.grid.2x2', android: 'dashboard', web: 'dashboard' } },
   { key: 'students', href: '/(client)/students', labelKey: 'nav.students', icon: { ios: 'person.2', android: 'group', web: 'group' } },
   { key: 'reviews', href: '/(client)/reviews', labelKey: 'nav.reviews', icon: { ios: 'checkmark.seal', android: 'verified', web: 'verified' } },
+  { key: 'verify', href: '/(client)/verify-certificate', labelKey: 'nav.verify', icon: { ios: 'checkmark.shield', android: 'verified_user', web: 'verified_user' } },
   { key: 'settings', href: '/(client)/settings', labelKey: 'nav.settings', icon: { ios: 'gearshape', android: 'settings', web: 'settings' } },
 ];

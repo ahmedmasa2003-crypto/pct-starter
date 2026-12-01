@@ -40,7 +40,8 @@
     "users": "Users",
     "students": "Students",
     "settings": "Settings",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "verify": "Verify certificate"
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",
@@ -217,9 +218,6 @@
     "imageTitle": "Certificate image",
     "imageHint": "Open the certificate as an image file in your browser. From there you can save it, print it, or attach it to your CV.",
     "openImage": "Open certificate image",
-    "shareTitle": "Let others verify it",
-    "shareHint": "Anyone can check this certificate on the \"Verify a certificate\" page with the code above. No account is needed.",
-    "tryVerify": "Verify this certificate",
     "codeOnCertificate": "Certificate code: {{code}}"
   },
   "verify": {

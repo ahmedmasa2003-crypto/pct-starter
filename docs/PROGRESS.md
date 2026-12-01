@@ -291,3 +291,14 @@ npm run seed
 2. Tap **Open certificate image** to see the image file.
 3. Log out → on the login page tap **🎓 Verify a certificate** → type the code from the
    certificate.
+
+## Change: admin and client verify certificates
+
+**Done**
+- Admin and client menus have a new **Verify certificate** page: type a code, and see if it's valid
+  plus the name, course and date.
+- The "Let others verify it" box was removed from the student's certificate page.
+- The public "Verify a certificate" link on the login page is still there for employers.
+
+**How to see it:** log in as `admin@pct.test` or `client@pct.test` → **Verify certificate** →
+type `PCT-3TYWW-SWKWF`.

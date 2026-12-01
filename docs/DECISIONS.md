@@ -322,3 +322,9 @@
   - Note: removing a completed certification from the tracker deletes its certificate (the code
     then no longer verifies). Acceptable for the project; a real deployment might keep issued
     certificates permanently.
+- **Verifying certificates is an admin/client task (Ahmed's decision).** The "Let others verify it"
+  box was removed from the student's certificate page. Admin and client both get a **Verify
+  certificate** menu item (`(admin)/verify-certificate`, `(client)/verify-certificate`) that shows
+  the shared `VerifyCertificateScreen` inside their normal menu layout. It is named
+  `verify-certificate` so its URL never clashes with the public `/verify` page, which stays (linked
+  from the login page) for people without an account, such as employers.

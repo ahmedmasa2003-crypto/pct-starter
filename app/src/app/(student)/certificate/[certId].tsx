@@ -1,6 +1,5 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { CertificateCard } from '@/components/certificate/certificate-card';
@@ -8,8 +7,6 @@ import { ExternalLink } from '@/components/external-link';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { certificateImageUrl, getMyCertificate } from '@/mock/api';
 import type { Certificate } from '@/mock/types';
 
@@ -18,7 +15,6 @@ export default function MyCertificateScreen() {
   const { certId } = useLocalSearchParams<{ certId: string }>();
   const certificationId = Number(certId);
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
   const [certificate, setCertificate] = useState<Certificate | null>(null);
 
   useEffect(() => {
@@ -46,29 +42,6 @@ export default function MyCertificateScreen() {
           </ThemedText>
         </ExternalLink>
       </Card>
-
-      <Card>
-        <ThemedText type="smallBold">{t('certificate.shareTitle')}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('certificate.shareHint')}
-        </ThemedText>
-        <Link
-          href={{
-            pathname: '/verify',
-            params: { code: certificate.verificationCode, back: `/(student)/certificate/${certificationId}` },
-          }}
-          asChild>
-          <Pressable accessibilityRole="link" style={styles.link}>
-            <ThemedText type="linkPrimary" style={{ color: theme.primary }}>
-              {t('certificate.tryVerify')} {arrow}
-            </ThemedText>
-          </Pressable>
-        </Link>
-      </Card>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingVertical: Spacing.one },
-});

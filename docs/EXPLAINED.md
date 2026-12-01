@@ -270,8 +270,9 @@ When the institution or the admin approves a finished course, the student receiv
 **verification code** such as `PCT-3TYWW-SWKWF`. The student can view it in the app and open it as
 an image file to save, print or attach to a CV.
 
-**How verification works:** anyone (for example an employer) can open the **"Verify a
-certificate"** page, with no account needed, and type the code. If it's real, the app shows
+**How verification works:** the **admin** and the **institution** have a **Verify certificate**
+page in their menu, and anyone else (for example an employer) can use the public **"Verify a
+certificate"** link on the login page, with no account needed. They type the code. If it's real, the app shows
 "This certificate is valid" with the name, course and date it was issued for. If someone edits a
 certificate image or makes one up, the code won't match, and the page says "No certificate found
 with this code". The proof lives in our database, not in the picture.
