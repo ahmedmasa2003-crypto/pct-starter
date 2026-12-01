@@ -6,11 +6,13 @@ import {
   getMyCerts,
   getMyCertDetail,
   getMyDashboard,
+  getTopicQuiz,
   getSavedRoadmaps,
   removeMyCert,
   saveRoadmap,
   setTopicDone,
   submitProof,
+  submitTopicQuiz,
   unsaveRoadmap,
   updateProfile,
 } from '../controllers/me.controller';
@@ -25,6 +27,8 @@ meRouter.post('/certs', addMyCert);
 meRouter.get('/certs/:certId', getMyCertDetail);
 meRouter.put('/certs/:certId/topics/:topicId', setTopicDone);
 meRouter.post('/certs/:certId/proof', submitProof);
+meRouter.get('/certs/:certId/topics/:topicId/quiz', getTopicQuiz);
+meRouter.post('/certs/:certId/topics/:topicId/quiz', submitTopicQuiz);
 meRouter.delete('/certs/:certId', removeMyCert);
 
 meRouter.get('/roadmaps', getSavedRoadmaps);

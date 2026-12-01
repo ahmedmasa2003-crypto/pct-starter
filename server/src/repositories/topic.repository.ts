@@ -8,6 +8,11 @@ export interface TopicRecord extends RowDataPacket {
   topic_order: number;
   title_en: string;
   title_ar: string;
+  // Lesson content (only for certifications with in-app study material).
+  summary_en: string | null;
+  summary_ar: string | null;
+  learn_url: string | null;
+  time_limit_minutes: number | null;
 }
 
 // Every certification ends with these two steps. They are added to

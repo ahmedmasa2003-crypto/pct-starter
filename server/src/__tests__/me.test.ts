@@ -2,6 +2,7 @@ import request from 'supertest';
 
 import { createApp } from '../app';
 import * as institutionRepository from '../repositories/institution.repository';
+import * as quizRepository from '../repositories/quiz.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
 import * as savedRoadmapRepository from '../repositories/saved-roadmap.repository';
 import * as topicRepository from '../repositories/topic.repository';
@@ -13,6 +14,7 @@ import { signToken } from '../utils/jwt';
 
 jest.mock('../repositories/certification.repository');
 jest.mock('../repositories/institution.repository');
+jest.mock('../repositories/quiz.repository');
 jest.mock('../repositories/roadmap.repository');
 jest.mock('../repositories/saved-roadmap.repository');
 jest.mock('../repositories/topic.repository');
@@ -21,6 +23,7 @@ jest.mock('../repositories/user.repository');
 
 const mockedCertRepo = jest.mocked(certificationRepository);
 const mockedInstitutionRepo = jest.mocked(institutionRepository);
+const mockedQuizRepo = jest.mocked(quizRepository);
 const mockedRoadmapRepo = jest.mocked(roadmapRepository);
 const mockedSavedRoadmapRepo = jest.mocked(savedRoadmapRepository);
 const mockedTopicRepo = jest.mocked(topicRepository);
@@ -31,6 +34,9 @@ const authHeader = `Bearer ${signToken({ sub: 1, role: 'student' })}`;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // By default no topic has a quiz (plain checklist behaviour).
+  mockedQuizRepo.findStatsByUserCert.mockResolvedValue(new Map());
+  mockedQuizRepo.findQuestionsByTopic.mockResolvedValue([]);
 });
 
 describe('GET /api/me/certs', () => {
@@ -327,5 +333,94 @@ describe('PATCH /api/me/password', () => {
       .send({ currentPassword: 'correct-password', newPassword: 'newpassword123' });
     expect(response.status).toBe(200);
     expect(mockedUserRepo.updatePasswordHash).toHaveBeenCalledWith(1, expect.any(String));
+  });
+});
+
+const QUESTIONS = [
+  { id: 101, topic_id: 11, question_order: 1, question_en: 'Q1', question_ar: 'س1', options_json: [{ en: 'A', ar: 'أ' }, { en: 'B', ar: 'ب' }], correct_index: 0, explanation_en: 'E1', explanation_ar: 'ش1' },
+  { id: 102, topic_id: 11, question_order: 2, question_en: 'Q2', question_ar: 'س2', options_json: [{ en: 'A', ar: 'أ' }, { en: 'B', ar: 'ب' }], correct_index: 1, explanation_en: 'E2', explanation_ar: 'ش2' },
+];
+
+describe('in-app quizzes', () => {
+  function setUpQuizTopic(status: string) {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow(status));
+    mockedUserCertRepo.findById.mockResolvedValue(trackerRow(status));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    mockedQuizRepo.findQuestionsByTopic.mockResolvedValue(QUESTIONS as never);
+  }
+
+  it('GET quiz never sends the correct answers', async () => {
+    setUpQuizTopic('planned');
+    const response = await request(createApp())
+      .get('/api/me/certs/5/topics/11/quiz')
+      .set('Authorization', authHeader);
+    expect(response.status).toBe(200);
+    expect(response.body.questions).toHaveLength(2);
+    expect(JSON.stringify(response.body)).not.toContain('correct_index');
+    expect(JSON.stringify(response.body)).not.toContain('explanation');
+  });
+
+  it('GET quiz returns 404 for a topic without questions', async () => {
+    mockedUserCertRepo.findOne.mockResolvedValue(trackerRow('planned'));
+    mockedTopicRepo.findByCertification.mockResolvedValue(TOPICS as never);
+    const response = await request(createApp())
+      .get('/api/me/certs/5/topics/12/quiz')
+      .set('Authorization', authHeader);
+    expect(response.status).toBe(404);
+  });
+
+  it('passing the quiz ticks the topic and records the attempt', async () => {
+    setUpQuizTopic('planned');
+    mockedTopicRepo.findDoneTopicIds.mockResolvedValue([11]);
+    const response = await request(createApp())
+      .post('/api/me/certs/5/topics/11/quiz')
+      .set('Authorization', authHeader)
+      .send({ answers: [{ questionId: 101, choice: 0 }, { questionId: 102, choice: 1 }] });
+    expect(response.status).toBe(200);
+    expect(response.body.result).toMatchObject({ score: 2, total: 2, percent: 100, passed: true });
+    expect(mockedQuizRepo.recordAttempt).toHaveBeenCalledWith(3, 11, 2, 2, true);
+    expect(mockedTopicRepo.setDone).toHaveBeenCalledWith(3, 11, true);
+    expect(mockedUserCertRepo.setProgressStatus).toHaveBeenCalledWith(3, 'in_progress');
+  });
+
+  it('failing the quiz records the attempt but does not tick the topic', async () => {
+    setUpQuizTopic('planned');
+    const response = await request(createApp())
+      .post('/api/me/certs/5/topics/11/quiz')
+      .set('Authorization', authHeader)
+      .send({ answers: [{ questionId: 101, choice: 1 }, { questionId: 102, choice: null }] });
+    expect(response.status).toBe(200);
+    expect(response.body.result).toMatchObject({ score: 0, percent: 0, passed: false });
+    expect(response.body.review[0]).toMatchObject({ chosen: 1, correctIndex: 0, correct: false });
+    expect(mockedQuizRepo.recordAttempt).toHaveBeenCalledWith(3, 11, 0, 2, false);
+    expect(mockedTopicRepo.setDone).not.toHaveBeenCalled();
+  });
+
+  it('does not change a locked checklist even when passing', async () => {
+    setUpQuizTopic('pending_review');
+    const response = await request(createApp())
+      .post('/api/me/certs/5/topics/11/quiz')
+      .set('Authorization', authHeader)
+      .send({ answers: [{ questionId: 101, choice: 0 }, { questionId: 102, choice: 1 }] });
+    expect(response.status).toBe(200);
+    expect(mockedTopicRepo.setDone).not.toHaveBeenCalled();
+  });
+
+  it('rejects a malformed submission', async () => {
+    const response = await request(createApp())
+      .post('/api/me/certs/5/topics/11/quiz')
+      .set('Authorization', authHeader)
+      .send({ answers: [{ questionId: 'x', choice: 0 }] });
+    expect(response.status).toBe(400);
+  });
+
+  it('a quiz topic cannot be ticked by hand', async () => {
+    setUpQuizTopic('planned');
+    const response = await request(createApp())
+      .put('/api/me/certs/5/topics/11')
+      .set('Authorization', authHeader)
+      .send({ done: true });
+    expect(response.status).toBe(409);
+    expect(mockedTopicRepo.setDone).not.toHaveBeenCalled();
   });
 });

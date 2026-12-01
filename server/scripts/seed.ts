@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../src/config/db';
 import { DEFAULT_FINAL_TOPICS } from '../src/repositories/topic.repository';
 import { hashPassword } from '../src/utils/password';
+import { AZURE_AI_FUNDAMENTALS_STUDY, STUDY_CERT_NAME } from './study-content/azure-ai-fundamentals';
 import { CERT_TOPICS } from './topics-data';
 
 // Demo accounts only. Change this password (or delete the demo accounts)
@@ -154,6 +155,52 @@ async function seedTopics(certIdByName: Map<string, number>): Promise<void> {
     }
   }
   console.log(`Seeded study topics for ${certIdByName.size} certifications.`);
+}
+
+// In-app lessons + original quizzes, currently for one certification only
+// (Azure AI Fundamentals) as a working demo of the study feature.
+// Questions are deleted and re-inserted each run so edits to the content
+// file always show up. Students' quiz attempts are kept (they point at the
+// topic, not at individual questions).
+async function seedStudyContent(certIdByName: Map<string, number>): Promise<void> {
+  const certificationId = certIdByName.get(STUDY_CERT_NAME);
+  if (!certificationId) return;
+
+  let questionCount = 0;
+  for (const topic of AZURE_AI_FUNDAMENTALS_STUDY) {
+    const [topicRows] = await pool.query<IdRow[]>(
+      'SELECT id FROM cert_topics WHERE certification_id = ? AND topic_order = ? LIMIT 1',
+      [certificationId, topic.order],
+    );
+    const topicId = topicRows[0]?.id;
+    if (!topicId) continue;
+
+    await pool.query(
+      'UPDATE cert_topics SET summary_en = ?, summary_ar = ?, learn_url = ?, time_limit_minutes = ? WHERE id = ?',
+      [topic.summary[0], topic.summary[1], topic.learnUrl, topic.timeLimitMinutes ?? null, topicId],
+    );
+    await pool.query('DELETE FROM quiz_questions WHERE topic_id = ?', [topicId]);
+    for (let i = 0; i < topic.questions.length; i += 1) {
+      const question = topic.questions[i];
+      await pool.query(
+        `INSERT INTO quiz_questions
+           (topic_id, question_order, question_en, question_ar, options_json, correct_index, explanation_en, explanation_ar)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          topicId,
+          i + 1,
+          question.question[0],
+          question.question[1],
+          JSON.stringify(question.options.map(([en, ar]) => ({ en, ar }))),
+          question.correct,
+          question.explanation[0],
+          question.explanation[1],
+        ],
+      );
+      questionCount += 1;
+    }
+  }
+  console.log(`Seeded in-app study content for "${STUDY_CERT_NAME}" (${questionCount} questions).`);
 }
 
 async function seedRoadmaps(
@@ -338,6 +385,7 @@ async function run(): Promise<void> {
   const domainIdBySlug = await seedDomains();
   const certIdByName = await seedCertifications(domainIdBySlug);
   await seedTopics(certIdByName);
+  await seedStudyContent(certIdByName);
   await seedRoadmaps(domainIdBySlug, certIdByName);
   await seedBlueprints(certIdByName);
   const institutionId = await seedDemoInstitution();

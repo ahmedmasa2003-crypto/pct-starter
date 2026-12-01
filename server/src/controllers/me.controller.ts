@@ -3,6 +3,7 @@ import type { Response } from 'express';
 import type { AuthenticatedRequest } from '../middleware/auth';
 import * as certificationRepository from '../repositories/certification.repository';
 import * as institutionRepository from '../repositories/institution.repository';
+import * as quizRepository from '../repositories/quiz.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
 import * as savedRoadmapRepository from '../repositories/saved-roadmap.repository';
 import * as topicRepository from '../repositories/topic.repository';
@@ -13,6 +14,7 @@ import {
   passwordChangeSchema,
   profileUpdateSchema,
   proofSubmissionSchema,
+  quizSubmissionSchema,
   topicToggleSchema,
 } from '../schemas/me.schema';
 import { comparePassword, hashPassword } from '../utils/password';
@@ -59,16 +61,42 @@ export async function addMyCert(req: AuthenticatedRequest, res: Response): Promi
 
 const LOCKED_STATUSES = new Set(['pending_review', 'completed']);
 
+// A quiz is passed with this share of correct answers (the real Microsoft
+// exams need 700 out of 1000, so 70% feels familiar).
+export const QUIZ_PASS_PERCENT = 70;
+
 async function buildTrackerDetail(row: userCertRepository.UserCertRecord) {
-  const [topics, doneIds] = await Promise.all([
+  const [topics, doneIds, quizStats] = await Promise.all([
     topicRepository.findByCertification(row.certification_id),
     topicRepository.findDoneTopicIds(row.id),
+    quizRepository.findStatsByUserCert(row.id, row.certification_id),
   ]);
   const done = new Set(doneIds);
   return {
     cert: row,
-    topics: topics.map((topic) => ({ ...topic, done: done.has(topic.id) })),
+    topics: topics.map((topic) => {
+      const stats = quizStats.get(topic.id);
+      const questionCount = stats?.questionCount ?? 0;
+      return {
+        ...topic,
+        done: done.has(topic.id),
+        has_quiz: questionCount > 0,
+        question_count: questionCount,
+        best_percent: stats?.bestPercent ?? null,
+        quiz_passed: stats?.passed ?? false,
+      };
+    }),
   };
+}
+
+// Nothing ticked = planned, anything ticked = in progress. Only called while
+// the checklist is not locked (never touches pending_review / completed).
+async function syncProgressStatus(row: userCertRepository.UserCertRecord): Promise<void> {
+  const doneCount = (await topicRepository.findDoneTopicIds(row.id)).length;
+  const newStatus = doneCount === 0 ? 'planned' : 'in_progress';
+  if (newStatus !== row.status) {
+    await userCertRepository.setProgressStatus(row.id, newStatus);
+  }
 }
 
 export async function getMyCertDetail(req: AuthenticatedRequest, res: Response): Promise<void> {
@@ -109,18 +137,108 @@ export async function setTopicDone(req: AuthenticatedRequest, res: Response): Pr
     res.status(404).json({ error: 'Topic not found for this certification' });
     return;
   }
+  // A topic with a quiz can only be ticked by passing that quiz.
+  if ((await quizRepository.findQuestionsByTopic(topicId)).length > 0) {
+    res.status(409).json({ error: 'This topic is ticked automatically when you pass its quiz' });
+    return;
+  }
 
   await topicRepository.setDone(row.id, topicId, parsed.data.done);
-
-  // The automatic part: nothing ticked = planned, anything ticked = in progress.
-  const doneCount = (await topicRepository.findDoneTopicIds(row.id)).length;
-  const newStatus = doneCount === 0 ? 'planned' : 'in_progress';
-  if (newStatus !== row.status) {
-    await userCertRepository.setProgressStatus(row.id, newStatus);
-  }
+  await syncProgressStatus(row);
 
   const updated = await userCertRepository.findById(row.id);
   res.status(200).json(await buildTrackerDetail(updated ?? row));
+}
+
+// --- In-app quizzes / practice exam ---
+
+// Loads a tracked cert + one of its topics, or answers 404 and returns null.
+async function findTrackedTopic(req: AuthenticatedRequest, res: Response, userId: number) {
+  const row = await userCertRepository.findOne(userId, Number(req.params.certId));
+  if (!row) {
+    res.status(404).json({ error: 'This certification is not in your tracker' });
+    return null;
+  }
+  const topicId = Number(req.params.topicId);
+  const topic = (await topicRepository.findByCertification(row.certification_id)).find((t) => t.id === topicId);
+  if (!topic) {
+    res.status(404).json({ error: 'Topic not found for this certification' });
+    return null;
+  }
+  const questions = await quizRepository.findQuestionsByTopic(topicId);
+  if (questions.length === 0) {
+    res.status(404).json({ error: 'This topic has no quiz' });
+    return null;
+  }
+  return { row, topic, questions };
+}
+
+export async function getTopicQuiz(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const userId = requireUserId(req, res);
+  if (userId === null) return;
+  const found = await findTrackedTopic(req, res, userId);
+  if (!found) return;
+
+  // The correct answers and explanations are NOT sent here — the server
+  // grades the answers, so they cannot be read from the app beforehand.
+  res.status(200).json({
+    topic: found.topic,
+    passPercent: QUIZ_PASS_PERCENT,
+    questions: found.questions.map((q) => ({
+      id: q.id,
+      question_en: q.question_en,
+      question_ar: q.question_ar,
+      options: q.options_json,
+    })),
+  });
+}
+
+export async function submitTopicQuiz(req: AuthenticatedRequest, res: Response): Promise<void> {
+  const userId = requireUserId(req, res);
+  if (userId === null) return;
+
+  const parsed = quizSubmissionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid input', details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  const found = await findTrackedTopic(req, res, userId);
+  if (!found) return;
+  const { row, topic, questions } = found;
+
+  // Unanswered questions (e.g. the practice exam timer ran out) count as wrong.
+  const chosenById = new Map(parsed.data.answers.map((a) => [a.questionId, a.choice]));
+  const review = questions.map((q) => {
+    const chosen = chosenById.get(q.id) ?? null;
+    return {
+      questionId: q.id,
+      chosen,
+      correctIndex: q.correct_index,
+      correct: chosen === q.correct_index,
+      explanation_en: q.explanation_en,
+      explanation_ar: q.explanation_ar,
+    };
+  });
+  const score = review.filter((r) => r.correct).length;
+  const total = questions.length;
+  const percent = Math.round((score / total) * 100);
+  const passed = percent >= QUIZ_PASS_PERCENT;
+
+  await quizRepository.recordAttempt(row.id, topic.id, score, total, passed);
+
+  // Passing ticks the topic (and so may move planned -> in progress). While
+  // proof is under review or approved the checklist stays as it is.
+  if (passed && !LOCKED_STATUSES.has(row.status)) {
+    await topicRepository.setDone(row.id, topic.id, true);
+    await syncProgressStatus(row);
+  }
+
+  const updated = await userCertRepository.findById(row.id);
+  res.status(200).json({
+    result: { score, total, percent, passed, passPercent: QUIZ_PASS_PERCENT },
+    review,
+    detail: await buildTrackerDetail(updated ?? row),
+  });
 }
 
 export async function submitProof(req: AuthenticatedRequest, res: Response): Promise<void> {

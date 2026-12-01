@@ -26,3 +26,16 @@ export const proofSubmissionSchema = z.object({
 export const addTrackerCertSchema = z.object({
   certificationId: z.coerce.number().int().positive(),
 });
+
+// One chosen option per question. choice is null when the student left a
+// question unanswered (e.g. the practice exam timer ran out).
+export const quizSubmissionSchema = z.object({
+  answers: z
+    .array(
+      z.object({
+        questionId: z.number().int().positive(),
+        choice: z.number().int().min(0).max(9).nullable(),
+      }),
+    )
+    .max(200),
+});
