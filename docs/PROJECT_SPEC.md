@@ -74,11 +74,13 @@ their account to a client institution.
 
 ### 3.3 Client (institution)
 - Client dashboard: total enrolled users, certifications completed this month, most pursued
-  domain, cohort completion rate, chart of completions over time (last 6 months).
+  domain, cohort completion rate (completed ÷ tracked). All real numbers; the "completions over
+  time" chart was removed (Ahmed's decision; there was no history to draw it from).
 - Student progress overview: table (name, domain, completed, in progress, completion %);
   filter by domain, status, timeframe; tap a row → read-only view of that student's tracker.
-- Reports: domain distribution, completion rate over time, provider breakdown.
-  Export each as **CSV** and **PDF** (generated on the server).
+- ~~Reports with CSV/PDF export~~: removed (Ahmed's decision). The Students list and each
+  student's progress page give the institution what it needs.
+- Reviews: approve or reject its own students' finished courses.
 - Settings: institution name, show the join code, regenerate join code.
 - A client only ever sees users of their own institution.
 
@@ -153,7 +155,7 @@ Use migration files (numbered SQL files) and a seed script.
 - `GET /blueprints`, `GET /blueprints/:id`
 - `PATCH /me/profile`, `PATCH /me/password`
 - `/admin/*` — stats, certifications, roadmaps, users, blueprints (admin only)
-- `/client/*` — dashboard, students, students/:id, reports/:type?format=csv|pdf, settings (client only)
+- `/client/*` — dashboard, students, students/:id, students/:id/progress, reviews, settings (client only)
 - `GET /health`
 
 ## 8. Design

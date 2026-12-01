@@ -39,7 +39,6 @@
     "certifications": "الشهادات",
     "users": "المستخدمون",
     "students": "الطلاب",
-    "reports": "التقارير",
     "settings": "الإعدادات",
     "reviews": "المراجعات"
   },
@@ -134,8 +133,6 @@
     "topDomain": "الأكثر إقبالًا",
     "completionRate": "معدل إنجاز المجموعة",
     "studentProgress": "تقدّم الطلاب",
-    "exportCsv": "تصدير CSV",
-    "exportPdf": "تصدير PDF",
     "joinCode": "رمز انضمام المؤسسة",
     "regenerateCode": "إعادة توليد الرمز"
   },

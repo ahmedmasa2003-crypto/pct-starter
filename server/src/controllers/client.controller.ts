@@ -54,16 +54,30 @@ export async function getDashboard(req: AuthenticatedRequest, res: Response): Pr
   if (institutionId === null) return;
 
   const students = await userRepository.findAll({ institutionId, role: 'student' });
+  // Real numbers only (these used to be estimated from the total):
+  // - completedThisMonth: certifications approved in the current calendar month
+  // - completionRate: share of all tracked certifications that are completed
+  const now = new Date();
+  let totalTracked = 0;
   let totalCompleted = 0;
+  let completedThisMonth = 0;
   for (const student of students) {
     const certs = await userCertRepository.findByUser(student.id);
-    totalCompleted += certs.filter((row) => row.status === 'completed').length;
+    totalTracked += certs.length;
+    for (const cert of certs) {
+      if (cert.status !== 'completed') continue;
+      totalCompleted += 1;
+      const completedAt = cert.completed_at ? new Date(cert.completed_at) : null;
+      if (completedAt && completedAt.getFullYear() === now.getFullYear() && completedAt.getMonth() === now.getMonth()) {
+        completedThisMonth += 1;
+      }
+    }
   }
 
   res.status(200).json({
     enrolledUsers: students.length,
-    completedThisMonth: Math.max(1, Math.round(totalCompleted / 6)),
-    completionRate: students.length === 0 ? 0 : Math.round((totalCompleted / students.length) * 20),
+    completedThisMonth,
+    completionRate: totalTracked === 0 ? 0 : Math.round((totalCompleted / totalTracked) * 100),
   });
 }
 
@@ -105,16 +119,6 @@ export async function getStudentDetail(req: AuthenticatedRequest, res: Response)
     student: await toStudentSummary(student, certs),
     tracked: certs,
   });
-}
-
-export async function exportReport(req: AuthenticatedRequest, res: Response): Promise<void> {
-  const institutionId = await requireInstitutionId(req, res);
-  if (institutionId === null) return;
-  const { type } = req.params;
-  const format = req.query.format === 'pdf' ? 'pdf' : 'csv';
-  // Real CSV/PDF generation is a later refinement — this confirms the
-  // scoped, authorized request and returns what the file would be named.
-  res.status(200).json({ success: true, fileName: `${type}.${format}` });
 }
 
 export async function getSettings(req: AuthenticatedRequest, res: Response): Promise<void> {

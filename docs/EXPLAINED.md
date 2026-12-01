@@ -60,8 +60,7 @@ walls.
 
 What changed:
 - The app now talks to a real MySQL database through the server, for everything: logging in,
-  tracking certifications, admin changes, client reports. Nothing is pretend anymore except one
-  small piece noted below.
+  tracking certifications, admin changes, client views. Nothing is pretend anymore.
 - The 3 quick login buttons now sign in with real test accounts that live in the database
   (`admin@pct.test`, `student@pct.test`, `client@pct.test`), instead of faking it.
 - Anything a student does — add a certification, mark it complete, save a roadmap — is saved
@@ -71,8 +70,8 @@ What changed:
   those functions — from "look in a list" to "ask the real server" — and every screen kept
   working exactly the same, because they never talked to the data directly in the first place.
 
-One thing still isn't real: when a client exports a report (CSV or PDF), the app currently says
-"done" without producing an actual file yet. That's a small follow-up, not a redo.
+(At this stage the client's CSV/PDF report export was still simulated. It was later removed from
+the app completely; see "Every number on the client dashboard is real" below.)
 
 To see it: the server now needs a real MySQL database connected (see README.md "Setting up the
 database"), then log in with `student@pct.test` / `Pct12345` (see `docs/DEMO_ACCOUNTS.md` for
@@ -249,3 +248,17 @@ Students used to finish by typing a "credential ID" into a form. That form is go
 
 This is simpler for students (nothing to fill in) and fits our supervisor's point: the app
 decides the status, the student never claims it.
+
+## Every number on the client dashboard is real
+
+The client (university) dashboard shows four numbers: enrolled students, certifications completed
+this month, the most popular domain, and the completion rate. Every one of them is calculated
+from real data in the database:
+
+- **Completed this month** = certifications that a reviewer approved during the current month.
+- **Completion rate** = completed certifications ÷ all certifications the institution's students
+  are tracking.
+
+We removed a "completions over time" chart and a "Reports" page with CSV/PDF export buttons. The
+chart was only a made-up trend (we don't store a monthly history), and the export buttons didn't
+produce real files. We'd rather show less than show something that isn't real.

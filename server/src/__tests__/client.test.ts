@@ -82,6 +82,33 @@ describe('GET /api/client/dashboard', () => {
     expect(response.status).toBe(200);
     expect(response.body.enrolledUsers).toBe(2);
   });
+
+  it('reports real completions: this month, and completed / tracked', async () => {
+    mockedUserRepo.findById.mockResolvedValue({ id: 1, institution_id: 7 } as never);
+    mockedUserRepo.findAll.mockResolvedValue([{ id: 10 }] as never);
+    const today = new Date();
+    mockedUserCertRepo.findByUser.mockResolvedValue([
+      { status: 'completed', completed_at: today }, // this month
+      { status: 'completed', completed_at: new Date(today.getFullYear() - 1, 0, 15) }, // last year
+      { status: 'in_progress', completed_at: null },
+      { status: 'planned', completed_at: null },
+    ] as never);
+    const response = await request(createApp())
+      .get('/api/client/dashboard')
+      .set('Authorization', clientAuthHeader);
+    expect(response.body.completedThisMonth).toBe(1);
+    expect(response.body.completionRate).toBe(50); // 2 of 4 tracked
+  });
+});
+
+describe('client reports were removed', () => {
+  it('GET /api/client/reports/:type no longer exists', async () => {
+    mockedUserRepo.findById.mockResolvedValue({ id: 1, institution_id: 7 } as never);
+    const response = await request(createApp())
+      .get('/api/client/reports/completion-rate?format=csv')
+      .set('Authorization', clientAuthHeader);
+    expect(response.status).toBe(404);
+  });
 });
 
 describe('GET /api/client/students domain filter', () => {
@@ -127,17 +154,6 @@ describe('POST /api/client/settings/regenerate-code', () => {
     expect(response.status).toBe(200);
     expect(typeof response.body.joinCode).toBe('string');
     expect(mockedInstitutionRepo.updateJoinCode).toHaveBeenCalledWith(7, expect.any(String));
-  });
-});
-
-describe('GET /api/client/reports/:type', () => {
-  it('returns a simulated export result', async () => {
-    mockedUserRepo.findById.mockResolvedValue({ id: 1, institution_id: 7 } as never);
-    const response = await request(createApp())
-      .get('/api/client/reports/completion-rate?format=csv')
-      .set('Authorization', clientAuthHeader);
-    expect(response.status).toBe(200);
-    expect(response.body.fileName).toBe('completion-rate.csv');
   });
 });
 

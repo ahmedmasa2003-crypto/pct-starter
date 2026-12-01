@@ -1,7 +1,6 @@
 import { Router } from 'express';
 
 import {
-  exportReport,
   getDashboard,
   getSettings,
   getStudentDetail,
@@ -20,7 +19,6 @@ clientRouter.get('/dashboard', getDashboard);
 clientRouter.get('/students', getStudents);
 clientRouter.get('/students/:id', getStudentDetail);
 clientRouter.get('/students/:id/progress', getStudentProgress);
-clientRouter.get('/reports/:type', exportReport);
 clientRouter.get('/settings', getSettings);
 clientRouter.post('/settings/regenerate-code', regenerateJoinCode);
 

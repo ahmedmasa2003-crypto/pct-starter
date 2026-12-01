@@ -286,3 +286,11 @@
   `credential_*` columns stay in the database (old rows may have them) but are no longer filled;
   the demo seed no longer invents credential IDs. Trade-off: a student who already holds the
   certificate must still finish the checklist; Ahmed chose this for simplicity.
+- **Client Reports page and the "completions over time" chart removed (Ahmed's decision).** The
+  Reports page only simulated CSV/PDF exports, and the 6-month chart was an invented "believable"
+  trend: there is no completion history to draw it from. Removed: the `(client)/reports` screen,
+  its menu item, `GET /client/reports/:type`, the app's `exportReport` and the chart. While doing
+  this, the two dashboard tiles that were also *estimated* were made real: **Completed this month**
+  = certifications approved in the current calendar month (`completed_at`), and **Cohort
+  completion rate** = completed ÷ all tracked certifications of the institution's students. (They
+  used to be "total ÷ 6" and "total ÷ students × 20".)

@@ -9,7 +9,7 @@
 | 5 | Dashboard + roadmaps | Done |
 | 6 | Success Blueprints + profile | Done |
 | 7 | Admin panel | Done |
-| 8 | Client portal + reports | Done (CSV/PDF export is currently simulated — see note below) |
+| 8 | Client portal | Done (Reports/export page removed — see "Change: client Reports and chart removed") |
 | 9 | Testing, security, polish | Not started |
 | 10 | Deploy + Android APK | Not started |
 
@@ -30,8 +30,8 @@ real API in `server/`, which reads and writes a real MySQL database:
 - `app/src/mock/api/` still holds the functions the screens call — they now call the real server
   instead of local arrays — see `docs/DECISIONS.md` for why the functions were designed this way
   from the start (so this swap needed zero changes to any screen).
-- Not yet real: `GET /client/reports/:type` returns a simulated success response instead of a
-  real CSV/PDF file. Real file generation is a follow-up.
+- (The simulated CSV/PDF report export was later removed entirely, so nothing in the app is
+  pretend anymore.)
 
 ## How the demo was built (Phases 3–8, mock-data stage)
 
@@ -251,3 +251,17 @@ npm run seed
 **How to see it:** log in as `student@pct.test` → any certification → add it and tick every
 topic → the status becomes "Awaiting review". Then log in as `client@pct.test` → **Reviews**,
 and approve it.
+
+## Change: client Reports and chart removed
+
+**Done**
+- The **Reports** page (Export CSV / Export PDF) is removed from the client menu, and so is its
+  server endpoint.
+- The **"Completed this month"** bar chart is removed from the client dashboard.
+- The remaining dashboard tiles now show **real** numbers: "Completed this month" counts
+  certifications approved this month, and "Cohort completion rate" is completed ÷ tracked. (Both
+  used to be rough estimates.)
+- Server tests: 106, all passing.
+
+**How to see it:** log in as `client@pct.test`. There is no Reports item in the menu, and the
+dashboard shows 4 tiles and no chart. Approve a review, and "Completed this month" goes up by 1.

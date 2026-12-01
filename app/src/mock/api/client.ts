@@ -9,7 +9,6 @@ export interface ClientDashboard {
   completedThisMonth: number;
   topDomain: Domain | null;
   completionRate: number;
-  completionsOverTime: { month: string; count: number }[];
 }
 
 export interface ClientStudentFilters {
@@ -45,21 +44,7 @@ export async function getClientDashboard(): Promise<ClientDashboard> {
   const topDomainId = [...domainCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const topDomain = domains.find((domain) => domain.id === topDomainId) ?? null;
 
-  // No historical completions log exists yet, so this is a believable,
-  // deterministic 6-month trend built from the current total — same
-  // approach the earlier mock layer used, kept here rather than in the
-  // server until a real history table is worth adding.
-  const totalCompleted = students.reduce((sum, s) => sum + s.completedCount, 0);
-  const completionsOverTime = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date();
-    date.setMonth(date.getMonth() - (5 - index));
-    return {
-      month: date.toLocaleDateString('en-US', { month: 'short' }),
-      count: Math.round((totalCompleted * (index + 1)) / 6),
-    };
-  });
-
-  return { ...dashboard, topDomain, completionsOverTime };
+  return { ...dashboard, topDomain };
 }
 
 export async function getClientStudentDetail(id: number) {
@@ -78,13 +63,6 @@ export async function getClientStudentDetail(id: number) {
     }),
   );
   return { student, tracked: trackedWithDetails.filter((row) => row !== null) };
-}
-
-export async function exportReport(
-  type: 'domain-distribution' | 'completion-rate' | 'provider-breakdown',
-  format: 'csv' | 'pdf',
-): Promise<{ success: true; fileName: string }> {
-  return apiRequest(`/client/reports/${type}?format=${format}`);
 }
 
 export async function getInstitutionSettings() {
