@@ -245,3 +245,7 @@
     means adding one more content file, with no code changes.
   - Migrations 016–018: lesson columns on `cert_topics`, `quiz_questions` (options stored as a
     JSON array of `{en, ar}`), `quiz_attempts`.
+- **Rule for links on web:** a `<Link asChild>` child (e.g. a `Pressable`) must get ONE style object,
+  never an array like `style={[a, b]}`. On web, expo-router throws "You are passing an array of
+  styles to a child of <Slot>". Use `StyleSheet.flatten([a, b])` instead. (Found when the study
+  screen's Next lesson button crashed the web version.)

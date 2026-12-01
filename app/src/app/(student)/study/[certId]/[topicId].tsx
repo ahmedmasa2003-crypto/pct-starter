@@ -128,12 +128,15 @@ function StudyTopic({ certificationId, topicId }: { certificationId: number; top
   // one, so it does not compete with "Start quiz" on the lesson page.
   function renderNextButton(primary: boolean) {
     const background = primary ? theme.primary : theme.backgroundSelected;
+    // Flattened into one object on purpose: on web, a <Link asChild> child must
+    // not receive an array of styles (expo-router throws an error for that).
+    const buttonStyle = StyleSheet.flatten([styles.nextButton, { backgroundColor: background }]);
     const color = primary ? theme.onPrimary : theme.text;
     const arrow = isAr ? '‹' : '›';
     if (!nextTopic) {
       return (
         <Link href={backTo as Href} asChild>
-          <Pressable accessibilityRole="link" style={[styles.nextButton, { backgroundColor: background }]}>
+          <Pressable accessibilityRole="link" style={buttonStyle}>
             <ThemedText type="smallBold" style={{ color }}>
               {t('study.backToChecklist')}
             </ThemedText>
@@ -148,7 +151,7 @@ function StudyTopic({ certificationId, topicId }: { certificationId: number; top
           params: { certId: certificationId, topicId: nextTopic.id },
         }}
         asChild>
-        <Pressable accessibilityRole="link" style={[styles.nextButton, { backgroundColor: background }]}>
+        <Pressable accessibilityRole="link" style={buttonStyle}>
           <ThemedText type="smallBold" style={{ color }}>
             {nextTopic.timeLimitMinutes ? t('study.nextExam') : t('study.nextLesson')} {arrow}
           </ThemedText>
