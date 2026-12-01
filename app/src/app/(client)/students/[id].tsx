@@ -2,51 +2,30 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ThemedText } from '@/components/themed-text';
+import { StudentProgressView } from '@/components/progress/student-progress-view';
 import { useBackTarget } from '@/components/ui/back-button';
-import { Badge, Card } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/screen';
-import { getClientStudentDetail } from '@/mock/api';
-import type { Certification, StudentSummary, TrackerStatus } from '@/mock/types';
-import { statusWithPercent } from '@/utils/tracker-progress';
+import { getClientStudentProgress } from '@/mock/api';
+import type { StudentProgress } from '@/mock/types';
 
-interface TrackedRow {
-  certification: Certification;
-  status: TrackerStatus;
-  topicsDone: number;
-  topicsTotal: number;
-}
-
+// Client: one of the institution's own students — the same progress view the
+// admin sees (the server refuses students from other institutions).
 export default function ClientStudentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const backTo = useBackTarget('/(client)/students');
-
-  const [student, setStudent] = useState<StudentSummary | null>(null);
-  const [tracked, setTracked] = useState<TrackedRow[]>([]);
+  const [progress, setProgress] = useState<StudentProgress | null>(null);
 
   useEffect(() => {
-    getClientStudentDetail(Number(id)).then((detail) => {
-      setStudent(detail?.student ?? null);
-      setTracked(detail?.tracked ?? []);
-    });
+    getClientStudentProgress(Number(id)).then(setProgress);
   }, [id]);
 
-  if (!student) {
-    return <Screen backTo={backTo} />;
+  if (!progress) {
+    return <Screen backTo={backTo} title={t('progress.title')} />;
   }
-
   return (
-    <Screen backTo={backTo} title={student.fullName}>
-      <ThemedText themeColor="textSecondary">{student.email}</ThemedText>
-      <Badge label={`${student.completionPercent}%`} tone="primary" />
-
-      {tracked.map((row) => (
-        <Card key={row.certification.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <ThemedText type="smallBold">{row.certification.name}</ThemedText>
-          <Badge label={statusWithPercent(t, row.status, row.topicsDone, row.topicsTotal)} tone="primary" />
-        </Card>
-      ))}
+    <Screen backTo={backTo} title={progress.student.fullName}>
+      <StudentProgressView progress={progress} />
     </Screen>
   );
 }

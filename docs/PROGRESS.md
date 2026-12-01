@@ -190,3 +190,30 @@ npm run seed
 **Next (optional)**
 - Team review of the lesson text and questions before the defence.
 - More certifications can get study content by adding one content file each.
+
+## Change: no "official exam" step; student progress for admin + client; client approves
+
+**Done**
+- "Book and pass the official exam" is removed from every checklist. Passing the real exam is
+  proven by the credential ID + review instead. Checklists now end with "Take a full practice
+  exam".
+- **Admin → Users → View progress** (students only) shows a student's certifications: status with
+  percent, ticked topics, best quiz scores, credential ID and completion date.
+- **Client → Students → a student** shows the same progress view (it used to show only names and
+  statuses).
+- **Client → Reviews** (new menu item): the institution approves or rejects certificates from its
+  **own** students only. The admin can still review everyone.
+- Server tests: 100, all passing, including tests that a client can't see or approve another
+  institution's student.
+
+**How to run after pulling this change** (from `server/`, once):
+```powershell
+npm run migrate
+npm run seed
+```
+
+**How to see it**
+1. Log in as `client@pct.test` / `Pct12345` → **Reviews**. 3 demo students are waiting. Approve
+   one.
+2. Client → **Students** → tap a student to see their full progress.
+3. Log in as `admin@pct.test` → **Users** → **View progress ›** next to any student.

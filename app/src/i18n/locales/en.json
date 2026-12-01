@@ -121,7 +121,8 @@
     "reject": "Reject",
     "rejectReasonPlaceholder": "Reason for rejecting (the student will see this)",
     "rejectReasonRequired": "Write a reason (at least 3 characters).",
-    "confirmReject": "Confirm reject"
+    "confirmReject": "Confirm reject",
+    "viewProgress": "View progress"
   },
   "client": {
     "dashboardTitle": "Institution dashboard",
@@ -195,5 +196,12 @@
     "nextLesson": "Next lesson",
     "nextExam": "Next: practice exam",
     "backToChecklist": "Back to checklist"
+  },
+  "progress": {
+    "title": "Student progress",
+    "noCerts": "This student isn't tracking any certification yet.",
+    "completedOn": "Completed on {{date}}",
+    "bestQuiz": "best quiz {{percent}}%",
+    "topicsTitle": "Checklist"
   }
 }

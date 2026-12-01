@@ -141,7 +141,10 @@ Use migration files (numbered SQL files) and a seed script.
 - `GET /domains`, `GET /certifications?search&domain&provider&difficulty`, `GET /certifications/:id`
 - `GET/POST/DELETE /me/certs`, `GET /me/certs/:certId`, `PUT /me/certs/:certId/topics/:topicId`,
   `POST /me/certs/:certId/proof` — personal tracker + study checklist + proof
-- `GET /admin/reviews`, `POST /admin/reviews/:id/approve`, `POST /admin/reviews/:id/reject`
+- `GET /admin/reviews`, `POST /admin/reviews/:id/approve`, `POST /admin/reviews/:id/reject` (all students)
+- `GET /client/reviews`, `POST /client/reviews/:id/approve`, `POST /client/reviews/:id/reject`
+  (only the institution's own students)
+- `GET /admin/users/:id/progress`, `GET /client/students/:id/progress` — one student's full progress
 - `GET/POST /me/certs/:certId/topics/:topicId/quiz` — load a quiz (no answers) / submit answers
   (graded on the server)
 - `GET /roadmaps?domain`, `GET /roadmaps/:id`, `POST/DELETE /me/roadmaps/:id`

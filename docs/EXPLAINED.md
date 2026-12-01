@@ -88,8 +88,8 @@ Now the app decides the status, in three steps:
 
 1. **A study checklist.** Every certification has a short list of topics to study, taken from the
    provider's exam areas (for example, AWS Cloud Practitioner has "Cloud concepts", "Security",
-   "Core services", "Billing"), followed by "Take a full practice exam" and "Book and pass the
-   official exam". The student ticks topics as they finish them.
+   "Core services", "Billing"), followed by "Take a full practice exam". The student ticks topics
+   as they finish them.
 2. **The status follows the checklist by itself.** Nothing ticked = *Planned*. Anything ticked =
    *In progress*. The student never picks a status.
 3. **Proof, checked by a person.** Ticking boxes proves nothing, so the checklist alone never
@@ -157,7 +157,7 @@ show buttons on the web version.
 ## Less hassle, plus a percentage
 
 We asked ourselves whether the checklist + proof flow was too much work. One part was: a student
-who already had a certificate still had to tick all six topics before they were allowed to send
+who already had a certificate still had to tick every topic before they were allowed to send
 proof. Ticking boxes doesn't prove anything, so that step only got in the way.
 
 Now the checklist is a **study planner**, not a gate. You can tick topics to track your
@@ -194,8 +194,33 @@ questions, because people who take the exam promise not to share them. For deepe
 *link* to Microsoft's free official course instead of copying it. Every quiz screen says the
 questions are written by PCT and are not official exam questions. Our app helps students
 *prepare*. Only Microsoft can give the real certificate, which is why the last step is still
-"pass the official exam", checked by an admin.
+the credential ID from the real certificate, checked by an admin or by the student's institution.
 
 **If they ask "can't a student cheat by reading the answers?":** no. The app only receives the
 questions. The answers stay on the server, which marks the quiz and only then shows the
 explanations.
+
+## Who checks the certificates, and who can see progress
+
+**Three roles, three views:**
+- The **student** studies, ticks topics or passes quizzes, and sends the credential ID from the
+  real certificate.
+- The **institution** (our "client", for example the university) sees each of its students'
+  progress: every certification, how far along they are, their quiz scores and their credential
+  ID. It can also **approve or reject** its own students' certificates on its new **Reviews**
+  page.
+- The **admin** (the platform owner) can see any student's progress and review any certificate,
+  including students who don't belong to an institution.
+
+**Why let the institution approve?** With hundreds of students, one admin checking every
+certificate becomes a long queue. Each university checking its own students spreads the work,
+and the people checking are the ones who know and care about those students.
+
+**Can a university see or approve another university's students?** No. The server checks every
+request: a university only ever gets its own students back. If it asks for anyone else, the
+server answers "not found", so it can't even tell that student exists. Automated tests check
+this. Every approval also records *who* approved it.
+
+**Why there is no "pass the official exam" checkbox anymore:** ticking a box doesn't prove you
+passed anything. Passing the real exam is proven by the credential ID on the certificate, which
+a person checks. So that box was removed, and the proof step does its job.

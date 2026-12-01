@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,8 @@ import { activateUser, deleteUser, listUsersAdmin, resetUserPassword, suspendUse
 import type { StudentSummary } from '@/mock/types';
 
 export default function AdminUsersScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const [users, setUsers] = useState<StudentSummary[]>([]);
   const [search, setSearch] = useState('');
@@ -74,6 +76,15 @@ export default function AdminUsersScreen() {
             <Badge label={user.status} tone={user.status === 'active' ? 'primary' : 'neutral'} />
           </View>
           <View style={styles.rowActions}>
+            {user.role === 'student' ? (
+              <Link href={{ pathname: '/(admin)/users/[id]', params: { id: user.id } }} asChild>
+                <Pressable accessibilityRole="link">
+                  <ThemedText type="small" style={{ color: theme.primary }}>
+                    {t('admin.viewProgress')} {isAr ? '‹' : '›'}
+                  </ThemedText>
+                </Pressable>
+              </Link>
+            ) : null}
             <Pressable onPress={() => handleToggleStatus(user)}>
               <ThemedText type="small" style={{ color: theme.primary }}>
                 {t(user.status === 'active' ? 'admin.suspend' : 'admin.activate')}

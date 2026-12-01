@@ -1,7 +1,14 @@
 import { apiRequest } from '@/api/client';
-import { mapBlueprint, mapCertification, mapPendingReview, mapRoadmap, mapRoadmapStep } from '@/api/mappers';
+import {
+  mapBlueprint,
+  mapCertification,
+  mapPendingReview,
+  mapRoadmap,
+  mapRoadmapStep,
+  mapStudentProgress,
+} from '@/api/mappers';
 
-import type { Blueprint, Certification, PendingReview, RoadmapStep, StudentSummary } from '../types';
+import type { Blueprint, Certification, PendingReview, RoadmapStep, StudentProgress, StudentSummary } from '../types';
 
 export async function getAdminStats() {
   return apiRequest<{
@@ -87,7 +94,12 @@ export async function listUsersAdmin(): Promise<StudentSummary[]> {
     inProgressCount: user.inProgressCount,
     completionPercent: user.completionPercent,
     status: user.status,
+    role: user.role,
   }));
+}
+
+export async function getStudentProgressAdmin(id: number): Promise<StudentProgress> {
+  return mapStudentProgress(await apiRequest(`/admin/users/${id}/progress`));
 }
 
 export async function suspendUser(id: number): Promise<void> {

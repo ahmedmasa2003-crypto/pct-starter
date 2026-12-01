@@ -249,3 +249,21 @@
   never an array like `style={[a, b]}`. On web, expo-router throws "You are passing an array of
   styles to a child of <Slot>". Use `StyleSheet.flatten([a, b])` instead. (Found when the study
   screen's Next lesson button crashed the web version.)
+- **"Book and pass the official exam" removed from every checklist** (Ahmed's decision, migrations
+  019–020). It was the only self-reported tick left, and it duplicated the proof step: passing the
+  real exam is proven by the credential ID + review, not by a tick. Checklists now end with "Take a
+  full practice exam" (5 topics for the seeded certifications). Tracked certifications whose only
+  tick was that topic went back to Planned. New certifications get only the practice-exam step.
+  This replaces the "sixth topic … stays a manual tick" note above.
+- **The institution (client) can approve its own students' certificates.** `/client/reviews` uses the
+  same handlers as `/admin/reviews` (`review.controller.ts`). A shared scope rule
+  (`controllers/scope.ts`) decides what each role may see: an admin sees every student, a client
+  only students of its own institution. A proof from another institution's student answers 404,
+  so the client can't even tell it exists. The reviewer's own user id is stored in
+  `reviewed_by`, so it is always clear who approved what. Admins keep reviewing everyone,
+  including students with no institution, who can only be reviewed by an admin.
+- **Admin can see each student's progress.** `/admin/users/:id/progress` and
+  `/client/students/:id/progress` (same handler, same scope rule) return every tracked
+  certification with status, ticked topics, best quiz scores and credential. In the app, one
+  shared `StudentProgressView` is used by both the admin (Users → View progress) and the client
+  (Students → a student), and one shared `ReviewListScreen` by both Reviews pages.

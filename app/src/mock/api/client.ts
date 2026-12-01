@@ -1,6 +1,7 @@
 import { apiRequest } from '@/api/client';
+import { mapPendingReview, mapStudentProgress } from '@/api/mappers';
 
-import type { Domain, StudentSummary } from '../types';
+import type { Domain, PendingReview, StudentProgress, StudentSummary } from '../types';
 import { getCertificationById, getDomains } from './student';
 
 export interface ClientDashboard {
@@ -96,4 +97,23 @@ export async function regenerateJoinCode(): Promise<string> {
     method: 'POST',
   });
   return joinCode;
+}
+
+export async function getClientStudentProgress(id: number): Promise<StudentProgress> {
+  return mapStudentProgress(await apiRequest(`/client/students/${id}/progress`));
+}
+
+// --- Proof reviews for the institution's own students ---
+
+export async function listClientReviews(): Promise<PendingReview[]> {
+  const { reviews } = await apiRequest<{ reviews: any[] }>('/client/reviews');
+  return reviews.map(mapPendingReview);
+}
+
+export async function approveClientReview(id: number): Promise<void> {
+  await apiRequest(`/client/reviews/${id}/approve`, { method: 'POST' });
+}
+
+export async function rejectClientReview(id: number, reason: string): Promise<void> {
+  await apiRequest(`/client/reviews/${id}/reject`, { method: 'POST', body: { reason } });
 }

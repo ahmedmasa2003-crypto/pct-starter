@@ -182,4 +182,28 @@ export interface StudentSummary {
   inProgressCount: number;
   completionPercent: number;
   status: UserStatus;
+  // Only filled in the admin user list (it lists every role).
+  role?: UserRole;
+}
+
+// One student's full progress, read-only (admin + client "Student progress").
+export interface ProgressTopic {
+  id: number;
+  order: number;
+  titleEn: string;
+  titleAr: string;
+  done: boolean;
+  hasQuiz: boolean;
+  bestPercent: number | null;
+}
+
+export interface ProgressCert extends UserCert {
+  certificationName: string;
+  provider: string;
+  topics: ProgressTopic[];
+}
+
+export interface StudentProgress {
+  student: { id: number; fullName: string; email: string; status: UserStatus };
+  certs: ProgressCert[];
 }

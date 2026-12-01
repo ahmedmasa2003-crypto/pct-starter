@@ -28,6 +28,7 @@ export const adminNavItems: NavItem[] = [
 export const clientNavItems: NavItem[] = [
   { key: 'dashboard', href: '/(client)', labelKey: 'nav.dashboard', icon: { ios: 'square.grid.2x2', android: 'dashboard', web: 'dashboard' } },
   { key: 'students', href: '/(client)/students', labelKey: 'nav.students', icon: { ios: 'person.2', android: 'group', web: 'group' } },
+  { key: 'reviews', href: '/(client)/reviews', labelKey: 'nav.reviews', icon: { ios: 'checkmark.seal', android: 'verified', web: 'verified' } },
   { key: 'reports', href: '/(client)/reports', labelKey: 'nav.reports', icon: { ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' } },
   { key: 'settings', href: '/(client)/settings', labelKey: 'nav.settings', icon: { ios: 'gearshape', android: 'settings', web: 'settings' } },
 ];

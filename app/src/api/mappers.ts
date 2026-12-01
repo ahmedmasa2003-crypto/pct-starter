@@ -8,6 +8,7 @@ import type {
   CertTopic,
   Domain,
   PendingReview,
+  StudentProgress,
   Roadmap,
   RoadmapStep,
   UserCert,
@@ -65,6 +66,31 @@ export function mapTopic(raw: any): CertTopic {
     questionCount: Number(raw.question_count ?? 0),
     bestPercent: raw.best_percent ?? null,
     quizPassed: Boolean(raw.quiz_passed),
+  };
+}
+
+export function mapStudentProgress(raw: any): StudentProgress {
+  return {
+    student: {
+      id: raw.student.id,
+      fullName: raw.student.full_name,
+      email: raw.student.email,
+      status: raw.student.status,
+    },
+    certs: raw.certs.map((cert: any) => ({
+      ...mapUserCert(cert),
+      certificationName: cert.certification_name,
+      provider: cert.provider,
+      topics: cert.topics.map((topic: any) => ({
+        id: topic.id,
+        order: topic.topic_order,
+        titleEn: topic.title_en,
+        titleAr: topic.title_ar,
+        done: Boolean(topic.done),
+        hasQuiz: Boolean(topic.has_quiz),
+        bestPercent: topic.best_percent ?? null,
+      })),
+    })),
   };
 }
 

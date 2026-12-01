@@ -121,7 +121,8 @@
     "reject": "رفض",
     "rejectReasonPlaceholder": "سبب الرفض (سيظهر للطالب)",
     "rejectReasonRequired": "اكتب سببًا (3 أحرف على الأقل).",
-    "confirmReject": "تأكيد الرفض"
+    "confirmReject": "تأكيد الرفض",
+    "viewProgress": "عرض التقدّم"
   },
   "client": {
     "dashboardTitle": "لوحة تحكم المؤسسة",
@@ -195,5 +196,12 @@
     "nextLesson": "الدرس التالي",
     "nextExam": "التالي: الاختبار التجريبي",
     "backToChecklist": "العودة إلى القائمة"
+  },
+  "progress": {
+    "title": "تقدّم الطالب",
+    "noCerts": "لا يتابع هذا الطالب أي شهادة بعد.",
+    "completedOn": "اكتملت بتاريخ {{date}}",
+    "bestQuiz": "أفضل نتيجة اختبار {{percent}}٪",
+    "topicsTitle": "قائمة الدراسة"
   }
 }
