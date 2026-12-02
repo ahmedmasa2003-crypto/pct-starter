@@ -279,7 +279,7 @@ with this code". The proof lives in our database, not in the picture.
 
 **Questions the committee might ask:**
 - *"Can someone guess a code?"* Practically no. Codes are created with a secure random generator
-  (about 560 trillion possibilities), and the verify page only allows a limited number of tries
+  (about 800 trillion possibilities), and the verify page only allows a limited number of tries
   per minute.
 - *"Doesn't this pretend to be a Microsoft (or AWS) certificate?"* No, on purpose. It is PCT's own
   design with our own logo, it says "Certificate of Completion … PCT study track", and it states
