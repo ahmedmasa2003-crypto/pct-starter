@@ -16,6 +16,58 @@ docs/     Specification, progress, decisions, plain-English explanations
 
 - Node.js 20 or newer (tested with Node 24)
 - MySQL 8 — the app needs the API server running against a real database (see below)
+- Git
+
+## For teammates: quick start
+
+The repository is private. Ahmed must invite you on GitHub first (Settings → Collaborators),
+and you accept the invite from your email.
+
+**First time on your computer** (Windows PowerShell):
+
+1. Install Node.js (LTS), MySQL 8 (with MySQL Workbench) and Git.
+2. Download the project:
+   ```powershell
+   git clone https://github.com/ahmedmasa2003-crypto/pct-starter.git
+   cd pct-starter
+   ```
+3. Create the database and its user: follow **"Setting up the database"** below (steps 1–8).
+4. Set up and start the server:
+   ```powershell
+   cd server
+   npm install
+   copy .env.example .env
+   ```
+   Open `server\.env` in Notepad. Set `DB_PASSWORD` to the `pct_app` password from step 3, and
+   set `JWT_SECRET` to any long random text. Then:
+   ```powershell
+   npm run migrate
+   npm run seed
+   npm run dev
+   ```
+5. In a **second** PowerShell window, start the app:
+   ```powershell
+   cd pct-starter\app
+   npm install
+   npm run web
+   ```
+6. Log in with `student@pct.test` / `Pct12345` (or `admin@pct.test` / `client@pct.test`).
+
+**Every time you pull new changes** (`git pull`), run this once before starting:
+```powershell
+cd server
+npm install
+npm run migrate
+npm run seed
+cd ..\app
+npm install
+```
+`npm run migrate` adds any new database tables or columns. `npm run seed` refreshes the
+catalogue and resets the 12 demo students' progress, so everyone sees the same demo data.
+
+Each person has their **own** database, so data you add (and certificate verification codes)
+exists only on your computer. To find a real code to test **Verify certificate**, log in as
+`admin@pct.test` → **Users** → **View progress** on a demo student with a completed course.
 
 ## Setting up the database (one-time, do this yourself)
 
@@ -109,3 +161,11 @@ This opens the app in your browser. Log in with `student@pct.test` / `Pct12345` 
 - `docs/PROGRESS.md` — which phases are done, and how to run each part
 - `docs/DECISIONS.md` — technical decisions made along the way, and why
 - `docs/EXPLAINED.md` — what was built, explained in simple English for the team
+- `docs/DEMO_ACCOUNTS.md` — every demo login (all use the password `Pct12345`)
+
+**For the discussion (English + Arabic, Markdown + PDF):**
+
+- `docs/PROJECT_SUMMARY_EN/AR` — the project, the tools we used, and why
+- `docs/DISCUSSION_QA_EN/AR` — questions the committee may ask, with answers
+- `docs/SCREENS_GUIDE_EN/AR` — every main screen with a screenshot and a short explanation
+  (images in `docs/screenshots/`)

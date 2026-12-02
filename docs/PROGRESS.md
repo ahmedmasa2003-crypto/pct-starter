@@ -10,8 +10,46 @@
 | 6 | Success Blueprints + profile | Done |
 | 7 | Admin panel | Done |
 | 8 | Client portal | Done (Reports/export page removed — see "Change: client Reports and chart removed") |
-| 9 | Testing, security, polish | Not started |
+| 9 | Testing, security, polish | In progress — 116 server tests passing, security rules in place, small fixes listed below |
 | 10 | Deploy + Android APK | Not started |
+
+## Where we are (2 December 2026)
+
+**Done since the supervisor's feedback**
+- Tracker status is automatic: study checklist → "Awaiting review" when every topic is done →
+  approved by the admin or the student's institution → Completed.
+- Every status shows a percentage ("In progress · 60%").
+- Roadmap steps open the certification details. Every detail page has a Back button. Log out
+  asks for confirmation.
+- In-app study for **Azure AI Fundamentals**: 4 lessons, a quiz per lesson and a timed practice
+  exam, unlocking in order and graded on the server.
+- Admin and client can see each student's full progress. The client approves or rejects its own
+  students' courses.
+- Every approved course gives a **PCT certificate** with a verification code. The admin, the
+  client and the public "Verify a certificate" page can check a code.
+- Client Reports page and its chart were removed; the client dashboard shows real numbers.
+
+**Documents for the discussion** (in `docs/`, English + Arabic, Markdown + PDF)
+- `PROJECT_SUMMARY_EN/AR`: the project, tools and why.
+- `DISCUSSION_QA_EN/AR`: 82 expected questions with answers.
+- `SCREENS_GUIDE_EN/AR`: 21 screenshots, each with a short explanation.
+
+**Known small issues (not fixed yet)**
+- The student Profile page has no "change password" or "join an institution" form. The server
+  already supports both (`PATCH /api/me/password`, join code in `PATCH /api/me/profile`), and the
+  spec asks for them, but there is no screen yet. `PROJECT_SUMMARY` says the Profile has them.
+- The Reviews page title still says "Proof reviews" (`admin.reviewsTitle` in `en.json`/`ar.json`);
+  it should say "Course reviews".
+- Admin → Users shows raw dates (e.g. `2026-11-04T09:23:45.000Z`) instead of a readable date.
+- Admin → Certifications: the "name" box placeholder says "Certifications" instead of
+  "Certification name".
+
+**Next**
+- Fix the small issues above.
+- Phase 10: put the web app on Vercel, the API + MySQL on Railway, and build the Android APK.
+
+**For teammates:** see README.md → "For teammates: quick start". After every `git pull`, run
+`npm install`, `npm run migrate` and `npm run seed` in `server/`, and `npm install` in `app/`.
 
 ## The app now talks to a real server
 
