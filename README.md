@@ -20,8 +20,7 @@ docs/     Specification, progress, decisions, plain-English explanations
 
 ## For teammates: quick start
 
-The repository is private. Ahmed must invite you on GitHub first (Settings → Collaborators),
-and you accept the invite from your email.
+The repository is private. When `git clone` asks you to sign in, use the team's GitHub account.
 
 **First time on your computer** (Windows PowerShell):
 
