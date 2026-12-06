@@ -42,7 +42,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "deploy:web": "expo export --platform web && node scripts/prepare-web-deploy.js && cd dist && npx vercel deploy --prod --yes --name pct-web"
   },
   "private": true,
   "allowScripts": {
