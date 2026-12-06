@@ -24,8 +24,8 @@ import { statusWithPercent, trackerPercent } from '@/utils/tracker-progress';
 
 export default function CertificationDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  // Back returns to whoever opened this page (roadmap, dashboard), else the catalogue.
-  const backTo = useBackTarget('/(student)/catalogue');
+  // Back returns to whoever opened this page (roadmap, dashboard), else the roadmaps page.
+  const backTo = useBackTarget('/(student)/roadmaps');
   const certificationId = Number(id);
   const { t, i18n } = useTranslation();
   const theme = useTheme();

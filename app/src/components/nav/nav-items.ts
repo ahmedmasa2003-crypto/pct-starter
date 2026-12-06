@@ -11,7 +11,6 @@ export interface NavItem {
 export const studentNavItems: NavItem[] = [
   { key: 'dashboard', href: '/(student)', labelKey: 'nav.dashboard', icon: { ios: 'square.grid.2x2', android: 'dashboard', web: 'dashboard' } },
   { key: 'roadmaps', href: '/(student)/roadmaps', labelKey: 'nav.roadmaps', icon: { ios: 'map', android: 'map', web: 'map' } },
-  { key: 'catalogue', href: '/(student)/catalogue', labelKey: 'nav.catalogue', icon: { ios: 'list.bullet', android: 'list', web: 'list' } },
   { key: 'blueprints', href: '/(student)/blueprints', labelKey: 'nav.blueprints', icon: { ios: 'star', android: 'star', web: 'star' } },
   { key: 'profile', href: '/(student)/profile', labelKey: 'nav.profile', icon: { ios: 'person.crop.circle', android: 'person', web: 'person' } },
 ];
