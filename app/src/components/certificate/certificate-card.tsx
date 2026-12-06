@@ -17,9 +17,11 @@ const GREY = '#4B5563';
 // also available as an image file from the server (certificateImageUrl).
 // PCT's own design — it never copies a provider's certificate or logo.
 export function CertificateCard({ certificate }: { certificate: Certificate }) {
-  const { t, i18n } = useTranslation();
+  // The certificate is always in English, whatever language the app is in.
+  const { i18n } = useTranslation();
+  const t = i18n.getFixedT('en');
   const date = certificate.completedAt
-    ? new Date(certificate.completedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(certificate.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
   return (
@@ -45,7 +47,6 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
           {certificate.verificationCode}
         </Text>
 
-        <Text style={styles.note}>{t('certificate.disclaimer', { provider: certificate.provider })}</Text>
       </View>
     </View>
   );
@@ -71,5 +72,4 @@ const styles = StyleSheet.create({
   course: { color: DARK_GREEN, fontWeight: '600', fontSize: 18, textAlign: 'center' },
   codeLabel: { marginTop: Spacing.two },
   code: { color: INK, fontWeight: '700', fontSize: 18, letterSpacing: 2, fontFamily: 'monospace', textAlign: 'center' },
-  note: { color: GREY, fontSize: 11, textAlign: 'center', marginTop: Spacing.two },
 });

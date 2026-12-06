@@ -239,9 +239,6 @@ function StudyTopic({ certificationId, topicId }: { certificationId: number; top
             )}
           </Card>
 
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('study.disclaimer')}
-          </ThemedText>
 
           {renderNextButton(false)}
         </>

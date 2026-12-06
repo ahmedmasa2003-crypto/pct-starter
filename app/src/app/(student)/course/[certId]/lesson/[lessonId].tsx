@@ -138,9 +138,6 @@ function Lesson({ certificationId, lessonId }: { certificationId: number; lesson
         </Card>
       ) : null}
 
-      <ThemedText type="small" themeColor="textSecondary">
-        {t('study.disclaimer')}
-      </ThemedText>
     </Screen>
   );
 }

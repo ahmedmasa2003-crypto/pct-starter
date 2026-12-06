@@ -3,8 +3,7 @@
 // needed on the server).
 //
 // IMPORTANT: this is PCT's OWN certificate design. It must never copy a
-// provider's certificate, logo or layout, and it always says it is not an
-// official certification from that provider.
+// provider's certificate, logo or layout.
 
 export interface CertificateData {
   studentName: string;
@@ -70,7 +69,6 @@ export function renderCertificateSvg(data: CertificateData): string {
     text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; text-anchor: middle; }
     .brand { font-size: 22px; font-weight: 700; fill: ${GREEN}; letter-spacing: 2px; }
     .title { font-size: 46px; font-weight: 700; fill: ${DARK}; letter-spacing: 3px; }
-    .ar { font-size: 26px; fill: ${GREEN}; }
     .small { font-size: 20px; fill: ${GREY}; }
     .name { font-size: 50px; font-weight: 700; fill: #111827; }
     .course { font-size: 32px; font-weight: 600; fill: ${DARK}; }
@@ -87,7 +85,6 @@ export function renderCertificateSvg(data: CertificateData): string {
   <text x="600" y="192" class="brand">PCT — CERTIFICATION TRACKER</text>
 
   <text x="600" y="262" class="title">CERTIFICATE OF COMPLETION</text>
-  <text x="600" y="300" class="ar" direction="rtl">شهادة إتمام</text>
 
   <text x="600" y="350" class="small">This certifies that</text>
   <text x="600" y="410" class="name">${name}</text>
@@ -97,10 +94,6 @@ export function renderCertificateSvg(data: CertificateData): string {
 
   <text x="600" y="${afterCourseY + 70}" class="small">Verification code</text>
   <text x="600" y="${afterCourseY + 106}" class="code">${code}</text>
-  <text x="600" y="${afterCourseY + 138}" class="note">Check it in the PCT app: "Verify a certificate".</text>
-
-  <text x="600" y="768" class="note">Issued by PCT for completing study on the platform. This is not an official ${provider} certification;</text>
-  <text x="600" y="790" class="note">official certifications are awarded only by ${provider} after passing its exam.</text>
 </svg>
 `;
 }

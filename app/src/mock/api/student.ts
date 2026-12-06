@@ -266,3 +266,8 @@ export async function verifyCertificate(code: string): Promise<Certificate | nul
 export function certificateImageUrl(code: string): string {
   return `${API_BASE_URL}/verify/${encodeURIComponent(code)}/certificate.svg`;
 }
+
+// The certificate as a PDF file (opens in the browser, where it can be saved).
+export function certificatePdfUrl(code: string): string {
+  return `${API_BASE_URL}/verify/${encodeURIComponent(code)}/certificate.pdf`;
+}

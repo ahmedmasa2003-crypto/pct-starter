@@ -75,7 +75,7 @@ describe('GET /api/verify/:code/certificate.svg (public image)', () => {
     expect(svg).toContain('CERTIFICATE OF COMPLETION');
     expect(svg).toContain('Sara Ahmed');
     expect(svg).toContain('PCT-7KQ2M-X9D4R');
-    expect(svg).toContain('This is not an official Microsoft certification');
+    expect(svg).not.toMatch(/[؀-ۿ]/);
   });
 
   it('escapes names so they cannot inject code into the image', () => {
@@ -89,6 +89,30 @@ describe('GET /api/verify/:code/certificate.svg (public image)', () => {
     expect(svg).not.toContain('<script>');
     expect(svg).toContain('&lt;script&gt;');
     expect(escapeXml('"&\'')).toBe('&quot;&amp;&apos;');
+  });
+});
+
+describe('GET /api/verify/:code/certificate.pdf (public PDF)', () => {
+  it('returns the certificate as a downloadable PDF', async () => {
+    mockedUserCertRepo.findCertificateByCode.mockResolvedValue(CERTIFICATE as never);
+    const response = await request(createApp())
+      .get('/api/verify/PCT-7KQ2M-X9D4R/certificate.pdf')
+      .buffer(true)
+      .parse((res, done) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () => done(null, Buffer.concat(chunks)));
+      });
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('application/pdf');
+    expect(response.headers['content-disposition']).toContain('PCT-certificate-PCT-7KQ2M-X9D4R.pdf');
+    expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('answers 404 for an unknown code', async () => {
+    mockedUserCertRepo.findCertificateByCode.mockResolvedValue(null);
+    const response = await request(createApp()).get('/api/verify/PCT-AAAAA-BBBBB/certificate.pdf');
+    expect(response.status).toBe(404);
   });
 });
 

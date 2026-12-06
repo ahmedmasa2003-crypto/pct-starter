@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 
 import type { AuthenticatedRequest } from '../middleware/auth';
 import * as userCertRepository from '../repositories/user-cert.repository';
+import { renderCertificatePdf } from '../utils/certificate-pdf';
 import { renderCertificateSvg } from '../utils/certificate-svg';
 import { normalizeVerificationCode, VERIFICATION_CODE_PATTERN } from '../utils/verification-code';
 
@@ -74,4 +75,22 @@ export async function getCertificateImage(req: Request, res: Response): Promise<
     .type('image/svg+xml')
     .set('Content-Disposition', `inline; filename="PCT-certificate-${row.verification_code}.svg"`)
     .send(svg);
+}
+
+// GET /api/verify/:code/certificate.pdf — public: the certificate as a PDF to save.
+export async function getCertificatePdf(req: Request, res: Response): Promise<void> {
+  const row = await findByCodeOr404(req, res);
+  if (!row) return;
+  const pdf = await renderCertificatePdf({
+    studentName: row.student_name,
+    certificationName: row.certification_name,
+    provider: row.provider,
+    completedAt: row.completed_at,
+    verificationCode: row.verification_code ?? '',
+  });
+  res
+    .status(200)
+    .type('application/pdf')
+    .set('Content-Disposition', `attachment; filename="PCT-certificate-${row.verification_code}.pdf"`)
+    .send(pdf);
 }

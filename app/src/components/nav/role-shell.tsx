@@ -89,8 +89,11 @@ function BottomBar({ items }: { items: NavItem[] }) {
           const active = pathname === item.href;
           return (
             <Link key={item.key} href={item.href} asChild>
-              <Pressable style={styles.bottomBarItem}>
+              <Pressable style={styles.bottomBarItem} accessibilityLabel={t(item.labelKey)}>
                 <SymbolView tintColor={active ? theme.primary : theme.textSecondary} name={item.icon} size={22} />
+                <ThemedText type="small" numberOfLines={1} style={[styles.bottomBarLabel, { color: active ? theme.primary : theme.textSecondary }]}>
+                  {t(item.labelKey)}
+                </ThemedText>
               </Pressable>
             </Link>
           );
@@ -101,6 +104,9 @@ function BottomBar({ items }: { items: NavItem[] }) {
           accessibilityRole="button"
           accessibilityLabel={t('common.logOut')}>
           <SymbolView tintColor={theme.textSecondary} name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }} size={22} />
+          <ThemedText type="small" numberOfLines={1} style={[styles.bottomBarLabel, { color: theme.textSecondary }]}>
+            {t('common.logOut')}
+          </ThemedText>
         </Pressable>
         {logOutDialog}
       </ThemedView>
@@ -129,5 +135,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingVertical: Spacing.two,
   },
-  bottomBarItem: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
+  bottomBarItem: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: Spacing.one },
+  bottomBarLabel: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
 });

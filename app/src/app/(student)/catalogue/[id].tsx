@@ -174,9 +174,6 @@ function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps)
               </ThemedText>
             </Pressable>
           </Link>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('study.disclaimer')}
-          </ThemedText>
         </Card>
       ) : null}
 
@@ -185,9 +182,6 @@ function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps)
           <ThemedText type="smallBold">{t('study.bannerTitle')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {t('study.bannerHint')}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('study.disclaimer')}
           </ThemedText>
         </Card>
       ) : null}

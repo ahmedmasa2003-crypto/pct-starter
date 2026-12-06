@@ -4,6 +4,8 @@ import { BackHandler, Platform, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 // Works out where "Back" should go for a detail page.
 // A screen that links to a detail page can pass its own path as ?back=...
@@ -29,6 +31,7 @@ interface BackButtonProps {
 export function BackButton({ to }: BackButtonProps) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
   const isRtl = i18n.dir() === 'rtl';
 
   const goBack = useCallback(() => {
@@ -52,15 +55,27 @@ export function BackButton({ to }: BackButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={t('common.back')}
       hitSlop={8}
-      style={styles.button}>
+      style={[styles.button, { backgroundColor: theme.backgroundElement }]}>
       {/* The arrow points the other way in Arabic, because "back" is to the right. */}
-      <ThemedText type="linkPrimary">
-        {isRtl ? '›' : '‹'} {t('common.back')}
+      <ThemedText type="smallBold" style={{ color: theme.primary }}>
+        {isRtl ? '›' : '‹'}
+      </ThemedText>
+      <ThemedText type="smallBold" style={{ color: theme.primary }}>
+        {t('common.back')}
       </ThemedText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  // A rounded pill in the app's own surface colour, like the cards and chips.
+  button: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    minHeight: 40,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Spacing.five,
+  },
 });

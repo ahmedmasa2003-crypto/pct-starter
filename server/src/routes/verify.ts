@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 
-import { getCertificateImage, verifyCertificate } from '../controllers/certificate.controller';
+import { getCertificateImage, getCertificatePdf, verifyCertificate } from '../controllers/certificate.controller';
 
 // Public (no login) — limited per IP so nobody can try codes in bulk.
 const verifyLimiter = rateLimit({
@@ -17,3 +17,4 @@ export const verifyRouter = Router();
 verifyRouter.use(verifyLimiter);
 verifyRouter.get('/:code', verifyCertificate);
 verifyRouter.get('/:code/certificate.svg', getCertificateImage);
+verifyRouter.get('/:code/certificate.pdf', getCertificatePdf);

@@ -218,7 +218,10 @@
     "imageTitle": "Certificate image",
     "imageHint": "Open the certificate as an image file in your browser. From there you can save it, print it, or attach it to your CV.",
     "openImage": "Open certificate image",
-    "codeOnCertificate": "Certificate code: {{code}}"
+    "codeOnCertificate": "Certificate code: {{code}}",
+    "pdfTitle": "Download your certificate",
+    "pdfHint": "Get your certificate as a PDF file to save, print or share.",
+    "downloadPdf": "Download PDF"
   },
   "verify": {
     "title": "Verify a certificate",

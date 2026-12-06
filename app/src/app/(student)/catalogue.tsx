@@ -19,15 +19,14 @@ export default function CatalogueScreen() {
   const [domains, setDomains] = useState<Domain[]>([]);
   const [certifications, setCertifications] = useState<Certification[]>([]);
   const [search, setSearch] = useState('');
-  const [domainId, setDomainId] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     getDomains().then(setDomains);
   }, []);
 
   useEffect(() => {
-    getCertifications({ search, domainId }).then(setCertifications);
-  }, [search, domainId]);
+    getCertifications({ search }).then(setCertifications);
+  }, [search]);
 
   const domainName = (id: number) => {
     const domain = domains.find((d) => d.id === id);
@@ -44,22 +43,6 @@ export default function CatalogueScreen() {
         placeholderTextColor={theme.textSecondary}
         style={[styles.search, { color: theme.text, backgroundColor: theme.backgroundElement }]}
       />
-
-      <View style={styles.filterRow}>
-        <FilterChip
-          label={t('catalogue.all')}
-          active={domainId === undefined}
-          onPress={() => setDomainId(undefined)}
-        />
-        {domains.map((domain) => (
-          <FilterChip
-            key={domain.id}
-            label={isAr ? domain.nameAr : domain.nameEn}
-            active={domainId === domain.id}
-            onPress={() => setDomainId(domain.id)}
-          />
-        ))}
-      </View>
 
       {certifications.length === 0 ? (
         <EmptyState message={t('catalogue.searchPlaceholder')} />
@@ -89,26 +72,8 @@ export default function CatalogueScreen() {
   );
 }
 
-function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.chip,
-        { borderColor: active ? theme.primary : theme.backgroundSelected, backgroundColor: active ? theme.primarySurface : 'transparent' },
-      ]}>
-      <ThemedText type="small" style={active ? { color: theme.primary } : undefined}>
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   search: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16, width: '100%' },
-  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderWidth: 1, borderRadius: Spacing.five, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   // The title takes the free space and wraps, so the badge always stays inside the card.
   certHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
   certTitle: { flex: 1 },
