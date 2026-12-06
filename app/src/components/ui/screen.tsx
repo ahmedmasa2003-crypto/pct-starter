@@ -19,7 +19,15 @@ interface ScreenProps {
 // centered max-width column, optional title, and optional scrolling.
 export function Screen({ title, children, scroll = true, backTo }: ScreenProps) {
   const Container = scroll ? ScrollView : View;
-  const containerProps = scroll ? { contentContainerStyle: styles.scrollContent } : { style: styles.plainContent };
+  // The keyboard must never cover a field: iOS lifts the content by the
+  // keyboard height, and the extra bottom space lets any field scroll above it.
+  const containerProps = scroll
+    ? {
+        contentContainerStyle: styles.scrollContent,
+        automaticallyAdjustKeyboardInsets: true,
+        keyboardShouldPersistTaps: 'handled' as const,
+      }
+    : { style: styles.plainContent };
 
   return (
     <ThemedView style={styles.root}>
@@ -43,7 +51,7 @@ export function Screen({ title, children, scroll = true, backTo }: ScreenProps) 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   safeArea: { flex: 1 },
-  scrollContent: { flexGrow: 1, alignItems: 'center' },
+  scrollContent: { flexGrow: 1, alignItems: 'center', paddingBottom: Spacing.six },
   plainContent: { flex: 1, alignItems: 'center' },
   inner: { width: '100%', maxWidth: MaxContentWidth, padding: Spacing.four, gap: Spacing.four },
   title: { marginBottom: Spacing.one },
