@@ -1,0 +1,14 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/catalogue/:id", "destination": "/catalogue/[id]" },
+    { "source": "/roadmaps/:id", "destination": "/roadmaps/[id]" },
+    { "source": "/blueprints/:id", "destination": "/blueprints/[id]" },
+    { "source": "/certificate/:certId", "destination": "/certificate/[certId]" },
+    { "source": "/course/:certId/lesson/:lessonId", "destination": "/course/[certId]/lesson/[lessonId]" },
+    { "source": "/course/:certId", "destination": "/course/[certId]" },
+    { "source": "/study/:certId/:topicId", "destination": "/study/[certId]/[topicId]" },
+    { "source": "/users/:id", "destination": "/users/[id]" },
+    { "source": "/students/:id", "destination": "/students/[id]" }
+  ]
+}
