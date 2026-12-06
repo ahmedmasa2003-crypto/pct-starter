@@ -91,6 +91,6 @@ export async function getCertificatePdf(req: Request, res: Response): Promise<vo
   res
     .status(200)
     .type('application/pdf')
-    .set('Content-Disposition', `attachment; filename="PCT-certificate-${row.verification_code}.pdf"`)
+    .set('Content-Disposition', `inline; filename="PCT-certificate-${row.verification_code}.pdf"`)
     .send(pdf);
 }
