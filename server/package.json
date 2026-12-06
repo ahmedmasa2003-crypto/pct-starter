@@ -1,7 +1,7 @@
 {
   "name": "pct-server",
   "version": "1.0.0",
-  "description": "PCT (Professional Certification Tracker) — REST API",
+  "description": "PCT (Professional Certification Tracker) \u2014 REST API",
   "main": "dist/src/index.js",
   "private": true,
   "scripts": {
@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "migrate": "tsx scripts/migrate.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "migrate:prod": "node dist/scripts/migrate.js",
+    "seed:prod": "node dist/scripts/seed.js"
   },
   "keywords": [],
   "author": "",

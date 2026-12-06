@@ -5,7 +5,9 @@ import type { RowDataPacket } from 'mysql2';
 
 import { pool } from '../src/config/db';
 
-const MIGRATIONS_DIR = join(__dirname, '..', 'migrations');
+// Relative to where the command is run (the server folder, both with tsx and
+// from the compiled dist/), so the same file works in development and online.
+const MIGRATIONS_DIR = join(process.cwd(), 'migrations');
 
 interface MigrationRow extends RowDataPacket {
   name: string;
