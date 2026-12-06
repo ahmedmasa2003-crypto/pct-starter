@@ -15,6 +15,7 @@ import {
   unsaveRoadmap,
   updateProfile,
 } from '../controllers/me.controller';
+import { completeLesson, getCourse, getLesson, submitLessonQuiz } from '../controllers/course.controller';
 import { getMyCertificate } from '../controllers/certificate.controller';
 import { authenticate } from '../middleware/auth';
 
@@ -28,6 +29,10 @@ meRouter.get('/certs/:certId', getMyCertDetail);
 meRouter.put('/certs/:certId/topics/:topicId', setTopicDone);
 meRouter.get('/certs/:certId/topics/:topicId/quiz', getTopicQuiz);
 meRouter.post('/certs/:certId/topics/:topicId/quiz', submitTopicQuiz);
+meRouter.get('/certs/:certId/course', getCourse);
+meRouter.get('/certs/:certId/lessons/:lessonId', getLesson);
+meRouter.post('/certs/:certId/lessons/:lessonId/complete', completeLesson);
+meRouter.post('/certs/:certId/lessons/:lessonId/quiz', submitLessonQuiz);
 meRouter.get('/certs/:certId/certificate', getMyCertificate);
 meRouter.delete('/certs/:certId', removeMyCert);
 

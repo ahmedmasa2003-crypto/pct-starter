@@ -4,7 +4,7 @@ import { pool } from '../src/config/db';
 import { DEFAULT_FINAL_TOPICS } from '../src/repositories/topic.repository';
 import { hashPassword } from '../src/utils/password';
 import { generateVerificationCode } from '../src/utils/verification-code';
-import { AZURE_AI_FUNDAMENTALS_STUDY, STUDY_CERT_NAME } from './study-content/azure-ai-fundamentals';
+import { AZURE_AI_COURSE, COURSE_CERT_NAME } from './study-content/azure-ai-course';
 import { CERT_TOPICS } from './topics-data';
 
 // Demo accounts only. Change this password (or delete the demo accounts)
@@ -142,10 +142,15 @@ async function seedCertifications(domainIdBySlug: Map<string, number>): Promise<
 // steps. Unknown names (e.g. added by an admin) get just the final steps.
 async function seedTopics(certIdByName: Map<string, number>): Promise<void> {
   for (const [name, certificationId] of certIdByName) {
-    const topics = [
-      ...(CERT_TOPICS[name] ?? []),
-      ...DEFAULT_FINAL_TOPICS.map((topic) => [topic.titleEn, topic.titleAr] as const),
-    ];
+    // A course certification has one checklist topic per chapter (ticked by
+    // finishing the chapter) and no extra manual final step.
+    const topics =
+      name === COURSE_CERT_NAME
+        ? AZURE_AI_COURSE.map((chapter) => chapter.title)
+        : [
+            ...(CERT_TOPICS[name] ?? []),
+            ...DEFAULT_FINAL_TOPICS.map((topic) => [topic.titleEn, topic.titleAr] as const),
+          ];
     for (let i = 0; i < topics.length; i += 1) {
       const [titleEn, titleAr] = topics[i];
       await pool.query(
@@ -154,54 +159,122 @@ async function seedTopics(certIdByName: Map<string, number>): Promise<void> {
         [certificationId, i + 1, titleEn, titleAr],
       );
     }
+    await pool.query('DELETE FROM cert_topics WHERE certification_id = ? AND topic_order > ?', [
+      certificationId,
+      topics.length,
+    ]);
   }
   console.log(`Seeded study topics for ${certIdByName.size} certifications.`);
 }
 
-// In-app lessons + original quizzes, currently for one certification only
-// (Azure AI Fundamentals) as a working demo of the study feature.
-// Questions are deleted and re-inserted each run so edits to the content
-// file always show up. Students' quiz attempts are kept (they point at the
-// topic, not at individual questions).
-async function seedStudyContent(certIdByName: Map<string, number>): Promise<void> {
-  const certificationId = certIdByName.get(STUDY_CERT_NAME);
+// The structured course (chapters -> video / slides / quiz lessons), for one
+// certification only (Azure AI Fundamentals). Chapters and lessons are updated
+// in place by their order, so students' progress (which points at lesson ids)
+// survives a re-run; questions are deleted and re-inserted so content edits
+// always show up.
+async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
+  const certificationId = certIdByName.get(COURSE_CERT_NAME);
   if (!certificationId) return;
 
+  // The old topic-based quizzes of this certification are replaced by course quizzes.
+  await pool.query(
+    'DELETE q FROM quiz_questions q JOIN cert_topics t ON t.id = q.topic_id WHERE t.certification_id = ?',
+    [certificationId],
+  );
+
+  let lessonCount = 0;
   let questionCount = 0;
-  for (const topic of AZURE_AI_FUNDAMENTALS_STUDY) {
+  for (let c = 0; c < AZURE_AI_COURSE.length; c += 1) {
+    const chapter = AZURE_AI_COURSE[c];
     const [topicRows] = await pool.query<IdRow[]>(
       'SELECT id FROM cert_topics WHERE certification_id = ? AND topic_order = ? LIMIT 1',
-      [certificationId, topic.order],
+      [certificationId, c + 1],
     );
-    const topicId = topicRows[0]?.id;
-    if (!topicId) continue;
-
     await pool.query(
-      'UPDATE cert_topics SET summary_en = ?, summary_ar = ?, learn_url = ?, time_limit_minutes = ? WHERE id = ?',
-      [topic.summary[0], topic.summary[1], topic.learnUrl, topic.timeLimitMinutes ?? null, topicId],
+      `INSERT INTO course_chapters (certification_id, chapter_order, title_en, title_ar, topic_id) VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE title_en = VALUES(title_en), title_ar = VALUES(title_ar), topic_id = VALUES(topic_id)`,
+      [certificationId, c + 1, chapter.title[0], chapter.title[1], topicRows[0]?.id ?? null],
     );
-    await pool.query('DELETE FROM quiz_questions WHERE topic_id = ?', [topicId]);
-    for (let i = 0; i < topic.questions.length; i += 1) {
-      const question = topic.questions[i];
+    const [chapterRows] = await pool.query<IdRow[]>(
+      'SELECT id FROM course_chapters WHERE certification_id = ? AND chapter_order = ?',
+      [certificationId, c + 1],
+    );
+    const chapterId = chapterRows[0].id;
+
+    for (let l = 0; l < chapter.lessons.length; l += 1) {
+      const lesson = chapter.lessons[l];
+      const slidesJson =
+        lesson.type === 'slides'
+          ? JSON.stringify(
+              lesson.slides.map(([title, body]) => ({
+                title: { en: title[0], ar: title[1] },
+                body: { en: body[0], ar: body[1] },
+              })),
+            )
+          : null;
       await pool.query(
-        `INSERT INTO quiz_questions
-           (topic_id, question_order, question_en, question_ar, options_json, correct_index, explanation_en, explanation_ar)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO course_lessons
+           (chapter_id, lesson_order, type, title_en, title_ar, duration_minutes, video_url, slides_json, source_url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE type = VALUES(type), title_en = VALUES(title_en), title_ar = VALUES(title_ar),
+           duration_minutes = VALUES(duration_minutes), video_url = VALUES(video_url),
+           slides_json = VALUES(slides_json), source_url = VALUES(source_url)`,
         [
-          topicId,
-          i + 1,
-          question.question[0],
-          question.question[1],
-          JSON.stringify(question.options.map(([en, ar]) => ({ en, ar }))),
-          question.correct,
-          question.explanation[0],
-          question.explanation[1],
+          chapterId, l + 1, lesson.type, lesson.title[0], lesson.title[1], lesson.minutes,
+          lesson.type === 'video' ? lesson.videoUrl : null, slidesJson, lesson.source,
         ],
       );
-      questionCount += 1;
+      lessonCount += 1;
+      if (lesson.type !== 'quiz') continue;
+
+      const [lessonRows] = await pool.query<IdRow[]>(
+        'SELECT id FROM course_lessons WHERE chapter_id = ? AND lesson_order = ?',
+        [chapterId, l + 1],
+      );
+      await pool.query('DELETE FROM quiz_questions WHERE lesson_id = ?', [lessonRows[0].id]);
+      for (let q = 0; q < lesson.questions.length; q += 1) {
+        const question = lesson.questions[q];
+        await pool.query(
+          `INSERT INTO quiz_questions
+             (lesson_id, question_order, question_en, question_ar, options_json, correct_index, explanation_en, explanation_ar)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            lessonRows[0].id, q + 1, question.question[0], question.question[1],
+            JSON.stringify(question.options.map(([en, ar]) => ({ en, ar }))),
+            question.correct, question.explanation[0], question.explanation[1],
+          ],
+        );
+        questionCount += 1;
+      }
     }
+    // A lesson removed from the end of a chapter is removed from the database too.
+    await pool.query('DELETE FROM course_lessons WHERE chapter_id = ? AND lesson_order > ?', [chapterId, chapter.lessons.length]);
   }
-  console.log(`Seeded in-app study content for "${STUDY_CERT_NAME}" (${questionCount} questions).`);
+  await pool.query('DELETE FROM course_chapters WHERE certification_id = ? AND chapter_order > ?', [
+    certificationId,
+    AZURE_AI_COURSE.length,
+  ]);
+
+  // Checklist ticks that were given by the old topic quizzes do not match the
+  // new chapters: drop any tick whose chapter is not really finished yet.
+  await pool.query(
+    `DELETE uct FROM user_cert_topics uct
+       JOIN course_chapters ch ON ch.topic_id = uct.topic_id
+       JOIN user_certs uc ON uc.id = uct.user_cert_id
+     WHERE uc.status IN ('planned', 'in_progress')
+       AND ch.certification_id = ?
+       AND EXISTS (SELECT 1 FROM course_lessons l WHERE l.chapter_id = ch.id AND NOT EXISTS (
+             SELECT 1 FROM user_lesson_progress p
+             WHERE p.lesson_id = l.id AND p.user_cert_id = uct.user_cert_id AND p.completed_at IS NOT NULL))`,
+    [certificationId],
+  );
+  await pool.query(
+    `UPDATE user_certs uc SET uc.status = 'planned', uc.started_at = NULL
+     WHERE uc.certification_id = ? AND uc.status = 'in_progress'
+       AND NOT EXISTS (SELECT 1 FROM user_cert_topics t WHERE t.user_cert_id = uc.id)`,
+    [certificationId],
+  );
+  console.log(`Seeded course "${COURSE_CERT_NAME}": ${AZURE_AI_COURSE.length} chapters, ${lessonCount} lessons, ${questionCount} questions.`);
 }
 
 async function seedRoadmaps(
@@ -380,6 +453,13 @@ async function seedDemoStudents(
           result.insertId,
           topic.id,
         ]);
+        // Course certification: a ticked chapter has all its lessons completed.
+        await pool.query(
+          `INSERT INTO user_lesson_progress (user_cert_id, lesson_id, completed_at)
+           SELECT ?, l.id, NOW() FROM course_lessons l JOIN course_chapters ch ON ch.id = l.chapter_id
+           WHERE ch.topic_id = ?`,
+          [result.insertId, topic.id],
+        );
       }
     }
   }
@@ -390,7 +470,7 @@ async function run(): Promise<void> {
   const domainIdBySlug = await seedDomains();
   const certIdByName = await seedCertifications(domainIdBySlug);
   await seedTopics(certIdByName);
-  await seedStudyContent(certIdByName);
+  await seedCourse(certIdByName);
   await seedRoadmaps(domainIdBySlug, certIdByName);
   await seedBlueprints(certIdByName);
   const institutionId = await seedDemoInstitution();

@@ -2,7 +2,6 @@
 // seed.ts. These follow each provider's published exam areas, simplified for
 // students. The seed adds DEFAULT_FINAL_TOPICS (practice exam + official
 // exam) after these, so every checklist ends the same way.
-import { AZURE_AI_FUNDAMENTALS_TOPICS, STUDY_CERT_NAME } from './study-content/azure-ai-fundamentals';
 
 type Topic = readonly [en: string, ar: string];
 
@@ -164,7 +163,6 @@ export const CERT_TOPICS: Record<string, readonly Topic[]> = {
 
   // Follows exam AI-901 (replaced AI-900 in June 2026); these topics also have
   // in-app lessons and quizzes — see study-content/azure-ai-fundamentals.ts.
-  [STUDY_CERT_NAME]: AZURE_AI_FUNDAMENTALS_TOPICS,
   'AWS Certified AI Practitioner': [
     ['Fundamentals of AI and machine learning', 'أساسيات الذكاء الاصطناعي وتعلّم الآلة'],
     ['Fundamentals of generative AI', 'أساسيات الذكاء الاصطناعي التوليدي'],

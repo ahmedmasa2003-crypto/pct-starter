@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { createApp } from '../app';
+import * as courseRepository from '../repositories/course.repository';
 import * as institutionRepository from '../repositories/institution.repository';
 import * as quizRepository from '../repositories/quiz.repository';
 import * as roadmapRepository from '../repositories/roadmap.repository';
@@ -13,6 +14,7 @@ import { hashPassword } from '../utils/password';
 import { signToken } from '../utils/jwt';
 
 jest.mock('../repositories/certification.repository');
+jest.mock('../repositories/course.repository');
 jest.mock('../repositories/institution.repository');
 jest.mock('../repositories/quiz.repository');
 jest.mock('../repositories/roadmap.repository');
@@ -34,6 +36,8 @@ const authHeader = `Bearer ${signToken({ sub: 1, role: 'student' })}`;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // By default a certification has no structured course.
+  jest.mocked(courseRepository).findChapters.mockResolvedValue([]);
   // By default no topic has a quiz (plain checklist behaviour).
   mockedQuizRepo.findStatsByUserCert.mockResolvedValue(new Map());
   mockedQuizRepo.findQuestionsByTopic.mockResolvedValue([]);

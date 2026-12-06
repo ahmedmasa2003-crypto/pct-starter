@@ -1,6 +1,7 @@
 import type { Response } from 'express';
 
 import type { AuthenticatedRequest } from '../middleware/auth';
+import * as courseRepository from '../repositories/course.repository';
 import * as certificationRepository from '../repositories/certification.repository';
 import * as institutionRepository from '../repositories/institution.repository';
 import * as quizRepository from '../repositories/quiz.repository';
@@ -59,21 +60,24 @@ export async function addMyCert(req: AuthenticatedRequest, res: Response): Promi
 // for review automatically (pending_review); only a reviewer — an admin, or the
 // student's institution — can move it to completed (review.controller.ts).
 
-const LOCKED_STATUSES = new Set(['pending_review', 'completed']);
+export const LOCKED_STATUSES = new Set(['pending_review', 'completed']);
 
 // A quiz is passed with this share of correct answers (the real Microsoft
 // exams need 700 out of 1000, so 70% feels familiar).
 export const QUIZ_PASS_PERCENT = 70;
 
 async function buildTrackerDetail(row: userCertRepository.UserCertRecord) {
-  const [topics, doneIds, quizStats] = await Promise.all([
+  const [topics, doneIds, quizStats, chapters] = await Promise.all([
     topicRepository.findByCertification(row.certification_id),
     topicRepository.findDoneTopicIds(row.id),
     quizRepository.findStatsByUserCert(row.id, row.certification_id),
+    courseRepository.findChapters(row.certification_id),
   ]);
   const done = new Set(doneIds);
   return {
     cert: row,
+    // true: progress comes from the structured course (chapters / lessons).
+    has_course: chapters.length > 0,
     topics: topics.map((topic) => {
       const stats = quizStats.get(topic.id);
       const questionCount = stats?.questionCount ?? 0;
@@ -118,7 +122,7 @@ function firstUnpassedEarlierQuiz(
 //   some topics done      -> in progress
 //   EVERY topic done      -> sent for review automatically (pending_review),
 //                            to the admin and the student's institution.
-async function syncProgressStatus(row: userCertRepository.UserCertRecord): Promise<void> {
+export async function syncProgressStatus(row: userCertRepository.UserCertRecord): Promise<void> {
   const [topics, doneIds] = await Promise.all([
     topicRepository.findByCertification(row.certification_id),
     topicRepository.findDoneTopicIds(row.id),
@@ -169,6 +173,12 @@ export async function setTopicDone(req: AuthenticatedRequest, res: Response): Pr
   const topicId = Number(req.params.topicId);
   if (!topics.some((topic) => topic.id === topicId)) {
     res.status(404).json({ error: 'Topic not found for this certification' });
+    return;
+  }
+  // A chapter's topic is ticked by finishing the chapter's lessons.
+  const chapters = await courseRepository.findChapters(row.certification_id);
+  if (chapters.some((chapter) => chapter.topic_id === topicId)) {
+    res.status(409).json({ error: 'This topic is ticked automatically when you finish the chapter' });
     return;
   }
   // A topic with a quiz can only be ticked by passing that quiz.

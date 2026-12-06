@@ -32,3 +32,11 @@ export const quizSubmissionSchema = z.object({
     )
     .max(200),
 });
+
+// What the app reports when a video / slides lesson is finished. The server
+// cannot watch the video, so these are checked as far as they can be:
+// a reported watch share must be at least 90%, slides must report the last slide.
+export const lessonCompleteSchema = z.object({
+  watchedPercent: z.number().min(0).max(100).optional(),
+  reachedLastSlide: z.boolean().optional(),
+});
