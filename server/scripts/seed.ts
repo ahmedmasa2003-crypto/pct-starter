@@ -4,7 +4,8 @@ import { pool } from '../src/config/db';
 import { DEFAULT_FINAL_TOPICS } from '../src/repositories/topic.repository';
 import { hashPassword } from '../src/utils/password';
 import { generateVerificationCode } from '../src/utils/verification-code';
-import { AZURE_AI_COURSE, COURSE_CERT_NAME } from './study-content/azure-ai-course';
+import { COURSES } from './study-content/courses';
+import type { CourseDef } from './study-content/course-types';
 import { CERT_TOPICS } from './topics-data';
 
 // Demo accounts only. Change this password (or delete the demo accounts)
@@ -144,9 +145,9 @@ async function seedTopics(certIdByName: Map<string, number>): Promise<void> {
   for (const [name, certificationId] of certIdByName) {
     // A course certification has one checklist topic per chapter (ticked by
     // finishing the chapter) and no extra manual final step.
-    const topics =
-      name === COURSE_CERT_NAME
-        ? AZURE_AI_COURSE.map((chapter) => chapter.title)
+    const course = COURSES.find((c) => c.certName === name);
+    const topics = course
+        ? course.chapters.map((chapter) => chapter.title)
         : [
             ...(CERT_TOPICS[name] ?? []),
             ...DEFAULT_FINAL_TOPICS.map((topic) => [topic.titleEn, topic.titleAr] as const),
@@ -167,14 +168,20 @@ async function seedTopics(certIdByName: Map<string, number>): Promise<void> {
   console.log(`Seeded study topics for ${certIdByName.size} certifications.`);
 }
 
-// The structured course (chapters -> video / slides / quiz lessons), for one
-// certification only (Azure AI Fundamentals). Chapters and lessons are updated
+// The structured courses (chapters -> video / slides / quiz lessons): see
+// study-content/courses.ts for which certifications have one. Chapters and lessons are updated
 // in place by their order, so students' progress (which points at lesson ids)
 // survives a re-run; questions are deleted and re-inserted so content edits
 // always show up.
 async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
-  const certificationId = certIdByName.get(COURSE_CERT_NAME);
-  if (!certificationId) return;
+  for (const course of COURSES) {
+    const certificationId = certIdByName.get(course.certName);
+    if (certificationId) await seedOneCourse(certificationId, course);
+  }
+}
+
+async function seedOneCourse(certificationId: number, course: CourseDef): Promise<void> {
+  const chapters = course.chapters;
 
   // The old topic-based quizzes of this certification are replaced by course quizzes.
   await pool.query(
@@ -184,8 +191,8 @@ async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
 
   let lessonCount = 0;
   let questionCount = 0;
-  for (let c = 0; c < AZURE_AI_COURSE.length; c += 1) {
-    const chapter = AZURE_AI_COURSE[c];
+  for (let c = 0; c < chapters.length; c += 1) {
+    const chapter = chapters[c];
     const [topicRows] = await pool.query<IdRow[]>(
       'SELECT id FROM cert_topics WHERE certification_id = ? AND topic_order = ? LIMIT 1',
       [certificationId, c + 1],
@@ -262,7 +269,7 @@ async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
   }
   await pool.query('DELETE FROM course_chapters WHERE certification_id = ? AND chapter_order > ?', [
     certificationId,
-    AZURE_AI_COURSE.length,
+    chapters.length,
   ]);
 
   // Checklist ticks that were given by the old topic quizzes do not match the
@@ -284,7 +291,7 @@ async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
        AND NOT EXISTS (SELECT 1 FROM user_cert_topics t WHERE t.user_cert_id = uc.id)`,
     [certificationId],
   );
-  console.log(`Seeded course "${COURSE_CERT_NAME}": ${AZURE_AI_COURSE.length} chapters, ${lessonCount} lessons, ${questionCount} questions.`);
+  console.log(`Seeded course "${course.certName}": ${chapters.length} chapters, ${lessonCount} lessons, ${questionCount} questions.`);
 }
 
 async function seedRoadmaps(

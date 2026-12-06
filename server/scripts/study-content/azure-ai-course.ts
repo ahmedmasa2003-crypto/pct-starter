@@ -8,6 +8,7 @@
 //   questions ("exam dumps") may ever be added here.
 // - Each lesson links to the Microsoft Learn page it summarises.
 import { AZURE_AI_FUNDAMENTALS_STUDY, type StudyQuestion } from './azure-ai-fundamentals';
+import { quiz, slides, video, type ChapterDef } from './course-types';
 import {
   SLIDES_AI_CONCEPTS,
   SLIDES_EXAM,
@@ -16,7 +17,6 @@ import {
   SLIDES_SPEECH,
   SLIDES_TEXT,
   SLIDES_VISION,
-  type Bilingual,
   type SlideDef,
 } from './azure-ai-course-slides';
 
@@ -24,27 +24,6 @@ export const COURSE_CERT_NAME = 'Microsoft Certified: Azure AI Fundamentals';
 
 const LEARN = 'https://learn.microsoft.com/en-us/training/modules/';
 const PATH = 'https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/';
-const youtube = (id: string) => `https://www.youtube.com/watch?v=${id}`;
-
-export type LessonDef =
-  | { type: 'video'; title: Bilingual; minutes: number; videoUrl: string; source: string }
-  | { type: 'slides'; title: Bilingual; minutes: number; slides: readonly SlideDef[]; source: string }
-  | { type: 'quiz'; title: Bilingual; minutes: number; questions: readonly StudyQuestion[]; source: string };
-
-export interface ChapterDef {
-  title: Bilingual;
-  lessons: readonly LessonDef[];
-}
-
-const video = (title: Bilingual, id: string, minutes: number, source: string): LessonDef => ({
-  type: 'video', title, minutes, videoUrl: youtube(id), source,
-});
-const slides = (title: Bilingual, deck: readonly SlideDef[], source: string): LessonDef => ({
-  type: 'slides', title, minutes: Math.max(3, deck.length), slides: deck, source,
-});
-const quiz = (title: Bilingual, questions: readonly StudyQuestion[], source: string): LessonDef => ({
-  type: 'quiz', title, minutes: Math.max(3, questions.length), questions, source,
-});
 
 const pool = (order: number) => AZURE_AI_FUNDAMENTALS_STUDY[order - 1].questions;
 const pick = (questions: readonly StudyQuestion[], ...indexes: number[]) => indexes.map((i) => questions[i]);
