@@ -166,7 +166,9 @@ function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps)
             {t('course.bannerHint')}
           </ThemedText>
           <Link href={`/(student)/course/${cert.certificationId}` as Href} asChild>
-            <Pressable accessibilityRole="link" style={[styles.primaryButton, { backgroundColor: theme.primary }]}>
+            <Pressable
+              accessibilityRole="link"
+              style={StyleSheet.flatten([styles.primaryButton, { backgroundColor: theme.primary }])}>
               <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
                 {t('course.open')} {isAr ? '‹' : '›'}
               </ThemedText>

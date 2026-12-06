@@ -121,7 +121,8 @@ function LessonRow({ lesson, certificationId, isAr }: { lesson: CourseLesson; ce
       accessibilityRole="link"
       accessibilityState={{ disabled: lesson.locked }}
       accessibilityLabel={`${title}. ${meta}${lesson.locked ? `. ${t('course.locked')}` : ''}`}
-      style={[styles.lessonRow, { opacity: lesson.locked ? 0.55 : 1 }]}>
+      // Flattened: a <Link asChild> child must not get a style array on web.
+      style={StyleSheet.flatten([styles.lessonRow, { opacity: lesson.locked ? 0.55 : 1 }])}>
       <View style={[styles.typeIcon, { backgroundColor: theme.primarySurface }]}>
         <ThemedText type="smallBold" style={{ color: theme.primary }}>
           {TYPE_ICON[lesson.type]}
