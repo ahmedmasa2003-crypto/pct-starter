@@ -1,6 +1,6 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { VideoPlayer } from '@/components/course/video-player';
@@ -190,7 +190,9 @@ interface VideoLessonProps {
 function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [percent, setPercent] = useState<number | null>(null);
+  // Web counts the real watch time, so it starts at 0%. A phone cannot report
+  // progress (null), so there the button stays available.
+  const [percent, setPercent] = useState<number | null>(Platform.OS === 'web' ? 0 : null);
   const [isBusy, setIsBusy] = useState(false);
   const id = youtubeId(videoUrl);
 
@@ -231,16 +233,19 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
             : t('course.watchMore', { percent, required: MIN_WATCH_PERCENT })}
         </ThemedText>
       ) : null}
-      <Pressable
-        disabled={!enabled}
-        onPress={() => void finish()}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !enabled }}
-        style={[styles.button, { backgroundColor: theme.primary, opacity: enabled ? 1 : 0.5 }]}>
-        <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
-          {isDone ? `✓ ${t('course.done')}` : t('course.finishedVideo')}
-        </ThemedText>
-      </Pressable>
+      {/* Hidden until the video is (almost) watched: at its end the lesson finishes by itself. */}
+      {ready || isDone ? (
+        <Pressable
+          disabled={!enabled}
+          onPress={() => void finish()}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !enabled }}
+          style={[styles.button, { backgroundColor: theme.primary, opacity: enabled ? 1 : 0.5 }]}>
+          <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
+            {isDone ? `✓ ${t('course.done')}` : t('course.finishedVideo')}
+          </ThemedText>
+        </Pressable>
+      ) : null}
     </>
   );
 }
