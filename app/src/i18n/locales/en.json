@@ -230,5 +230,42 @@
     "invalid": "No certificate found with this code",
     "invalidHint": "Check the code for typing mistakes. A code looks like PCT-XXXXX-XXXXX.",
     "loginLink": "Verify a certificate"
+  },
+  "course": {
+    "title": "Course",
+    "chaptersProgress": "{{done}} of {{total}} chapters completed",
+    "lessonsProgress": "{{done}} of {{total}} lessons",
+    "orderHint": "Lessons open in order. Finish a lesson to unlock the next one, and finish a chapter to unlock the next chapter.",
+    "completeHint": "Every chapter is complete.",
+    "chapterLocked": "Locked — finish the previous chapter first",
+    "locked": "Locked",
+    "done": "Done",
+    "minutes": "{{count}} min",
+    "type": {
+      "video": "Video",
+      "slides": "Slides",
+      "quiz": "Quiz"
+    },
+    "finishedVideo": "I finished this video",
+    "watchedEnough": "Watched {{percent}}% — you can finish now.",
+    "watchMore": "Watched {{percent}}% — watch at least {{required}}% to continue.",
+    "openVideo": "Open the video",
+    "slideOf": "Slide {{number}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "doneButton": "Done",
+    "reachLastSlide": "Go through all the slides to finish this lesson.",
+    "quizIntro": "{{count}} questions. Score {{percent}}% or more to pass. You can retry as many times as you like — your best score is kept.",
+    "nextLesson": "Next lesson",
+    "backToCourse": "Back to the course",
+    "source": "Source: this lesson summarises the official Microsoft Learn page.",
+    "openSource": "Open on Microsoft Learn",
+    "finishedTitle": "Course finished — sent for review",
+    "finishedHint": "A reviewer will approve it, and then your PCT certificate is ready.",
+    "open": "Open the course",
+    "bannerTitle": "Course",
+    "bannerHint": "This certification is a full course with videos, slides and quizzes. Lessons open in order — finishing every chapter completes the course.",
+    "chapterRow": "{{done}} of {{total}} lessons",
+    "chaptersTickHint": "Each chapter is ticked automatically when you finish all its lessons."
   }
 }

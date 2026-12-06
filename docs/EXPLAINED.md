@@ -290,3 +290,28 @@ with this code". The proof lives in our database, not in the picture.
   course, provider, date). Never the student's email or anything else.
 - *"Could a student put code into their name to break the certificate?"* No. Every value is
   cleaned (escaped) before it goes into the image, and an automated test checks this.
+
+## The Azure AI Fundamentals course
+
+The course is split into **chapters**, and each chapter has **lessons** in a fixed order:
+a video, a short slide deck and a quiz. A lesson is locked until the one before it is finished, and
+a chapter is locked until the chapter before it is finished.
+
+- **Video:** you press "I finished this video". On the web the player counts how much you really
+  watched, and the button only works after 90%.
+- **Slides:** you must reach the last slide, then press "Done".
+- **Quiz:** you need 70%. You can try again as often as you like, and we keep your best score.
+
+The rules are checked **on the server**, not only in the app. If someone tries to call the API
+directly to skip a lesson, the server answers "403 – complete the previous lesson first".
+
+When every chapter is finished the course is sent for review automatically, and after approval the
+student gets the PCT certificate.
+
+**Copyright:** we never copy Microsoft's content. Videos are only links to Microsoft's own YouTube
+channel. The slides and the practice questions were written by our team, and each lesson links to the
+Microsoft Learn page it summarises.
+
+Questions the committee may ask:
+- *"Can a student skip ahead?"* No. The server refuses locked lessons, and an automated test proves it.
+- *"Where do the questions come from?"* We wrote them. They are not real exam questions.

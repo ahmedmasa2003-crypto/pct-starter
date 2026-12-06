@@ -230,5 +230,42 @@
     "invalid": "لا توجد شهادة بهذا الرمز",
     "invalidHint": "تأكد من كتابة الرمز بشكل صحيح. شكل الرمز: PCT-XXXXX-XXXXX.",
     "loginLink": "التحقق من شهادة"
+  },
+  "course": {
+    "title": "المساق",
+    "chaptersProgress": "أُنجز {{done}} من {{total}} فصول",
+    "lessonsProgress": "{{done}} من {{total}} دروس",
+    "orderHint": "تُفتح الدروس بالترتيب. أنهِ درسًا لتفتح الدرس التالي، وأنهِ فصلًا لتفتح الفصل التالي.",
+    "completeHint": "اكتملت جميع الفصول.",
+    "chapterLocked": "مقفل — أنهِ الفصل السابق أولًا",
+    "locked": "مقفل",
+    "done": "تم",
+    "minutes": "{{count}} دقيقة",
+    "type": {
+      "video": "فيديو",
+      "slides": "شرائح",
+      "quiz": "اختبار"
+    },
+    "finishedVideo": "أنهيت هذا الفيديو",
+    "watchedEnough": "شاهدت {{percent}}% — يمكنك الإنهاء الآن.",
+    "watchMore": "شاهدت {{percent}}% — شاهد {{required}}% على الأقل للمتابعة.",
+    "openVideo": "افتح الفيديو",
+    "slideOf": "الشريحة {{number}} من {{total}}",
+    "back": "السابق",
+    "next": "التالي",
+    "doneButton": "تم",
+    "reachLastSlide": "تصفّح جميع الشرائح لإنهاء هذا الدرس.",
+    "quizIntro": "{{count}} أسئلة. احصل على {{percent}}% أو أكثر للنجاح. يمكنك إعادة المحاولة كما تشاء — نحتفظ بأفضل نتيجة.",
+    "nextLesson": "الدرس التالي",
+    "backToCourse": "العودة إلى المساق",
+    "source": "المصدر: يلخّص هذا الدرس صفحة Microsoft Learn الرسمية.",
+    "openSource": "افتح في Microsoft Learn",
+    "finishedTitle": "اكتمل المساق — أُرسل للمراجعة",
+    "finishedHint": "سيعتمده مراجع، وبعدها تصبح شهادة PCT جاهزة.",
+    "open": "افتح المساق",
+    "bannerTitle": "المساق",
+    "bannerHint": "هذه الشهادة مساق كامل بمقاطع فيديو وشرائح واختبارات. تُفتح الدروس بالترتيب، وإنهاء كل الفصول يُكمل المساق.",
+    "chapterRow": "{{done}} من {{total}} دروس",
+    "chaptersTickHint": "يُؤشَّر كل فصل تلقائيًا عند إنهاء جميع دروسه."
   }
 }

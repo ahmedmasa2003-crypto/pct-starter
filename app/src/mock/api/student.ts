@@ -80,10 +80,12 @@ export async function addMyCert(_userId: number, certificationId: number): Promi
 export interface TrackerDetail {
   cert: UserCert;
   topics: CertTopic[];
+  // true: progress comes from the structured course (chapters and lessons).
+  hasCourse: boolean;
 }
 
-function mapTrackerDetail(raw: { cert: any; topics: any[] }): TrackerDetail {
-  return { cert: mapUserCert(raw.cert), topics: raw.topics.map(mapTopic) };
+function mapTrackerDetail(raw: { cert: any; topics: any[]; has_course?: boolean }): TrackerDetail {
+  return { cert: mapUserCert(raw.cert), topics: raw.topics.map(mapTopic), hasCourse: raw.has_course ?? false };
 }
 
 // Only call this for a certification already in the tracker — the server

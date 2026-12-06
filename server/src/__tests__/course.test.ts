@@ -217,7 +217,7 @@ describe('POST quiz', () => {
     expect(topics.setDone).not.toHaveBeenCalled();
   });
 
-  it('passes at exactly 70% and completes the chapter, ticking its topic', async () => {
+  it('passes with 80% and completes the chapter, ticking its topic', async () => {
     setup([11, 12]);
     course.findQuestionsByLesson.mockResolvedValue(QUESTIONS.slice(0, 10) as never);
     // 5 questions: 3.5 is not possible, so use 4/5 = 80%; and check the 70% boundary with 7/10 below.

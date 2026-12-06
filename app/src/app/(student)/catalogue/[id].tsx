@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -129,7 +129,7 @@ interface TrackerSectionProps {
 function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const { cert, topics } = detail;
+  const { cert, topics, hasCourse } = detail;
 
   const doneCount = topics.filter((topic) => topic.done).length;
   // Once every topic is done the course is sent for review automatically, and
@@ -159,7 +159,26 @@ function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps)
         </Card>
       ) : null}
 
-      {hasStudy ? (
+      {hasCourse ? (
+        <Card>
+          <ThemedText type="smallBold">{t('course.bannerTitle')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('course.bannerHint')}
+          </ThemedText>
+          <Link href={`/(student)/course/${cert.certificationId}` as Href} asChild>
+            <Pressable accessibilityRole="link" style={[styles.primaryButton, { backgroundColor: theme.primary }]}>
+              <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
+                {t('course.open')} {isAr ? '‹' : '›'}
+              </ThemedText>
+            </Pressable>
+          </Link>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('study.disclaimer')}
+          </ThemedText>
+        </Card>
+      ) : null}
+
+      {hasStudy && !hasCourse ? (
         <Card>
           <ThemedText type="smallBold">{t('study.bannerTitle')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
@@ -174,10 +193,26 @@ function TrackerSection({ detail, isAr, isBusy, onToggle }: TrackerSectionProps)
       <Card>
         <ThemedText type="smallBold">{t('tracker.checklistTitle')}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {isLocked ? t('tracker.lockedHint') : t('tracker.checklistHint')}
+          {hasCourse ? t('course.chaptersTickHint') : isLocked ? t('tracker.lockedHint') : t('tracker.checklistHint')}
         </ThemedText>
         {topics.map((topic) =>
-          topic.hasQuiz ? (
+          hasCourse ? (
+            // Course chapters tick themselves when every lesson is finished.
+            <View key={topic.id} style={styles.topicRow} accessibilityState={{ checked: topic.done }}>
+              <View
+                style={[
+                  styles.checkbox,
+                  { borderColor: theme.primary, backgroundColor: topic.done ? theme.primary : 'transparent' },
+                ]}>
+                {topic.done ? (
+                  <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
+                    ✓
+                  </ThemedText>
+                ) : null}
+              </View>
+              <ThemedText style={styles.topicTitle}>{isAr ? topic.titleAr : topic.titleEn}</ThemedText>
+            </View>
+          ) : topic.hasQuiz ? (
             // Ticked only by passing the quiz, so the row opens the lesson.
             <Link
               key={topic.id}

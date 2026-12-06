@@ -328,3 +328,16 @@
   the shared `VerifyCertificateScreen` inside their normal menu layout. It is named
   `verify-certificate` so its URL never clashes with the public `/verify` page, which stays (linked
   from the login page) for people without an account, such as employers.
+- **Structured courses (Azure AI Fundamentals).** New tables `course_chapters`, `course_lessons`
+  (type video/slides/quiz) and `user_lesson_progress`; the unlock rules live in
+  `server/src/utils/course-gating.ts` and are re-checked on every API call (locked = 403). Why:
+  progress must not be skippable by calling the API directly.
+- **Each chapter is linked to one checklist topic.** Finishing a chapter ticks its topic, so the
+  existing status / review / certificate flow is reused unchanged. Why: smallest change that keeps
+  everything else working. Manual ticking of those topics is blocked (409).
+- **Videos are links only** to the official Microsoft Learn YouTube channel (AI-901 series, ids checked
+  with YouTube oEmbed). On the web the player counts the seconds really played (needs 90%). The phone
+  player (WebView) cannot report progress, so on phones the button is not gated. Why: no extra
+  native module for the YouTube API; the server cannot watch videos anyway.
+- **Slides and extra questions are original**; older topic quiz questions of the same course were
+  reused and regrouped (no real exam questions). Chapter 6 holds the practice exam as two quizzes.

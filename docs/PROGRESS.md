@@ -340,3 +340,16 @@ npm run seed
 
 **How to see it:** log in as `admin@pct.test` or `client@pct.test` → **Verify certificate** →
 type `PCT-3TYWW-SWKWF`.
+
+## Change: Azure AI Fundamentals as a full structured course
+- **Done:** 6 chapters / 27 lessons (videos, original slides in English + Arabic, 43 original quiz
+  questions). Lessons unlock in order, chapters unlock in order, quizzes need 70% (retries allowed,
+  best score kept). Finishing every chapter sends the course for review, then the certificate.
+- **Server:** migrations 023-027, `GET /api/me/certs/:id/course`, `GET .../lessons/:lessonId`,
+  `POST .../lessons/:lessonId/complete`, `POST .../lessons/:lessonId/quiz`. Tests: `course.test.ts`.
+- **App:** Course screen (accordion), lesson screen (video / slides / quiz), button on the
+  certification page. English + Arabic.
+- **How to run:** `cd server && npm run migrate && npm run seed`, then start server and app as usual.
+  Log in as `student@pct.test` / `Pct12345`, add "Azure AI Fundamentals", press "Open the course".
+- **Known limits:** not tested on a real phone (WebView video). The old topic-quiz screen still
+  exists for certifications that get topic quizzes later; no certification uses it now.
