@@ -82,7 +82,7 @@ export function renderCertificateSvg(data: CertificateData): string {
   <!-- PCT badge: a check mark inside a circle (the app's own simple logo) -->
   <circle cx="600" cy="120" r="38" fill="${GREEN}"/>
   <path d="M582 121 L596 135 L620 107" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="600" y="192" class="brand">PCT — CERTIFICATION TRACKER</text>
+  <text x="600" y="192" class="brand">PCT</text>
 
   <text x="600" y="262" class="title">CERTIFICATE OF COMPLETION</text>
 

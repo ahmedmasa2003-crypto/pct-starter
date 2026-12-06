@@ -45,7 +45,7 @@ export function renderCertificatePdf(data: CertificateData): Promise<Buffer> {
       .strokeColor('#FFFFFF')
       .stroke();
 
-    centred('PCT - CERTIFICATION TRACKER', 138, 13, 'Helvetica-Bold', GREEN, 1.5);
+    centred('PCT', 138, 13, 'Helvetica-Bold', GREEN, 1.5);
     centred('CERTIFICATE OF COMPLETION', 170, 30, 'Helvetica-Bold', DARK, 2);
     centred('This certifies that', 236, 14, 'Helvetica', GREY);
     centred(data.studentName, 262, 34, 'Helvetica-Bold', INK);
