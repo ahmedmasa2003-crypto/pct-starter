@@ -69,7 +69,9 @@ export default function CatalogueScreen() {
             <Pressable>
               <Card>
                 <View style={styles.certHeader}>
-                  <ThemedText type="smallBold">{cert.name}</ThemedText>
+                  <ThemedText type="smallBold" style={styles.certTitle}>
+                    {cert.name}
+                  </ThemedText>
                   <Badge label={t(`difficulty.${cert.difficulty}`)} tone="primary" />
                 </View>
                 <ThemedText type="small" themeColor="textSecondary">
@@ -107,5 +109,7 @@ const styles = StyleSheet.create({
   search: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16, width: '100%' },
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: { borderWidth: 1, borderRadius: Spacing.five, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
-  certHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  // The title takes the free space and wraps, so the badge always stays inside the card.
+  certHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
+  certTitle: { flex: 1 },
 });
