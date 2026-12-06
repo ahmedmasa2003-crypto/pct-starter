@@ -10,12 +10,16 @@ import type { VideoPlayerProps } from './youtube';
 // 153), so the video opens in the phone's in-app browser, where it plays
 // normally. The picture below is the video's own public thumbnail.
 // This player cannot know how much was watched, so the lesson's
-// "I finished this video" button is available right away on a phone.
-export function VideoPlayer({ videoId, title }: VideoPlayerProps) {
+// "I finished this video" button appears once the viewer is back from the video.
+export function VideoPlayer({ videoId, title, onOpened }: VideoPlayerProps) {
   const { t } = useTranslation();
   return (
     <Pressable
-      onPress={() => void WebBrowser.openBrowserAsync(`https://www.youtube.com/watch?v=${videoId}`)}
+      onPress={async () => {
+        await WebBrowser.openBrowserAsync(`https://www.youtube.com/watch?v=${videoId}`);
+        // Back from the video: now the "I finished" button may appear.
+        onOpened?.();
+      }}
       accessibilityRole="button"
       accessibilityLabel={`${t('course.playVideo')}: ${title}`}
       style={styles.frame}>

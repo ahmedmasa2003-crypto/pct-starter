@@ -194,10 +194,13 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
   // progress (null), so there the button stays available.
   const [percent, setPercent] = useState<number | null>(Platform.OS === 'web' ? 0 : null);
   const [isBusy, setIsBusy] = useState(false);
+  // Phone: set when the viewer comes back from the video.
+  const [opened, setOpened] = useState(false);
   const id = youtubeId(videoUrl);
 
-  // percent === null: the player does not report progress (phones), so the button is open.
-  const ready = isDone || percent === null || percent >= MIN_WATCH_PERCENT;
+  // percent === null: the player does not report progress (phones): the button
+  // appears once the viewer has opened the video and come back.
+  const ready = isDone || (percent === null ? opened || !id : percent >= MIN_WATCH_PERCENT);
   const enabled = ready && !isBusy && !isDone;
 
   async function finish(watched: number | null = percent) {
@@ -218,7 +221,10 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
   return (
     <>
       {id ? (
-        <VideoPlayer videoId={id} title={title} onProgress={setPercent} onEnded={handleEnded} />
+        <VideoPlayer videoId={id} title={title} onProgress={setPercent}
+          onEnded={handleEnded}
+          onOpened={() => setOpened(true)}
+        />
       ) : (
         <Card>
           <ExternalLink href={videoUrl as `https://${string}`}>

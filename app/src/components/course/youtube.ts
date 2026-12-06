@@ -13,4 +13,6 @@ export interface VideoPlayerProps {
   onProgress?: (percent: number) => void;
   // Web only: the video played to its end.
   onEnded?: () => void;
+  // Phone only: the video was opened and the viewer came back from it.
+  onOpened?: () => void;
 }
