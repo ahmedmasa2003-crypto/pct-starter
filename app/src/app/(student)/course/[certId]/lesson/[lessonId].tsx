@@ -1,5 +1,5 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -207,15 +207,10 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
     }
   }
 
-  // The video played to its end: finish the lesson by itself (web only), so
-  // the Next button appears right away. The server still checks the 90%.
-  const percentRef = useRef(percent);
-  useEffect(() => {
-    percentRef.current = percent;
-  }, [percent]);
+  // The video reached its end (also by skipping to the end): the lesson is
+  // finished by itself, so the Next button appears right away.
   function handleEnded() {
-    const watched = percentRef.current;
-    if (!isDone && (watched === null || watched >= MIN_WATCH_PERCENT)) void finish(watched);
+    if (!isDone) void finish(100);
   }
 
   return (
