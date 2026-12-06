@@ -1,5 +1,5 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -116,6 +116,8 @@ function Lesson({ certificationId, lessonId }: { certificationId: number; lesson
         />
       ) : null}
 
+      {lesson.type !== 'quiz' && isDone ? nextButton(true) : null}
+
       {lesson.sourceUrl ? (
         <Card>
           <ThemedText type="small" themeColor="textSecondary">
@@ -136,7 +138,6 @@ function Lesson({ certificationId, lessonId }: { certificationId: number; lesson
         </Card>
       ) : null}
 
-      {lesson.type !== 'quiz' && isDone ? nextButton(true) : null}
       <ThemedText type="small" themeColor="textSecondary">
         {t('study.disclaimer')}
       </ThemedText>
@@ -197,19 +198,28 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
   const ready = isDone || percent === null || percent >= MIN_WATCH_PERCENT;
   const enabled = ready && !isBusy && !isDone;
 
-  async function finish() {
+  async function finish(watched: number | null = percent) {
     setIsBusy(true);
     try {
-      await onFinish(percent ?? undefined);
+      await onFinish(watched ?? undefined);
     } finally {
       setIsBusy(false);
     }
   }
 
+  // The video played to its end: finish the lesson by itself (web only), so
+  // the Next button appears right away. The server still checks the 90%.
+  const percentRef = useRef(percent);
+  percentRef.current = percent;
+  function handleEnded() {
+    const watched = percentRef.current;
+    if (!isDone && (watched === null || watched >= MIN_WATCH_PERCENT)) void finish(watched);
+  }
+
   return (
     <>
       {id ? (
-        <VideoPlayer videoId={id} title={title} onProgress={setPercent} />
+        <VideoPlayer videoId={id} title={title} onProgress={setPercent} onEnded={handleEnded} />
       ) : (
         <Card>
           <ExternalLink href={videoUrl as `https://${string}`}>

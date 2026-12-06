@@ -201,6 +201,10 @@ async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
     );
     const chapterId = chapterRows[0].id;
 
+    // Lessons are matched by title, so adding or reordering lessons keeps the
+    // progress students already made (it points at the lesson id). Old orders
+    // are first moved out of the way (+1000), then each lesson takes its new order.
+    await pool.query('UPDATE course_lessons SET lesson_order = lesson_order + 1000 WHERE chapter_id = ?', [chapterId]);
     for (let l = 0; l < chapter.lessons.length; l += 1) {
       const lesson = chapter.lessons[l];
       const slidesJson =
@@ -212,18 +216,24 @@ async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
               })),
             )
           : null;
-      await pool.query(
-        `INSERT INTO course_lessons
-           (chapter_id, lesson_order, type, title_en, title_ar, duration_minutes, video_url, slides_json, source_url)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE type = VALUES(type), title_en = VALUES(title_en), title_ar = VALUES(title_ar),
-           duration_minutes = VALUES(duration_minutes), video_url = VALUES(video_url),
-           slides_json = VALUES(slides_json), source_url = VALUES(source_url)`,
-        [
-          chapterId, l + 1, lesson.type, lesson.title[0], lesson.title[1], lesson.minutes,
-          lesson.type === 'video' ? lesson.videoUrl : null, slidesJson, lesson.source,
-        ],
+      const values = [
+        l + 1, lesson.type, lesson.title[1], lesson.minutes,
+        lesson.type === 'video' ? lesson.videoUrl : null, slidesJson, lesson.source,
+      ];
+      const [updated] = await pool.query<ResultSetHeader>(
+        `UPDATE course_lessons SET lesson_order = ?, type = ?, title_ar = ?, duration_minutes = ?,
+           video_url = ?, slides_json = ?, source_url = ?
+         WHERE chapter_id = ? AND title_en = ? AND lesson_order >= 1000 LIMIT 1`,
+        [...values, chapterId, lesson.title[0]],
       );
+      if (updated.affectedRows === 0) {
+        await pool.query(
+          `INSERT INTO course_lessons
+             (chapter_id, lesson_order, type, title_ar, duration_minutes, video_url, slides_json, source_url, title_en)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [chapterId, ...values, lesson.title[0]],
+        );
+      }
       lessonCount += 1;
       if (lesson.type !== 'quiz') continue;
 
@@ -247,8 +257,8 @@ async function seedCourse(certIdByName: Map<string, number>): Promise<void> {
         questionCount += 1;
       }
     }
-    // A lesson removed from the end of a chapter is removed from the database too.
-    await pool.query('DELETE FROM course_lessons WHERE chapter_id = ? AND lesson_order > ?', [chapterId, chapter.lessons.length]);
+    // Lessons that are no longer in the course (still at +1000) are removed.
+    await pool.query('DELETE FROM course_lessons WHERE chapter_id = ? AND lesson_order >= 1000', [chapterId]);
   }
   await pool.query('DELETE FROM course_chapters WHERE certification_id = ? AND chapter_order > ?', [
     certificationId,

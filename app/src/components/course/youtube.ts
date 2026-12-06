@@ -11,4 +11,6 @@ export interface VideoPlayerProps {
   // Share of the video really played so far (0-100). Only the web player can
   // report it; the phone player cannot, so there the button is not gated.
   onProgress?: (percent: number) => void;
+  // Web only: the video played to its end.
+  onEnded?: () => void;
 }

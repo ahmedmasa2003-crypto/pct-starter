@@ -130,6 +130,8 @@ export const AZURE_AI_COURSE: readonly ChapterDef[] = [
   {
     title: ['AI concepts and responsible AI', 'مفاهيم الذكاء الاصطناعي والذكاء المسؤول'],
     lessons: [
+      video(['Course preview', 'نظرة عامة على المساق'], '_3q45emXEZM', 7, SRC_AI),
+      video(['Course introduction', 'مقدمة المساق'], 'U4jvxOu6O-c', 6, SRC_AI),
       video(['Introduction to AI concepts', 'مقدمة في مفاهيم الذكاء الاصطناعي'], '-MkEEXFODZU', 25, SRC_AI),
       video(['Get started with AI in Azure', 'ابدأ مع الذكاء الاصطناعي في Azure'], '9mWUm6j4QVw', 53, SRC_AI),
       slides(['AI concepts: summary slides', 'مفاهيم الذكاء الاصطناعي: شرائح ملخصة'], SLIDES_AI_CONCEPTS, SRC_AI),

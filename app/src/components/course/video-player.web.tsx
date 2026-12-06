@@ -1,4 +1,4 @@
-import { createElement, useEffect, useId } from 'react';
+import { createElement, useEffect, useId, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { VideoPlayerProps } from './youtube';
@@ -27,8 +27,15 @@ function loadYouTubeApi(): Promise<any> {
   return apiPromise;
 }
 
-export function VideoPlayer({ videoId, title, onProgress }: VideoPlayerProps) {
+export function VideoPlayer({ videoId, title, onProgress, onEnded }: VideoPlayerProps) {
   const holderId = `yt-${useId().replace(/[^\w-]/g, '')}`;
+  // Refs: the player is created once, but must always call the latest handlers.
+  const onProgressRef = useRef(onProgress);
+  const onEndedRef = useRef(onEnded);
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+    onEndedRef.current = onEnded;
+  });
 
   useEffect(() => {
     let player: any = null;
@@ -43,13 +50,19 @@ export function VideoPlayer({ videoId, title, onProgress }: VideoPlayerProps) {
         width: '100%',
         height: '100%',
         playerVars: { rel: 0, playsinline: 1 },
+        events: {
+          // 0 = ended. Let the last progress tick land first.
+          onStateChange: (event: { data: number }) => {
+            if (event.data === 0) setTimeout(() => onEndedRef.current?.(), 1200);
+          },
+        },
       });
       timer = setInterval(() => {
         if (typeof player?.getPlayerState !== 'function' || player.getPlayerState() !== 1) return;
         const duration = player.getDuration();
         if (!duration) return;
         playedSeconds.add(Math.floor(player.getCurrentTime()));
-        onProgress?.(Math.min(100, Math.round((playedSeconds.size / Math.floor(duration)) * 100)));
+        onProgressRef.current?.(Math.min(100, Math.round((playedSeconds.size / Math.floor(duration)) * 100)));
       }, 1000);
     });
 
@@ -58,8 +71,6 @@ export function VideoPlayer({ videoId, title, onProgress }: VideoPlayerProps) {
       if (timer) clearInterval(timer);
       player?.destroy?.();
     };
-    // onProgress is deliberately not a dependency: the player must not restart on re-render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoId, holderId]);
 
   return (
