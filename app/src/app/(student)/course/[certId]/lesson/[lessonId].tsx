@@ -226,6 +226,12 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
           </ExternalLink>
         </Card>
       )}
+      {id && Platform.OS !== 'web' ? (
+        // If the embedded player is blocked, the video can still be opened in YouTube.
+        <ExternalLink href={videoUrl as `https://${string}`}>
+          <ThemedText type="linkPrimary">{t('course.openVideo')}</ThemedText>
+        </ExternalLink>
+      ) : null}
       {percent !== null && !isDone ? (
         <ThemedText type="small" themeColor="textSecondary">
           {ready

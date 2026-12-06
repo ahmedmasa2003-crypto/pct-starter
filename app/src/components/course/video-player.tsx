@@ -9,7 +9,14 @@ export function VideoPlayer({ videoId, title }: VideoPlayerProps) {
   return (
     <View style={styles.frame} accessibilityLabel={title}>
       <WebView
-        source={{ uri: `https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0` }}
+        // YouTube refuses (error 153) an embed that has no referrer, which a
+        // WebView opening the embed URL directly does not send. Putting the
+        // embed in a small page with an https base URL gives it one.
+        source={{
+          html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0&origin=https://www.youtube.com" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>`,
+          baseUrl: 'https://www.youtube.com',
+        }}
+        originWhitelist={['*']}
         allowsFullscreenVideo
         allowsInlineMediaPlayback
         style={styles.fill}
