@@ -2,9 +2,11 @@
   "name": "pct-starter",
   "private": true,
   "description": "Deployment entry point: Railway builds and starts the API in server/ from the repository root. The web app (app/) is deployed separately on Vercel.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "npm --prefix server install --include=dev && npm --prefix server run build",
-    "start": "npm --prefix server run migrate:prod && npm --prefix server start"
+    "start": "npm --prefix server run migrate:prod && if [ \"$SEED_ON_START\" = \"1\" ]; then npm --prefix server run seed:prod; fi && npm --prefix server start"
   }
 }
