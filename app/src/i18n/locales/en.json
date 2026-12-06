@@ -266,6 +266,7 @@
     "bannerTitle": "Course",
     "bannerHint": "This certification is a full course with videos, slides and quizzes. Lessons open in order — finishing every chapter completes the course.",
     "chapterRow": "{{done}} of {{total}} lessons",
-    "chaptersTickHint": "Each chapter is ticked automatically when you finish all its lessons."
+    "chaptersTickHint": "Each chapter is ticked automatically when you finish all its lessons.",
+    "playVideo": "Play the video"
   }
 }

@@ -1,31 +1,51 @@
-import { StyleSheet, View } from 'react-native';
-import { WebView } from 'react-native-webview';
+import { Image } from 'expo-image';
+import * as WebBrowser from 'expo-web-browser';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
+import { ThemedText } from '@/components/themed-text';
 import type { VideoPlayerProps } from './youtube';
 
-// Phone / tablet: the official YouTube embed inside a WebView. The embed
-// cannot report watch progress to the app, so it is not gated on a phone.
+// Phone / tablet: YouTube blocks its embedded player inside a WebView (error
+// 153), so the video opens in the phone's in-app browser, where it plays
+// normally. The picture below is the video's own public thumbnail.
+// This player cannot know how much was watched, so the lesson's
+// "I finished this video" button is available right away on a phone.
 export function VideoPlayer({ videoId, title }: VideoPlayerProps) {
+  const { t } = useTranslation();
   return (
-    <View style={styles.frame} accessibilityLabel={title}>
-      <WebView
-        // YouTube refuses (error 153) an embed that has no referrer, which a
-        // WebView opening the embed URL directly does not send. Putting the
-        // embed in a small page with an https base URL gives it one.
-        source={{
-          html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0&origin=https://www.youtube.com" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>`,
-          baseUrl: 'https://www.youtube.com',
-        }}
-        originWhitelist={['*']}
-        allowsFullscreenVideo
-        allowsInlineMediaPlayback
-        style={styles.fill}
-      />
-    </View>
+    <Pressable
+      onPress={() => void WebBrowser.openBrowserAsync(`https://www.youtube.com/watch?v=${videoId}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('course.playVideo')}: ${title}`}
+      style={styles.frame}>
+      <Image source={{ uri: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` }} style={styles.fill} contentFit="cover" />
+      <View style={styles.overlay}>
+        <View style={styles.playButton}>
+          <ThemedText type="subtitle" style={styles.playIcon}>
+            ▶
+          </ThemedText>
+        </View>
+        <ThemedText type="smallBold" style={styles.caption}>
+          {t('course.playVideo')}
+        </ThemedText>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   frame: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, overflow: 'hidden', backgroundColor: '#000' },
-  fill: { flex: 1 },
+  fill: { ...StyleSheet.absoluteFill },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.35)' },
+  playButton: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#FF0000',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playIcon: { color: '#FFFFFF', lineHeight: 36 },
+  caption: { color: '#FFFFFF' },
 });
