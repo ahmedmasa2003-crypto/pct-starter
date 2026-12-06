@@ -210,7 +210,9 @@ function VideoLesson({ videoUrl, title, isDone, onFinish }: VideoLessonProps) {
   // The video played to its end: finish the lesson by itself (web only), so
   // the Next button appears right away. The server still checks the 90%.
   const percentRef = useRef(percent);
-  percentRef.current = percent;
+  useEffect(() => {
+    percentRef.current = percent;
+  }, [percent]);
   function handleEnded() {
     const watched = percentRef.current;
     if (!isDone && (watched === null || watched >= MIN_WATCH_PERCENT)) void finish(watched);
