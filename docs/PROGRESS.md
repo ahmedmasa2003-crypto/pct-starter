@@ -29,15 +29,19 @@
   client and the public "Verify a certificate" page can check a code.
 - Client Reports page and its chart were removed; the client dashboard shows real numbers.
 
-**Documents for the discussion** (in `docs/`, English + Arabic, Markdown + PDF)
+**Documents for the discussion** (in `docs/`, English + Arabic, Markdown + PDF; updated on
+11 December 2026 for the full courses, the Roadmaps search, the PDF certificate and deployment)
 - `PROJECT_SUMMARY_EN/AR`: the project, tools and why.
-- `DISCUSSION_QA_EN/AR`: 82 expected questions with answers.
-- `SCREENS_GUIDE_EN/AR`: 21 screenshots, each with a short explanation.
+- `DISCUSSION_QA_EN/AR`: 84 expected questions with answers.
+- `SCREENS_GUIDE_EN/AR`: 23 screenshots, each with a short explanation.
 
 **Known small issues (not fixed yet)**
 - The student Profile page has no "change password" or "join an institution" form. The server
   already supports both (`PATCH /api/me/password`, join code in `PATCH /api/me/profile`), and the
-  spec asks for them, but there is no screen yet. `PROJECT_SUMMARY` says the Profile has them.
+  spec asks for them, but there is no screen yet. The discussion documents say so as a limitation.
+- Course lessons always say "Source: this lesson summarises the official Microsoft Learn page" and
+  "Open on Microsoft Learn" (`course.source` / `course.openSource`), even in the Cisco and Google
+  courses. The link itself goes to the right page; only the words are wrong.
 - The Reviews page title still says "Proof reviews" (`admin.reviewsTitle` in `en.json`/`ar.json`);
   it should say "Course reviews".
 - Admin → Users shows raw dates (e.g. `2026-11-04T09:23:45.000Z`) instead of a readable date.
@@ -46,7 +50,8 @@
 
 **Next**
 - Fix the small issues above.
-- Phase 10: put the web app on Vercel, the API + MySQL on Railway, and build the Android APK.
+- Phase 10: the web app (Vercel) and the API + MySQL (Railway) are online; the Android APK is
+  still to be built.
 
 **For teammates:** see README.md → "For teammates: quick start". After every `git pull`, run
 `npm install`, `npm run migrate` and `npm run seed` in `server/`, and `npm install` in `app/`.
