@@ -34,6 +34,9 @@
 - `PROJECT_SUMMARY_EN/AR`: the project, tools and why.
 - `DISCUSSION_QA_EN/AR`: 84 expected questions with answers.
 - `SCREENS_GUIDE_EN/AR`: 23 screenshots, each with a short explanation.
+- `PCT_Presentation.pptx` (12 December 2026): the 16 defence slides, one PowerPoint section per
+  speaker (5 speakers, about 4 minutes each), with what to say in each slide's speaker notes.
+  Type the team and supervisor names on slide 1.
 
 **Known small issues (not fixed yet)**
 - The student Profile page has no "change password" or "join an institution" form. The server
