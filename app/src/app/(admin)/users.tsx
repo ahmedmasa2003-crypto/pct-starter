@@ -71,7 +71,9 @@ export default function AdminUsersScreen() {
           <View style={styles.rowInfo}>
             <ThemedText type="smallBold">{user.fullName}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {user.email} · {user.registeredAt} · {user.certsTracked} {t('dashboard.tracked').toLowerCase()}
+              {/* registeredAt is a raw ISO timestamp from the API; show it as a short local date. */}
+              {user.email} · {t('admin.joinedOn', { date: new Date(user.registeredAt).toLocaleDateString(i18n.language) })} ·{' '}
+              {user.certsTracked} {t('dashboard.tracked').toLowerCase()}
             </ThemedText>
             <Badge label={user.status} tone={user.status === 'active' ? 'primary' : 'neutral'} />
           </View>

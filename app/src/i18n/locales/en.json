@@ -116,6 +116,7 @@
     "reviewsHint": "These courses were sent automatically when the student finished every topic. Check the student's progress, then approve or reject.",
     "noPendingReviews": "No finished courses are waiting for review.",
     "submittedOn": "Sent on {{date}}",
+    "joinedOn": "Joined {{date}}",
     "openVerifyLink": "Open verification link",
     "approve": "Approve",
     "reject": "Reject",
