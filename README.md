@@ -117,8 +117,8 @@ Try logging in as a demo user:
 curl -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"student@pct.test\",\"password\":\"Pct12345\"}"
 ```
 
-Run the server's automated tests (these do not need MySQL running — they use fakes for the
-database):
+Run the server's automated tests (these need neither MySQL nor a `.env` file — they use fakes
+for the database and fixed test settings from `server/jest.env.js`):
 
 ```powershell
 cd server

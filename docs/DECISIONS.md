@@ -354,3 +354,7 @@
   secret, and the production web build needs it.
 - **Discussion PDFs are generated from the Markdown files** (headless Edge, A4, green-and-white
   style). When a Markdown file changes, its PDF is regenerated so the two always match.
+- **The server tests use fixed test settings (`server/jest.env.js`), not `server/.env`.** Why: a
+  fresh copy of the project (e.g. from the submission ZIP) has no `.env`, and the start-up check in
+  `config/env.ts` made 11 of the 12 test files fail before any test ran. The tests never touch a
+  real database, so dummy values are enough, and a developer's real secrets are never read by Jest.

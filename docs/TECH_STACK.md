@@ -96,7 +96,8 @@ passwords, certificates, course locking rules).
 | @types/jest, @types/supertest | 30.0.0 / 7.2.1 | Type definitions for the tests |
 
 Tests live in `server/src/__tests__/` (one file per API area) and `server/src/utils/__tests__/`.
-They replace the database with fakes (Jest mocks), so they run without MySQL. Run them with
+They replace the database with fakes (Jest mocks), and use fixed test settings from
+`server/jest.env.js`, so they run without MySQL and without a `.env` file. Run them with
 `npm test` in `server/`.
 
 The app has no automated tests. It is checked with the TypeScript compiler (`npx tsc --noEmit`)

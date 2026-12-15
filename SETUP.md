@@ -150,7 +150,7 @@ All demo accounts are listed in `docs/DEMO_ACCOUNTS.md`.
 
 ```powershell
 cd C:\PCT-Submission\server
-npm test            # 143 automated API tests; MySQL is not needed for these
+npm test            # 143 automated API tests; they need neither MySQL nor a .env file
 npm run typecheck   # TypeScript check of the server
 
 cd C:\PCT-Submission\app
