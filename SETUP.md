@@ -84,7 +84,9 @@ npm run dev
 What these do:
 - `copy .env.example .env` creates the settings file. It already matches the database from
   step 3, so there is nothing to edit for a local test.
-- `npm install` downloads the libraries (1–2 minutes).
+- `npm install` downloads the libraries (about 1 minute). It may print warnings about
+  "deprecated" packages or "vulnerabilities": these come from development and test tools, and
+  can be ignored. Only an `ERR!` line means something went wrong.
 - `npm run migrate` creates the 17 tables.
 - `npm run seed` loads the certifications, roadmaps, courses and demo accounts.
 - `npm run dev` starts the server. It prints `PCT API listening on http://localhost:4000`.
@@ -108,7 +110,8 @@ npm install
 npm run web
 ```
 
-`npm install` takes a few minutes the first time. `npm run web` then prepares the app (about
+`npm install` takes 2–5 minutes the first time and may print the same kind of warnings as in
+step 4. `npm run web` then prepares the app (about
 one minute the first time) and opens it in the browser at http://localhost:8081. If the browser
 does not open by itself, open that address yourself.
 
@@ -116,7 +119,8 @@ Log in with a demo account:
 
 | Role | Email | Password |
 |---|---|---|
-| Student | `student@pct.test` | `Pct12345` |
+| Student (new, empty dashboard) | `student@pct.test` | `Pct12345` |
+| Student with progress and certificates | `demo.student4@demo-uni.test` | `Pct12345` |
 | Admin | `admin@pct.test` | `Pct12345` |
 | Client (university) | `client@pct.test` | `Pct12345` |
 

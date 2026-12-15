@@ -43,7 +43,12 @@ all share one password and are all **active**.
 | Lama Al-Anazi | demo.student12@demo-uni.test | Pct12345 | student |
 
 The 12 demo students have a mix of completed, in-progress and planned certifications, so the
-admin and client screens have realistic data to show.
+admin and client screens have realistic data to show. The first three each have one course
+waiting for review.
+
+**Best student account to show progress:** `demo.student4@demo-uni.test` (Reem Al-Shehri) has 3
+completed certifications with PCT certificates, 1 in progress and 1 planned. On a new installation,
+`student@pct.test` starts with an empty tracker.
 
 **Totals:**
 - **Online:** 15 accounts (1 admin, 1 client, 13 students).
