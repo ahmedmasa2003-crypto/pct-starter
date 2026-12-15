@@ -156,6 +156,9 @@ This opens the app in your browser. Log in with `student@pct.test` / `Pct12345` 
 
 ## Documentation
 
+- `SETUP.md` — install and run the project on a new Windows computer (from the submission ZIP)
+- `docs/TECH_STACK.md` — every framework, library and tool, with versions
+- `docs/SECURITY.md` — security measures, where they live, the tests that prove them, and known gaps
 - `docs/PROJECT_SPEC.md` — what the app must do (source of truth)
 - `docs/PROGRESS.md` — which phases are done, and how to run each part
 - `docs/DECISIONS.md` — technical decisions made along the way, and why
@@ -166,5 +169,7 @@ This opens the app in your browser. Log in with `student@pct.test` / `Pct12345` 
 
 - `docs/PROJECT_SUMMARY_EN/AR` — the project, the tools we used, and why
 - `docs/DISCUSSION_QA_EN/AR` — questions the committee may ask, with answers
+- `docs/DEFENSE_PREP` (Arabic, Markdown + PDF) — architecture, database, login flow and roles in
+  short, the 25 most likely questions, and the project's weak points
 - `docs/SCREENS_GUIDE_EN/AR` — every main screen with a screenshot and a short explanation
   (images in `docs/screenshots/`)

@@ -32,7 +32,7 @@
 **Documents for the discussion** (in `docs/`, English + Arabic, Markdown + PDF; updated on
 11 December 2026 for the full courses, the Roadmaps search, the PDF certificate and deployment)
 - `PROJECT_SUMMARY_EN/AR`: the project, tools and why.
-- `DISCUSSION_QA_EN/AR`: 84 expected questions with answers.
+- `DISCUSSION_QA_EN/AR`: 83 expected questions with answers.
 - `SCREENS_GUIDE_EN/AR`: 23 screenshots, each with a short explanation.
 - `PCT_Presentation.pptx` (12 December 2026): the 16 defence slides, one PowerPoint section per
   speaker (5 speakers, about 4 minutes each), with what to say in each slide's speaker notes.
@@ -47,7 +47,8 @@
   courses. The link itself goes to the right page; only the words are wrong.
 - The Reviews page title still says "Proof reviews" (`admin.reviewsTitle` in `en.json`/`ar.json`);
   it should say "Course reviews".
-- Admin → Users shows raw dates (e.g. `2026-11-04T09:23:45.000Z`) instead of a readable date.
+- ~~Admin → Users shows raw dates~~ — fixed on 14 December 2026: it now shows "Joined 11/4/2026"
+  (and the Arabic equivalent). Not yet published to the online web version.
 - Admin → Certifications: the "name" box placeholder says "Certifications" instead of
   "Certification name".
 

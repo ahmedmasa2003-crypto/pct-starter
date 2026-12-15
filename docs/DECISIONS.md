@@ -14,9 +14,9 @@
   the 3 demo accounts. The full certification catalogue and sample blueprints are seeded in the
   phases that build those features (4 and 6), so seed data is added alongside something that can
   actually display and verify it.
-- The server never connects to MySQL as `root`. Instead the setup instructions have Ahmed create
-  a dedicated `pct_app` MySQL user with access only to the `pct` schema, and he enters that
-  password into `server/.env` himself — the password never passes through chat or this session.
+- The server never connects to MySQL as `root`. Instead the setup instructions have each developer
+  create a dedicated `pct_app` MySQL user with access only to the `pct` schema, and type that
+  password into their own `server/.env` — the password is never shared or committed.
 - Migrations are plain numbered `.sql` files applied in order by `server/scripts/migrate.ts`,
   which tracks what has already run in a `schema_migrations` table. This avoids adding a full
   migration framework/dependency for a project this size.
@@ -341,3 +341,16 @@
   native module for the YouTube API; the server cannot watch videos anyway.
 - **Slides and extra questions are original**; older topic quiz questions of the same course were
   reused and regrouped (no real exam questions). Chapter 6 holds the practice exam as two quizzes.
+- **Submission package (15 December 2026).** The ZIP handed in is built with
+  `git archive --format=zip -o PCT-Submission.zip HEAD` from the committed project. Why: only files
+  tracked by git go in, so `node_modules`, `.env` secrets, build output, caches and the `.git` folder
+  are left out automatically. ZIP files are ignored by git (`*.zip`), because the package is built
+  from the repository and is not part of it.
+- **Personal tool-settings files are not part of the repository.** They are listed in `.gitignore`
+  and stay only on each developer's own computer. Why: they are personal editor/tool preferences and
+  are not needed to build or run the project.
+- **`app/.env.production` stays in the repository and the ZIP.** It holds only the public address
+  of the online API (`EXPO_PUBLIC_API_URL`), which is bundled into the web app anyway. It is not a
+  secret, and the production web build needs it.
+- **Discussion PDFs are generated from the Markdown files** (headless Edge, A4, green-and-white
+  style). When a Markdown file changes, its PDF is regenerated so the two always match.
