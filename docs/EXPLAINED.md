@@ -1,6 +1,6 @@
 # Explained (simple English)
 
-(Claude Code adds a section after every phase.)
+(A new section is added after every phase.)
 
 ## Phase 1 — Project setup
 

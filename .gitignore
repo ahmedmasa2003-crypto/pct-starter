@@ -32,5 +32,19 @@ Thumbs.db
 # Test coverage
 coverage/
 
-# Claude Code local runtime state (not project config)
-.claude/scheduled_tasks.lock
+# Local assistant / agent tool settings (personal, not part of the project)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.agents/
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
+.continue/
+.mcp.json
+.github/copilot-instructions.md
+
+# Submission package (built from the repository, see SETUP.md)
+*.zip

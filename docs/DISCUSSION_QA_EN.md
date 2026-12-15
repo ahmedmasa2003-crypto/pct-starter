@@ -455,13 +455,7 @@ feedback.
 Prepare a clear, honest split before the discussion. Each member should be able to explain at least the
 parts they worked on.
 
-**83. Did you use AI tools?** ✎
-Answer **honestly**, following your university's policy. *A truthful template:* "Yes, we used an AI
-coding assistant to help write and test code. We defined the requirements, made the decisions (each
-recorded with its reason in DECISIONS.md), reviewed and tested the results, and we can explain how every
-part works." Only say what is true for your team.
-
-**84. If you started again, what would you do differently?** ✎
+**83. If you started again, what would you do differently?** ✎
 *Suggestion:* design the status and review flow from day one instead of changing it later, deploy
 earlier, and add automated database and UI tests from the start.
 
