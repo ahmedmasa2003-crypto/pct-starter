@@ -358,3 +358,14 @@
   fresh copy of the project (e.g. from the submission ZIP) has no `.env`, and the start-up check in
   `config/env.ts` made 11 of the 12 test files fail before any test ran. The tests never touch a
   real database, so dummy values are enough, and a developer's real secrets are never read by Jest.
+- **Submission ZIP for the supervisor: one-command database setup.** `server/scripts/create-database.sql`
+  creates the `pct` database and the `pct_app` user, and `server/.env.example` uses the same
+  local-only password and an example JWT secret, so `copy .env.example .env` works without editing.
+  Why: fewer manual steps for someone running the project once to evaluate it. Real deployments
+  set their own values (the online API has its own settings on Railway).
+- **SETUP.md uses Command Prompt, not PowerShell.** Why: on many Windows computers PowerShell
+  refuses to run `npm` ("running scripts is disabled on this system").
+- **Team-only rehearsal notes stay out of the ZIP.** `.gitattributes` marks `DISCUSSION_QA_*` and
+  `DEFENSE_PREP.*` (and the git housekeeping files) `export-ignore`, so `git archive` leaves them out.
+- **Links between the summary/screens PDFs are relative.** They pointed to a path on one
+  developer's computer; now they open the other-language PDF next to them.

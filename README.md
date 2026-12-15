@@ -4,6 +4,9 @@ Helps Computer Science students plan and track professional certifications (AWS,
 CompTIA, Microsoft, Google...). See `docs/PROJECT_SPEC.md` for the full specification and
 `docs/PROGRESS.md` for what is built so far.
 
+> **Received this project as a ZIP file?** Start with **`SETUP.md`**. It explains, step by step,
+> how to install and run the project on a Windows computer with MySQL.
+
 ## Project layout
 
 ```
@@ -168,8 +171,9 @@ This opens the app in your browser. Log in with `student@pct.test` / `Pct12345` 
 **For the discussion (English + Arabic, Markdown + PDF):**
 
 - `docs/PROJECT_SUMMARY_EN/AR` — the project, the tools we used, and why
-- `docs/DISCUSSION_QA_EN/AR` — questions the committee may ask, with answers
-- `docs/DEFENSE_PREP` (Arabic, Markdown + PDF) — architecture, database, login flow and roles in
-  short, the 25 most likely questions, and the project's weak points
 - `docs/SCREENS_GUIDE_EN/AR` — every main screen with a screenshot and a short explanation
   (images in `docs/screenshots/`)
+- `docs/PCT_Presentation.pptx` — the defence slides
+
+**Team-only rehearsal notes** (kept in the repository, left out of the submission ZIP by
+`.gitattributes`): `docs/DISCUSSION_QA_EN/AR` and `docs/DEFENSE_PREP`.

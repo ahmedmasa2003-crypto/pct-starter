@@ -56,7 +56,7 @@ Run the tests with `npm test` in `server/`.
 | Measure | Where | Proven by |
 |---|---|---|
 | Every query uses `?` placeholders (parameterised queries with `mysql2`). User input is never pasted into SQL text. Dynamic `WHERE` parts are built only from fixed strings in the code. | `repositories/*.ts` | Code review. The automated tests replace the database with fakes, so no test runs real SQL. |
-| The server uses its own MySQL user (`pct_app`) with rights only on the `pct` database, not `root` (local setup) | `SETUP.md`, `server/.env.example` | Setup instructions |
+| The server uses its own MySQL user (`pct_app`) with rights only on the `pct` database, not `root` (local setup) | `server/scripts/create-database.sql`, `SETUP.md` | Setup instructions |
 
 ## 6. Abuse protection
 
@@ -139,5 +139,9 @@ Run the tests with `npm test` in `server/`.
       of the running server, and fixing them needs breaking major upgrades.
     - **App:** 11 advisories, mostly in Expo's build and development tools (`cross-spawn`,
       `shell-quote`, `ws`, `node-forge`, `terser`, `glob`, `minimatch`) and in `zod`.
-16. **Demo accounts on the live database** share a public password (`Pct12345`). This is
+16. **Local example settings are public.** `server/.env.example` and
+    `server/scripts/create-database.sql` share a known local database password and an example
+    JWT secret, so a test copy runs without editing. They are for a local computer only; the
+    online server uses its own values set on the host.
+17. **Demo accounts on the live database** share a public password (`Pct12345`). This is
     intended for the demonstration, but they must be removed before real use.

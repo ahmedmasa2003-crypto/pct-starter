@@ -32,7 +32,7 @@
 **Documents for the discussion** (in `docs/`, English + Arabic, Markdown + PDF; updated on
 11 December 2026 for the full courses, the Roadmaps search, the PDF certificate and deployment)
 - `PROJECT_SUMMARY_EN/AR`: the project, tools and why.
-- `DISCUSSION_QA_EN/AR`: 83 expected questions with answers.
+- `DISCUSSION_QA_EN/AR`: 83 expected questions with answers (team only; not in the submission ZIP).
 - `SCREENS_GUIDE_EN/AR`: 23 screenshots, each with a short explanation.
 - `PCT_Presentation.pptx` (12 December 2026): the 16 defence slides, one PowerPoint section per
   speaker (5 speakers, about 4 minutes each), with what to say in each slide's speaker notes.

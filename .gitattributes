@@ -1,0 +1,11 @@
+# Files left out of the submission ZIP (git archive) — see SETUP.md and docs/DECISIONS.md.
+# Team-only rehearsal notes:
+docs/DISCUSSION_QA_EN.md export-ignore
+docs/DISCUSSION_QA_EN.pdf export-ignore
+docs/DISCUSSION_QA_AR.md export-ignore
+docs/DISCUSSION_QA_AR.pdf export-ignore
+docs/DEFENSE_PREP.md export-ignore
+docs/DEFENSE_PREP.pdf export-ignore
+# Git housekeeping files (the ZIP is not a git repository):
+.gitignore export-ignore
+.gitattributes export-ignore
