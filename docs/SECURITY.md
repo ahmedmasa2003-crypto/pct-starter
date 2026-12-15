@@ -132,9 +132,11 @@ Run the tests with `npm test` in `server/`.
 13. **No audit log** of admin actions, apart from the reviewer saved on each approval.
 14. **Test gaps.** There are no automated tests for the rate limits, CORS, the helmet headers,
     or real SQL against a test database. The app has no UI tests.
-15. **Outdated dependencies with known advisories** (`npm audit --omit=dev`, 15 December 2026):
-    - **Server:** 4 advisories (`zod`, `body-parser`, `qs`, `ip-address`). All have a
-      non-breaking fix with `npm audit fix`.
+15. **Dependency advisories** (`npm audit`, 15 December 2026):
+    - **Server, runtime libraries:** 0. The 4 earlier advisories (`zod`, `body-parser`, `qs`,
+      `ip-address`) were fixed with `npm audit fix`.
+    - **Server, test tools only:** 18 moderate advisories in the Jest tool chain. They are not part
+      of the running server, and fixing them needs breaking major upgrades.
     - **App:** 11 advisories, mostly in Expo's build and development tools (`cross-spawn`,
       `shell-quote`, `ws`, `node-forge`, `terser`, `glob`, `minimatch`) and in `zod`.
 16. **Demo accounts on the live database** share a public password (`Pct12345`). This is

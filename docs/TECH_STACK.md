@@ -55,7 +55,7 @@ A REST API written in TypeScript.
 | Node.js | 20 or newer (developed on 24.21.0) | JavaScript runtime for the server |
 | Express | 5.2.1 | Web framework: routes, middleware, JSON responses |
 | TypeScript | 6.0.3 | Typed JavaScript, compiled to `server/dist/` for production |
-| zod | 4.6.5 | Validates every request body and the `.env` settings |
+| zod | 4.6.7 | Validates every request body and the `.env` settings |
 | jsonwebtoken | 9.0.3 | Creates and checks login tokens (JWT, valid 24 hours) |
 | bcryptjs | 3.0.3 | Hashes passwords (bcrypt algorithm, 10 salt rounds) |
 | helmet | 8.3.0 | Adds HTTP security headers |
